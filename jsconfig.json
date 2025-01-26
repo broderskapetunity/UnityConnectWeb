@@ -4,7 +4,8 @@
     "paths": {
       "@components/*": ["components/*"], // Alias for "components"-mappen
       "@utils/*": ["utils/*"], // Alias for "utils"-mappen
-      "@styles/*": ["styles/*"] // Alias for "styles"-mappen (valgfritt)
+      "@styles/*": ["styles/*"], // Alias for "styles"-mappen (valgfritt)
+      "@models/*": ["models/*"] // Legger til alias for models
     }
   }
 }
