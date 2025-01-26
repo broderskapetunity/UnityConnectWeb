@@ -9,7 +9,7 @@ const Home = () => {
                 <span className="text-center marine_gradient">Finn medlemmer og bygg forbindelser</span>
             </h1>
             <p className="desc text-center">
-            Unity Connect er en plattform for broderskapets medlemmer til å finne, koble og samarbeide med hverandre - nåværende og tidligere.
+            Unity Connect er en plattform for broderskapets medlemmer til å finne, koble og samarbeide med hverandre - nåværende og tidligere
             </p>
 
             {/* Feed */}
