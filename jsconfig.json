@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
+    "baseUrl": ".", // Dette setter prosjektroten som base
     "paths": {
-      "@*": ["./*"]
+      "@components/*": ["components/*"], // Alias for "components"-mappen
+      "@styles/*": ["styles/*"], // Alias for "styles"-mappen
+      "@utils/*": ["utils/*"], // (Valgfritt) Alias for utils-mappen hvis den finnes
+      "@models/*": ["models/*"] // (Valgfritt) Alias for models-mappen hvis den finnes
     }
   }
 }
