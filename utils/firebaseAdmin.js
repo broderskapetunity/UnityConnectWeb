@@ -1,17 +1,20 @@
-import { initializeApp, cert } from "firebase-admin/app";
+import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
-import firebaseSecrets from "../firebase-secrets.json"; // Firebase Admin nøkkel
 
 let app;
 
-if (!global.firebaseAdminApp) {
+// Sjekk om en Firebase Admin-app allerede er initialisert
+if (!getApps().length) {
   app = initializeApp({
-    credential: cert(firebaseSecrets),
+    credential: cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    }),
   });
-  global.firebaseAdminApp = app;
 } else {
-  app = global.firebaseAdminApp;
+  app = getApps()[0];
 }
 
 const db = getFirestore();
