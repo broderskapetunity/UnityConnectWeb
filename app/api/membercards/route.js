@@ -26,6 +26,10 @@ export async function GET(req) {
     const filteredMembers = search
       ? members.filter((member) =>
           Object.entries(member).some(([key, value]) => {
+            // Ekskluder "profilePicture"-feltet
+            if (key === "profilePicture") {
+              return false;
+            }
             // Håndter kun strenger og lister
             if (typeof value === "string") {
               return value.toLowerCase().includes(search);
