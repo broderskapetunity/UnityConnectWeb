@@ -20,6 +20,10 @@ const MemberCard = ({ id, data, handleTagClick }) => {
     ? properties.split(",").map((property) => property.trim())
     : [];
 
+  // Begrens antall egenskaper som vises til 6
+  const limitedPropertiesList = propertiesList.slice(0, 6);
+  const hasMoreProperties = propertiesList.length > 6;
+
   return (
     <div className="prompt_card bg-white shadow-md rounded-lg p-4 transition hover:shadow-lg">
       <div className="flex justify-between items-start gap-5">
@@ -52,16 +56,21 @@ const MemberCard = ({ id, data, handleTagClick }) => {
         <span className="font-medium">{status}</span>, {admissionDate}, {study}
       </p>
       <div className="flex flex-wrap justify-start items-center gap-3 text-black pt-3">
-        {propertiesList.length > 0 ? (
-          propertiesList.map((property, index) => (
-            <p
-              className="text-sm text-gray-900 border border-gray-300 p-1 rounded font-inter bg-gray-50 cursor-pointer hover:bg-gray-200 transition"
-              key={index}
-              onClick={() => handleTagClick && handleTagClick(property)}
-            >
-              #{property}
-            </p>
-          ))
+        {limitedPropertiesList.length > 0 ? (
+          <>
+            {limitedPropertiesList.map((property, index) => (
+              <p
+                className="text-sm text-gray-900 border border-gray-300 p-1 rounded font-inter bg-gray-50 cursor-pointer hover:bg-gray-200 transition"
+                key={index}
+                onClick={() => handleTagClick && handleTagClick(property)}
+              >
+                #{property}
+              </p>
+            ))}
+            {hasMoreProperties && (
+              <p className="text-sm text-gray-900">...</p>
+            )}
+          </>
         ) : (
           <p className="text-sm text-gray-500"></p>
         )}
