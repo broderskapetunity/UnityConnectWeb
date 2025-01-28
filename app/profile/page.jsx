@@ -46,7 +46,7 @@ const ProfilePage = () => {
   }, [router]);
 
   return (
-    <div>
+    <>
       {errorMessage ? (
         <p style={{ color: "red" }}>{errorMessage}</p>
       ) : userId ? (
@@ -54,7 +54,7 @@ const ProfilePage = () => {
       ) : (
         <p>Henter brukerdata...</p>
       )}
-    </div>
+    </>
   );
 };
 

@@ -453,3 +453,48 @@ img {
   margin-bottom: 10px;
 }
 
+.custom-input {
+  color: #4a5568; /* Tekstfarge */
+  border: 1px solid #e5e7eb; /* Lysere kantlinjefarge */
+  border-radius: 0.375rem; /* Runde hjørner */
+  padding: 0.5rem; /* Indre marg */
+  width: 100%; /* Full bredde */
+}
+
+.custom-input:focus {
+  outline: none; /* Fjern standard fokus-stil */
+  box-shadow: 0 0 0 2px #e0e7ff; /* Fokus-effekt */
+  border-color: #a5b4fc; /* Blå kantlinje ved fokus */
+}
+
+.custom-input-inline {
+  color: #4a5568; /* Tekstfarge */
+  border: 1px solid #e5e7eb; /* Lysere kantlinjefarge */
+  border-radius: 0.375rem; /* Runde hjørner */
+  padding: 0.5rem; /* Indre marg */
+  flex-grow: 1; /* Fyller tilgjengelig plass */
+}
+
+.custom-input-inline:disabled {
+  background-color: #f3f4f6; /* Lysere bakgrunn for deaktiverte felt */
+  cursor: not-allowed;
+}
+
+.custom-input-inline:focus {
+  outline: none; /* Fjern standard fokus-stil */
+  box-shadow: 0 0 0 2px #e0e7ff; /* Fokus-effekt */
+  border-color: #a5b4fc; /* Blå kantlinje ved fokus */
+}
+
+.custom-button-inline {
+  padding: 0.5rem; /* Indre marg */
+  border-radius: 0.375rem; /* Runde hjørner */
+  background-color: #1f2937; /* Mørk bakgrunn */
+  color: white; /* Hvit tekst */
+  font-weight: bold; /* Fet skrift */
+}
+
+.custom-button-inline.disabled {
+  background-color: #d1d5db; /* Grå bakgrunn for deaktivert */
+  color: #6b7280; /* Grå tekst for deaktivert */
+}

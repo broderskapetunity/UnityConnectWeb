@@ -218,7 +218,7 @@ const EditProfilePage = () => {
                             setProfileData({ ...profileData, linkedIn: e.target.value })
                           }
                           className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="LinkedIn"
+                          placeholder="URL til LinkedIn"
                         />
                       </li>
                       <li className="flex justify-between items-center py-4 px-4">
@@ -236,7 +236,7 @@ const EditProfilePage = () => {
                             setProfileData({ ...profileData, instagram: e.target.value })
                           }
                           className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="Instagram"
+                          placeholder="URL til Instagram"
                         />
                       </li>
                       <li className="flex justify-between items-center py-4 px-4">
@@ -254,7 +254,7 @@ const EditProfilePage = () => {
                             setProfileData({ ...profileData, facebook: e.target.value })
                           }
                           className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="Facebook"
+                          placeholder="URL til Facebook"
                         />
                       </li>
                       <li className="flex justify-between items-center py-4 px-4">
@@ -272,7 +272,7 @@ const EditProfilePage = () => {
                             setProfileData({ ...profileData, x: e.target.value })
                           }
                           className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="X"
+                          placeholder="URL til X"
                         />
                       </li>
                     </ul>
@@ -280,10 +280,12 @@ const EditProfilePage = () => {
                 </div>
               </div>
 
+
+
               {/* Høyre kolonne */}
               <div className="w-full lg:w-8/12 px-4">
                 <div className="bg-white shadow rounded-lg p-6">
-                  <div className="flex flex-col space-y-4">
+                  <div className="flex flex-col space-y-6">
                     {[
                       { label: "Adresse", value: profileData.address, setter: (val) => setProfileData({ ...profileData, address: val }), hideKey: "address_hide" },
                       { label: "Postnummer", value: profileData.postalCode, setter: (val) => setProfileData({ ...profileData, postalCode: val }), hideKey: "postalCode_hide" },
@@ -292,33 +294,34 @@ const EditProfilePage = () => {
                       { label: "Mail", value: profileData.mail, setter: (val) => setProfileData({ ...profileData, mail: val }), hideKey: "mail_hide" },
                       { label: "Alternativ Mail", value: profileData.alternativeMail, setter: (val) => setProfileData({ ...profileData, alternativeMail: val }), hideKey: "alternativeMail_hide" },
                     ].map((field, index) => (
-                      <div key={index}>
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-900">{field.label}</span>
-                          <div className="flex items-center space-x-2 w-3/4">
-                            <input
-                              type="text"
-                              value={field.value}
-                              onChange={(e) => field.setter(e.target.value)}
-                              className="text-gray-600 border border-gray-300 rounded p-2 flex-grow"
-                              disabled={profileData[field.hideKey]} // Deaktiver feltet hvis det er skjult
-                            />
-                            <button
-                              type="button"
-                              className={`p-2 rounded ${profileData[field.hideKey] ? "bg-gray-300" : "bg-gray-900 text-white"}`}
-                              onClick={() =>
-                                setProfileData({
-                                  ...profileData,
-                                  [field.hideKey]: !profileData[field.hideKey],
-                                })
-                              }
-                            >
-                              {profileData[field.hideKey] ? "Vis" : "Skjul"}
-                            </button>
-                          </div>
+                      <div key={index} className="flex flex-wrap items-center gap-4">
+                        <span className="font-medium text-gray-900 w-full sm:w-auto">
+                          {field.label}
+                        </span>
+                        <div className="flex items-center gap-2 flex-wrap w-full">
+                          <input
+                            type="text"
+                            value={field.value}
+                            onChange={(e) => field.setter(e.target.value)}
+                            className="custom-input-inline"
+                            disabled={profileData[field.hideKey]} // Deaktiver feltet hvis det er skjult
+                          />
+                          <button
+                            type="button"
+                            className={`p-2 rounded ${profileData[field.hideKey] ? "bg-gray-300" : "bg-gray-900 text-white"
+                              }`}
+                            onClick={() =>
+                              setProfileData({
+                                ...profileData,
+                                [field.hideKey]: !profileData[field.hideKey],
+                              })
+                            }
+                          >
+                            {profileData[field.hideKey] ? "Vis" : "Skjul"}
+                          </button>
                         </div>
-                        <hr />
                       </div>
+
                     ))}
                     {[
                       { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData({ ...profileData, firstName: val }) },
@@ -328,19 +331,21 @@ const EditProfilePage = () => {
                       { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData({ ...profileData, graduation: val }) },
                       { label: "Jobb", value: profileData.workplace, setter: (val) => setProfileData({ ...profileData, workplace: val }) },
                     ].map((field, index) => (
-                      <div key={index}>
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-gray-900">{field.label}</span>
-                          <input
-                            type="text"
-                            value={field.value}
-                            onChange={(e) => field.setter(e.target.value)}
-                            className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          />
-                        </div>
-                        <hr />
+                      <div key={index} className="flex flex-col">
+                        <span className="font-medium text-gray-900">{field.label}</span>
+                        <input
+                          type="text"
+                          value={field.value}
+                          onChange={(e) => field.setter(e.target.value)}
+                          className="custom-input"
+                        />
+
+
+
                       </div>
                     ))}
+
+
 
                     {[
                       { label: "Egenskaper", key: "properties", value: profileData.properties },

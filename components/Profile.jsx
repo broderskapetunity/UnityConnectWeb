@@ -206,68 +206,83 @@ const Profile = ({ id }) => {
               <div className="flex flex-col space-y-4">
                 {!mail_hide && (
                   <>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center">
                       <span className="font-medium text-gray-600">Mail</span>
-                      <span className="text-gray-800">{mail}</span>
+                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                        {mail}
+                      </span>
                     </div>
                     <hr />
                   </>
                 )}
                 {!number_hide && (
                   <>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center">
                       <span className="font-medium text-gray-600">Tlf.Nr.</span>
-                      <span className="text-gray-800">{number}</span>
+                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                        {number}
+                      </span>
                     </div>
                     <hr />
                   </>
                 )}
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center">
                   <span className="font-medium text-gray-600">Fødselsdato</span>
-                  <span className="text-gray-800">{birthDate}</span>
+                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                    {birthDate}
+                  </span>
                 </div>
                 <hr />
                 {!alternativeMail_hide && (
                   <>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center">
                       <span className="font-medium text-gray-600">Alternativ Mail</span>
-                      <span className="text-gray-800">{alternativeMail}</span>
+                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                        {alternativeMail}
+                      </span>
                     </div>
                     <hr />
                   </>
                 )}
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center">
                   <span className="font-medium text-gray-600">Studie</span>
-                  <span className="text-gray-800">{study}</span>
+                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                    {study}
+                  </span>
                 </div>
                 <hr />
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center">
                   <span className="font-medium text-gray-600">Opptak</span>
-                  <span className="text-gray-800">{admissionDate}</span>
+                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                    {admissionDate}
+                  </span>
                 </div>
                 <hr />
-                {/* Betinget visning for Studieslutt */}
                 {status === "Alumni" && (
                   <>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center">
                       <span className="font-medium text-gray-600">Studieslutt</span>
-                      <span className="text-gray-800">{graduation}</span>
+                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                        {graduation}
+                      </span>
                     </div>
                     <hr />
                   </>
                 )}
-
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center">
                   <span className="font-medium text-gray-600">Jobb</span>
-                  <span className="text-gray-800">{workplace}</span>
+                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                    {workplace}
+                  </span>
                 </div>
                 <hr />
-                {/* Betinget visning for Utveksling */}
                 {exchange && (
                   <>
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-wrap justify-between items-center">
                       <span className="font-medium text-gray-600">Utveksling</span>
-                      <span className="text-gray-800">{exchange}</span>
+                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+                        {exchange}
+                      </span>
                     </div>
                     <hr />
                   </>
@@ -284,7 +299,7 @@ const Profile = ({ id }) => {
                         {data[key] &&
                           data[key].map((item, idx) => (
                             <p
-                              className="text-sm text-gray-900 border border-gray-300 p-1 mb-1 rounded font-inter"
+                              className="text-sm text-gray-900 border border-gray-300 p-1 mb-1 rounded font-inter text-center"
                               key={idx}
                             >
                               {item.trim()}
@@ -292,7 +307,7 @@ const Profile = ({ id }) => {
                           ))}
                       </div>
                     </div>
-                    <hr />
+                    <hr className="mt-5" />
                   </div>
                 ))}
 
