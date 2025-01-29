@@ -317,7 +317,7 @@ const EditProfilePage = () => {
                               })
                             }
                           >
-                            {profileData[field.hideKey] ? "Vis" : "Skjul"}
+                            {profileData[field.hideKey] ? "Vis" : "Skjul"} 
                           </button>
                         </div>
                       </div>
