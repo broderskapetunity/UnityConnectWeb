@@ -39,7 +39,8 @@ const EditProfilePage = () => {
     exchange: "",
     graduation: "",
     workplace: "",
-    earlierworkplace: "",
+    earlierWorkplace: [], // Ny liste for tidligere arbeidserfaring
+    showEarlierWorkplace: false, // Kontroll for å vise/skjule seksjonen
     position: "",
     earlierPositions: "",
     samfunnet: "",
@@ -347,62 +348,65 @@ const EditProfilePage = () => {
 
 
 
-                    {[
-                      { label: "Egenskaper", key: "properties", value: profileData.properties },
-                      { label: "Verv", key: "position", value: profileData.position },
-                      { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
-                    ].map((field, index) => (
-                      <div className="w-full px-4" key={index}>
-                        <div className="bg-white shadow rounded-lg p-6">
-                          <div className="flex justify-between items-center">
-                            <h3 className="font-medium text-gray-900">{field.label}</h3>
-                            <button
-                              type="button"
-                              className="text-gray-700 hover:text-gray-900"
-                              onClick={() =>
-                                setProfileData({
-                                  ...profileData,
-                                  [`show${field.key}`]: !profileData[`show${field.key}`],
-                                })
-                              }
-                            >
-                              {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
-                            </button>
-                          </div>
-                          <div
-                            className={`overflow-hidden transition-all duration-300 ease-in-out ${profileData[`show${field.key}`] ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-                              }`}
-                          >
-                            <div className="mt-4">
-                              <input
-                                type="text"
-                                placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
-                                onKeyDown={(e) => handleAddToList(field.key, e)}
-                                className="w-full rounded p-2 text-gray-800 placeholder-gray-600"
-                              />
-                            </div>
-                            <div className="mt-4 flex flex-wrap gap-2">
-                              {Array.isArray(field.value) &&
-                                field.value.map((item, itemIndex) => (
-                                  <div
-                                    key={itemIndex}
-                                    className="flex items-center border border-gray-300 p-2 rounded bg-gray-100"
-                                  >
-                                    <span className="text-gray-700 mr-2">{item}</span>
-                                    <button
-                                      type="button"
-                                      className="text-red-500 hover:text-red-700"
-                                      onClick={() => handleRemoveFromList(field.key, itemIndex)}
-                                    >
-                                      &times;
-                                    </button>
-                                  </div>
-                                ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+{[
+  { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
+  { label: "Egenskaper", key: "properties", value: profileData.properties },
+  { label: "Verv", key: "position", value: profileData.position },
+  { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
+].map((field, index) => (
+  <div className="w-full px-4" key={index}>
+    <div className="bg-white shadow rounded-lg p-6">
+      <div className="flex justify-between items-center">
+        <h3 className="font-medium text-gray-900">{field.label}</h3>
+        <button
+          type="button"
+          className="text-gray-700 hover:text-gray-900"
+          onClick={() =>
+            setProfileData({
+              ...profileData,
+              [`show${field.key}`]: !profileData[`show${field.key}`],
+            })
+          }
+        >
+          {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
+        </button>
+      </div>
+      <div
+        className={`overflow-hidden transition-all duration-300 ease-in-out ${
+          profileData[`show${field.key}`] ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        <div className="mt-4">
+          <input
+            type="text"
+            placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
+            onKeyDown={(e) => handleAddToList(field.key, e)}
+            className="w-full rounded p-2 text-gray-800 placeholder-gray-600"
+          />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {Array.isArray(field.value) &&
+            field.value.map((item, itemIndex) => (
+              <div
+                key={itemIndex}
+                className="flex items-center border border-gray-300 p-2 rounded bg-gray-100"
+              >
+                <span className="text-gray-700 mr-2">{item}</span>
+                <button
+                  type="button"
+                  className="text-red-500 hover:text-red-700"
+                  onClick={() => handleRemoveFromList(field.key, itemIndex)}
+                >
+                  &times;
+                </button>
+              </div>
+            ))}
+        </div>
+      </div>
+    </div>
+  </div>
+))}
+
 
 
 

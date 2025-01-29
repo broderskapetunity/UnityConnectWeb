@@ -30,6 +30,7 @@ export async function POST(request) {
       exchange,
       graduation,
       workplace,
+      earlierWorkplace, // 🔥 Nytt felt lagt til
       position,
       earlierPositions,
       samfunnet,
@@ -86,7 +87,7 @@ export async function POST(request) {
       return [];
     };
 
-    // Oppdater Firestore med oppdaterte data
+    // 🔥 Oppdater Firestore med oppdaterte data
     const updatedData = {
       firstName,
       lastName,
@@ -110,6 +111,7 @@ export async function POST(request) {
       exchange,
       graduation,
       workplace,
+      earlierWorkplace: parseList(earlierWorkplace), // 🔥 Nytt felt håndteres som liste
       position: parseList(position),
       earlierPositions: parseList(earlierPositions),
       samfunnet,
@@ -152,14 +154,15 @@ export async function POST(request) {
       exchange,
       graduation,
       workplace,
-      position,
-      earlierPositions,
+      earlierWorkplace.join(","), // 🔥 Lagt til for Sheets
+      position.join(","),
+      earlierPositions.join(","),
       samfunnet,
       x,
       instagram,
       facebook,
       linkedIn,
-      properties,
+      properties.join(","),
     ];
 
     await sheets.spreadsheets.values.update({
@@ -171,7 +174,6 @@ export async function POST(request) {
       },
     });
       */}
-
 
     return new Response(
       JSON.stringify({ message: "Profil oppdatert." }),

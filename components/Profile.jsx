@@ -54,7 +54,9 @@ const Profile = ({ id }) => {
             properties: processData(result.member.properties),
             position: processData(result.member.position),
             earlierPositions: processData(result.member.earlierPositions),
+            earlierWorkplace: processData(result.member.earlierWorkplace), // 🔥 Legg til denne linjen
           });
+
         } catch (err) {
           console.error("Feil ved henting av data:", err.message);
           setError(err.message);
@@ -288,6 +290,7 @@ const Profile = ({ id }) => {
                   </>
                 )}
                 {[
+                  { key: "earlierWorkplace", label: "Tidligere Arbeidserfaring" }, // 🔥 Lagt til her
                   { key: "properties", label: "Egenskaper" },
                   { key: "position", label: "Verv" },
                   { key: "earlierPositions", label: "Tidligere Verv" },
@@ -310,6 +313,7 @@ const Profile = ({ id }) => {
                     <hr className="mt-5" />
                   </div>
                 ))}
+
 
               </div>
             </div>
