@@ -167,7 +167,7 @@ const EditProfilePage = () => {
   if (errorMessage) return <p style={{ color: "red" }}>{errorMessage}</p>;
 
   return (
-    <div className="flex justify-center items-center w-full">
+    <div className="flex justify-center items-center w-full mb-20">
       <section className="w-full max-w-screen-2xl bg-gray-50 p-6 rounded-lg shadow-lg">
         <form onSubmit={handleSave}>
           <div>
