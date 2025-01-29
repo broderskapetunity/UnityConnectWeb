@@ -306,7 +306,7 @@ const Profile = ({ id }) => {
                               key={idx}
                             >
                               {item.trim()}
-                            </p>
+                            </p> 
                           ))}
                       </div>
                     </div>
