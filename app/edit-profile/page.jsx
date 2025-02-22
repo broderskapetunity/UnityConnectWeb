@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { auth } from "@utils/database";
 import { collection, query, where, getDocs } from "firebase/firestore";
@@ -8,14 +8,14 @@ import { db } from "@utils/database";
 import Image from "next/image";
 
 const EditProfilePage = () => {
-  const [userId, setUserId] = useState(null); // Brukerens Firestore-ID
+  const [userId, setUserId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(true);
-  const [selectedImage, setSelectedImage] = useState(null); // Midlertidig bilde
+  const [selectedImage, setSelectedImage] = useState(null);
   const router = useRouter();
-  const [loadingSave, setLoadingSave] = useState(false); // Tilstand for å spore lagring
+  const [loadingSave, setLoadingSave] = useState(false);
 
-  // Profilinformasjon
+  // Initialiserer profildata med standardverdier
   const [profileData, setProfileData] = useState({
     firstName: "",
     lastName: "",
@@ -39,24 +39,23 @@ const EditProfilePage = () => {
     exchange: "",
     graduation: "",
     workplace: "",
-    earlierWorkplace: [], // Ny liste for tidligere arbeidserfaring
-    showEarlierWorkplace: false, // Kontroll for å vise/skjule seksjonen
-    position: "",
-    earlierPositions: "",
+    earlierWorkplace: [],
+    showEarlierWorkplace: false,
+    position: [],
+    earlierPositions: [],
     samfunnet: "",
     x: "",
     instagram: "",
     facebook: "",
     linkedIn: "",
-    properties: "",
+    properties: [],
   });
 
-  // Hent brukerens Firestore-ID basert på e-posten
+  // Henter brukerdata basert på e-post
   useEffect(() => {
     const fetchUserIdByEmail = async () => {
       try {
         const user = auth.currentUser;
-
         if (!user) {
           setErrorMessage("Ingen bruker er pålogget. Du blir sendt til innloggingssiden.");
           router.push("/sign-in");
@@ -76,19 +75,18 @@ const EditProfilePage = () => {
         setUserId(userDoc.id);
 
         const userData = userDoc.data();
-
-        // Sjekk og konverter felter til lister hvis de er strenger
+        // Konverterer enkelte felt til lister hvis nødvendig
         const fieldsToCheck = ["earlierPositions", "position", "properties"];
         const updatedData = { ...userData };
         fieldsToCheck.forEach((field) => {
           updatedData[field] = Array.isArray(userData[field])
             ? userData[field]
             : userData[field]
-              ? userData[field].split(",").map((item) => item.trim())
-              : [];
+            ? userData[field].split(",").map((item) => item.trim())
+            : [];
         });
 
-        setProfileData({ ...profileData, ...updatedData });
+        setProfileData((prev) => ({ ...prev, ...updatedData }));
       } catch (error) {
         setErrorMessage("Feil ved henting av brukerdata: " + error.message);
       } finally {
@@ -99,46 +97,54 @@ const EditProfilePage = () => {
     fetchUserIdByEmail();
   }, [router]);
 
-
-  const handleAddToList = (key, e) => {
+  // Bruk useCallback for å unngå unødvendige re-renders
+  const handleAddToList = useCallback((key, e) => {
     if (e.key === "Enter" && e.target.value.trim() !== "") {
       e.preventDefault();
       const newValue = e.target.value.trim();
-      const updatedList = [...(profileData[key] || []), newValue];
-      setProfileData({ ...profileData, [key]: updatedList });
-      e.target.value = ""; // Tøm inputfeltet
+      setProfileData((prev) => ({
+        ...prev,
+        [key]: [...(prev[key] || []), newValue],
+      }));
+      e.target.value = "";
     }
-  };
+  }, []);
 
-  const handleRemoveFromList = (key, index) => {
-    const updatedList = profileData[key].filter((_, i) => i !== index);
-    setProfileData({ ...profileData, [key]: updatedList });
-  };
+  const handleRemoveFromList = useCallback((key, index) => {
+    setProfileData((prev) => ({
+      ...prev,
+      [key]: prev[key].filter((_, i) => i !== index),
+    }));
+  }, []);
 
+  const toggleHideField = useCallback((field) => {
+    setProfileData((prev) => ({
+      ...prev,
+      [field]: !prev[field],
+    }));
+  }, []);
 
-
-  const handleImageSelection = (e) => {
+  const handleImageSelection = useCallback((e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onload = () => {
-        setSelectedImage(reader.result); // Base64-streng settes som midlertidig bilde
+        setSelectedImage(reader.result);
       };
       reader.readAsDataURL(file);
     }
-  };
+  }, []);
 
   const handleSave = async (e) => {
     e.preventDefault();
-
     setLoadingSave(true);
-
     try {
       const profileResponse = await fetch("/api/edit-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...profileData,
+          // Konverter listefeltene til kommaseparerte strenger
           earlierPositions: profileData.earlierPositions.join(","),
           position: profileData.position.join(","),
           properties: profileData.properties.join(","),
@@ -146,11 +152,9 @@ const EditProfilePage = () => {
           profilePicture: selectedImage,
         }),
       });
-
       if (!profileResponse.ok) {
         throw new Error("Oppdatering av profil feilet.");
       }
-
       router.push("/profile");
     } catch (error) {
       console.error("Feil ved lagring av data:", error.message);
@@ -159,10 +163,6 @@ const EditProfilePage = () => {
       setLoadingSave(false);
     }
   };
-
-
-
-
 
   if (loading) return <p>Henter data...</p>;
   if (errorMessage) return <p style={{ color: "red" }}>{errorMessage}</p>;
@@ -188,12 +188,11 @@ const EditProfilePage = () => {
                         width={300}
                         height={300}
                       />
-
-
                     </div>
-                    <label className="mt-4 black_btn cursor-pointer">
+                    <label htmlFor="profileImage" className="mt-4 black_btn cursor-pointer">
                       Velg Bilde
                       <input
+                        id="profileImage"
                         type="file"
                         accept="image/*"
                         className="hidden"
@@ -201,216 +200,149 @@ const EditProfilePage = () => {
                       />
                     </label>
                   </div>
-
                   <div className="bg-white shadow rounded-lg mt-6">
                     <ul className="divide-y divide-gray-200">
-                      <li className="flex justify-between items-center py-4 px-4">
-                        <Image
-                          src={"/assets/icons/linkedIn.svg"}
-                          width={30}
-                          height={30}
-                          className="rounded-full"
-                          alt="LinkedIn"
-                        />
-                        <input
-                          type="text"
-                          value={profileData.linkedIn}
-                          onChange={(e) =>
-                            setProfileData({ ...profileData, linkedIn: e.target.value })
-                          }
-                          className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="URL til LinkedIn"
-                        />
-                      </li>
-                      <li className="flex justify-between items-center py-4 px-4">
-                        <Image
-                          src={"/assets/icons/instagram.svg"}
-                          width={30}
-                          height={30}
-                          className="rounded-full"
-                          alt="Instagram"
-                        />
-                        <input
-                          type="text"
-                          value={profileData.instagram}
-                          onChange={(e) =>
-                            setProfileData({ ...profileData, instagram: e.target.value })
-                          }
-                          className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="URL til Instagram"
-                        />
-                      </li>
-                      <li className="flex justify-between items-center py-4 px-4">
-                        <Image
-                          src={"/assets/icons/facebook.svg"}
-                          width={30}
-                          height={30}
-                          className="rounded-full"
-                          alt="Facebook"
-                        />
-                        <input
-                          type="text"
-                          value={profileData.facebook}
-                          onChange={(e) =>
-                            setProfileData({ ...profileData, facebook: e.target.value })
-                          }
-                          className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="URL til Facebook"
-                        />
-                      </li>
-                      <li className="flex justify-between items-center py-4 px-4">
-                        <Image
-                          src={"/assets/icons/x.svg"}
-                          width={30}
-                          height={30}
-                          className="rounded-full"
-                          alt="X"
-                        />
-                        <input
-                          type="text"
-                          value={profileData.x}
-                          onChange={(e) =>
-                            setProfileData({ ...profileData, x: e.target.value })
-                          }
-                          className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
-                          placeholder="URL til X"
-                        />
-                      </li>
+                      {[
+                        { icon: "/assets/icons/linkedIn.svg", value: profileData.linkedIn, placeholder: "URL til LinkedIn", field: "linkedIn" },
+                        { icon: "/assets/icons/instagram.svg", value: profileData.instagram, placeholder: "URL til Instagram", field: "instagram" },
+                        { icon: "/assets/icons/facebook.svg", value: profileData.facebook, placeholder: "URL til Facebook", field: "facebook" },
+                        { icon: "/assets/icons/x.svg", value: profileData.x, placeholder: "URL til X", field: "x" },
+                      ].map((social, index) => (
+                        <li key={index} className="flex justify-between items-center py-4 px-4">
+                          <Image
+                            src={social.icon}
+                            width={30}
+                            height={30}
+                            className="rounded-full"
+                            alt={social.field}
+                          />
+                          <input
+                            type="text"
+                            value={social.value}
+                            onChange={(e) =>
+                              setProfileData((prev) => ({
+                                ...prev,
+                                [social.field]: e.target.value,
+                              }))
+                            }
+                            className="text-gray-600 border border-gray-300 rounded p-2 w-3/4"
+                            placeholder={social.placeholder}
+                          />
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 </div>
               </div>
-
-
-
               {/* Høyre kolonne */}
               <div className="w-full lg:w-8/12 px-4">
                 <div className="bg-white shadow rounded-lg p-6">
                   <div className="flex flex-col space-y-6">
                     {[
-                      { label: "Adresse", value: profileData.address, setter: (val) => setProfileData({ ...profileData, address: val }), hideKey: "address_hide" },
-                      { label: "Postnummer", value: profileData.postalCode, setter: (val) => setProfileData({ ...profileData, postalCode: val }), hideKey: "postalCode_hide" },
-                      { label: "Poststed", value: profileData.city, setter: (val) => setProfileData({ ...profileData, city: val }), hideKey: "city_hide" },
-                      { label: "Tlf.Nr.", value: profileData.number, setter: (val) => setProfileData({ ...profileData, number: val }), hideKey: "number_hide" },
-                      { label: "Mail", value: profileData.mail, setter: (val) => setProfileData({ ...profileData, mail: val }), hideKey: "mail_hide" },
-                      { label: "Alternativ Mail", value: profileData.alternativeMail, setter: (val) => setProfileData({ ...profileData, alternativeMail: val }), hideKey: "alternativeMail_hide" },
+                      { label: "Adresse", value: profileData.address, setter: (val) => setProfileData((prev) => ({ ...prev, address: val })), hideKey: "address_hide" },
+                      { label: "Postnummer", value: profileData.postalCode, setter: (val) => setProfileData((prev) => ({ ...prev, postalCode: val })), hideKey: "postalCode_hide" },
+                      { label: "Poststed", value: profileData.city, setter: (val) => setProfileData((prev) => ({ ...prev, city: val })), hideKey: "city_hide" },
+                      { label: "Tlf.Nr.", value: profileData.number, setter: (val) => setProfileData((prev) => ({ ...prev, number: val })), hideKey: "number_hide" },
+                      { label: "Alternativ Mail", value: profileData.alternativeMail, setter: (val) => setProfileData((prev) => ({ ...prev, alternativeMail: val })), hideKey: "alternativeMail_hide" },
                     ].map((field, index) => (
                       <div key={index} className="flex flex-wrap items-center gap-4">
-                        <span className="font-medium text-gray-900 w-full sm:w-auto">
+                        <label className="font-medium text-gray-900 w-full sm:w-auto">
                           {field.label}
-                        </span>
+                        </label>
                         <div className="flex items-center gap-2 flex-wrap w-full">
                           <input
                             type="text"
                             value={field.value}
                             onChange={(e) => field.setter(e.target.value)}
                             className="custom-input-inline"
-                            disabled={profileData[field.hideKey]} // Deaktiver feltet hvis det er skjult
+                            disabled={profileData[field.hideKey]}
                           />
                           <button
                             type="button"
-                            className={`p-2 rounded ${profileData[field.hideKey] ? "bg-gray-300" : "bg-gray-900 text-white"
-                              }`}
-                            onClick={() =>
-                              setProfileData({
-                                ...profileData,
-                                [field.hideKey]: !profileData[field.hideKey],
-                              })
-                            }
+                            className={`p-2 rounded ${profileData[field.hideKey] ? "bg-gray-300" : "bg-gray-900 text-white"}`}
+                            onClick={() => toggleHideField(field.hideKey)}
                           >
-                            {profileData[field.hideKey] ? "Vis" : "Skjul"} 
+                            {profileData[field.hideKey] ? "Vis" : "Skjul"}
                           </button>
                         </div>
                       </div>
-
                     ))}
                     {[
-                      { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData({ ...profileData, firstName: val }) },
-                      { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData({ ...profileData, lastName: val }) },
-                      { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData({ ...profileData, birthDate: val }) },
-                      { label: "Studie", value: profileData.study, setter: (val) => setProfileData({ ...profileData, study: val }) },
-                      { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData({ ...profileData, graduation: val }) },
-                      { label: "Jobb", value: profileData.workplace, setter: (val) => setProfileData({ ...profileData, workplace: val }) },
+                      { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
+                      { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
+                      { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
+                      { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
+                      { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
+                      { label: "Jobb", value: profileData.workplace, setter: (val) => setProfileData((prev) => ({ ...prev, workplace: val })) },
                     ].map((field, index) => (
                       <div key={index} className="flex flex-col">
-                        <span className="font-medium text-gray-900">{field.label}</span>
+                        <label className="font-medium text-gray-900">{field.label}</label>
                         <input
                           type="text"
                           value={field.value}
                           onChange={(e) => field.setter(e.target.value)}
                           className="custom-input"
                         />
-
-
-
                       </div>
                     ))}
-
-
-
-{[
-  { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
-  { label: "Egenskaper", key: "properties", value: profileData.properties },
-  { label: "Verv", key: "position", value: profileData.position },
-  { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
-].map((field, index) => (
-  <div className="w-full px-4" key={index}>
-    <div className="bg-white shadow rounded-lg p-6">
-      <div className="flex justify-between items-center">
-        <h3 className="font-medium text-gray-900">{field.label}</h3>
-        <button
-          type="button"
-          className="text-gray-700 hover:text-gray-900"
-          onClick={() =>
-            setProfileData({
-              ...profileData,
-              [`show${field.key}`]: !profileData[`show${field.key}`],
-            })
-          }
-        >
-          {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
-        </button>
-      </div>
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          profileData[`show${field.key}`] ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <div className="mt-4">
-          <input
-            type="text"
-            placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
-            onKeyDown={(e) => handleAddToList(field.key, e)}
-            className="w-full rounded p-2 text-gray-800 placeholder-gray-600"
-          />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {Array.isArray(field.value) &&
-            field.value.map((item, itemIndex) => (
-              <div
-                key={itemIndex}
-                className="flex items-center border border-gray-300 p-2 rounded bg-gray-100"
-              >
-                <span className="text-gray-700 mr-2">{item}</span>
-                <button
-                  type="button"
-                  className="text-red-500 hover:text-red-700"
-                  onClick={() => handleRemoveFromList(field.key, itemIndex)}
-                >
-                  &times;
-                </button>
-              </div>
-            ))}
-        </div>
-      </div>
-    </div>
-  </div>
-))}
-
-
-
-
-
+                    {[
+                      { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
+                      { label: "Egenskaper", key: "properties", value: profileData.properties },
+                      { label: "Verv", key: "position", value: profileData.position },
+                      { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
+                    ].map((field, index) => (
+                      <div className="w-full px-4" key={index}>
+                        <div className="bg-white shadow rounded-lg p-6">
+                          <div className="flex justify-between items-center">
+                            <h3 className="font-medium text-gray-900">{field.label}</h3>
+                            <button
+                              type="button"
+                              className="text-gray-700 hover:text-gray-900"
+                              onClick={() =>
+                                setProfileData((prev) => ({
+                                  ...prev,
+                                  [`show${field.key}`]: !prev[`show${field.key}`],
+                                }))
+                              }
+                            >
+                              {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
+                            </button>
+                          </div>
+                          <div
+                            className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                              profileData[`show${field.key}`] ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
+                            }`}
+                          >
+                            <div className="mt-4">
+                              <input
+                                type="text"
+                                placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
+                                onKeyDown={(e) => handleAddToList(field.key, e)}
+                                className="w-full rounded p-2 text-gray-800 placeholder-gray-600"
+                              />
+                            </div>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              {Array.isArray(field.value) &&
+                                field.value.map((item, itemIndex) => (
+                                  <div
+                                    key={itemIndex}
+                                    className="flex items-center border border-gray-300 p-2 rounded bg-gray-100"
+                                  >
+                                    <span className="text-gray-700 mr-2">{item}</span>
+                                    <button
+                                      type="button"
+                                      className="text-red-500 hover:text-red-700"
+                                      onClick={() => handleRemoveFromList(field.key, itemIndex)}
+                                    >
+                                      &times;
+                                    </button>
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -418,11 +350,10 @@ const EditProfilePage = () => {
             <button
               type="submit"
               className={`mt-6 w-full black_btn ${loadingSave ? "opacity-50 cursor-not-allowed" : ""}`}
-              disabled={loadingSave} // Deaktiver knappen når lagring pågår
+              disabled={loadingSave}
             >
               {loadingSave ? "Laster..." : "Lagre"}
             </button>
-
           </div>
         </form>
       </section>

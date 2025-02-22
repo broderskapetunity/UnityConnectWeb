@@ -1,6 +1,6 @@
 import { db } from "@utils/database";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import sharp from "sharp"; // For bildebehandling
+import sharp from "sharp";
 
 export async function POST(request) {
   try {
@@ -30,7 +30,7 @@ export async function POST(request) {
       exchange,
       graduation,
       workplace,
-      earlierWorkplace, // 🔥 Nytt felt lagt til
+      earlierWorkplace,
       position,
       earlierPositions,
       samfunnet,
@@ -39,14 +39,15 @@ export async function POST(request) {
       facebook,
       linkedIn,
       properties,
-      profilePicture, // Base64-streng for profilbilde, hvis valgt
+      profilePicture,
     } = body;
 
     if (!userId) {
       throw new Error("Bruker-ID mangler.");
     }
 
-    // Hent brukerens dokument fra Firestore
+    // Valider eventuelt brukerautentisering her
+
     const userDocRef = doc(db, "members", userId);
     const userDocSnapshot = await getDoc(userDocRef);
 
@@ -56,29 +57,32 @@ export async function POST(request) {
 
     const userDocData = userDocSnapshot.data();
     const rowNumber = userDocData.row_number_sheet;
-
     if (!rowNumber) {
       throw new Error("Ingen `row_number_sheet` funnet for brukeren.");
     }
 
-    // Håndter bildebehandling hvis `profilePicture` er oppgitt
+    // Bildebehandling med try/catch
     let processedImageBase64 = null;
     if (profilePicture) {
-      const imageBuffer = Buffer.from(
-        profilePicture.replace(/^data:image\/\w+;base64,/, ""),
-        "base64"
-      );
+      try {
+        const imageBuffer = Buffer.from(
+          profilePicture.replace(/^data:image\/\w+;base64,/, ""),
+          "base64"
+        );
 
-      const processedImage = await sharp(imageBuffer)
-        .resize(300, 300, {
-          fit: "cover",
-        })
-        .toBuffer();
+        const processedImage = await sharp(imageBuffer)
+          .resize(300, 300, { fit: "cover" })
+          .jpeg()
+          .toBuffer();
 
-      processedImageBase64 = `data:image/jpeg;base64,${processedImage.toString("base64")}`;
+        processedImageBase64 = `data:image/jpeg;base64,${processedImage.toString("base64")}`;
+      } catch (imageError) {
+        console.error("Feil ved bildebehandling:", imageError.message);
+        throw new Error("Feil ved bildebehandling.");
+      }
     }
 
-    // Konverter lister fra komma-separerte strenger hvis de eksisterer
+    // Funksjon for å konvertere kommaseparerte strenger til lister
     const parseList = (value) => {
       if (Array.isArray(value)) return value;
       if (typeof value === "string" && value.trim() !== "") {
@@ -87,7 +91,6 @@ export async function POST(request) {
       return [];
     };
 
-    // 🔥 Oppdater Firestore med oppdaterte data
     const updatedData = {
       firstName,
       lastName,
@@ -111,7 +114,7 @@ export async function POST(request) {
       exchange,
       graduation,
       workplace,
-      earlierWorkplace: parseList(earlierWorkplace), // 🔥 Nytt felt håndteres som liste
+      earlierWorkplace: parseList(earlierWorkplace),
       position: parseList(position),
       earlierPositions: parseList(earlierPositions),
       samfunnet,
@@ -128,62 +131,9 @@ export async function POST(request) {
 
     await updateDoc(userDocRef, updatedData);
 
-    // Dropper Google Sheets-integrasjon for nå
-    {/* 
-    // Oppdater Google Sheets
-    const auth = await google.auth.getClient({
-      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-    });
-
-    const sheets = google.sheets({ version: "v4", auth });
-
-    const rowData = [
-      firstName,
-      lastName,
-      birthDate,
-      admissionDate,
-      status,
-      address,
-      postalCode,
-      city,
-      number,
-      mail,
-      alternativeMail,
-      accountNumber,
-      study,
-      exchange,
-      graduation,
-      workplace,
-      earlierWorkplace.join(","), // 🔥 Lagt til for Sheets
-      position.join(","),
-      earlierPositions.join(","),
-      samfunnet,
-      x,
-      instagram,
-      facebook,
-      linkedIn,
-      properties.join(","),
-    ];
-
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: process.env.SHEET_ID,
-      range: `Medlemmer!A${rowNumber}:AQ${rowNumber}`,
-      valueInputOption: "RAW",
-      requestBody: {
-        values: [rowData],
-      },
-    });
-      */}
-
-    return new Response(
-      JSON.stringify({ message: "Profil oppdatert." }),
-      { status: 200 }
-    );
+    return new Response(JSON.stringify({ message: "Profil oppdatert." }), { status: 200 });
   } catch (error) {
     console.error("Feil ved oppdatering:", error.message);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500 }
-    );
+    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 }
