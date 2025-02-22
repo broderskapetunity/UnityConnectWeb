@@ -1,10 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { onAuthStateChanged } from "firebase/auth"; // Firebase auth
 import { auth } from "@utils/database"; // Firebase konfigurasjon
 import Image from "next/image";
 import Link from "next/link";
+
+// Komponent for å vise et felt med label og verdi
+const InfoField = ({ label, value, hide }) => {
+  if (hide || !value) return null;
+  return (
+    <>
+      <div className="flex flex-wrap justify-between items-center">
+        <span className="font-medium text-gray-600">{label}</span>
+        <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
+          {value}
+        </span>
+      </div>
+      <hr />
+    </>
+  );
+};
 
 const Profile = ({ id }) => {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
@@ -12,65 +28,66 @@ const Profile = ({ id }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
+  // Hold oversikt over autentiseringstilstand
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
         setIsUserLoggedIn(true);
-        setUser(user);
+        setUser(currentUser);
       } else {
         setIsUserLoggedIn(false);
         setUser(null);
       }
     });
-
     return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (isUserLoggedIn) {
-      const fetchData = async () => {
-        try {
-          const response = await fetch(`/api/profile?id=${id}`);
-          if (!response.ok) {
-            throw new Error("Kunne ikke hente data fra API");
-          }
+  // Bruk useCallback for å unngå at fetchData-funksjonen defineres på nytt
+  const fetchData = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/profile?id=${id}`);
+      if (!response.ok) {
+        throw new Error("Kunne ikke hente data fra API");
+      }
+      const result = await response.json();
+      if (result.error) {
+        throw new Error(result.error);
+      }
 
-          const result = await response.json();
-          if (result.error) {
-            throw new Error(result.error);
-          }
-
-          // Håndter properties, position og earlierPositions som liste eller streng
-          const processData = (value) => {
-            return Array.isArray(value)
-              ? value
-              : value
-                ? value.split(",").map((item) => item.trim())
-                : [];
-          };
-
-          setData({
-            ...result.member,
-            properties: processData(result.member.properties),
-            position: processData(result.member.position),
-            earlierPositions: processData(result.member.earlierPositions),
-            earlierWorkplace: processData(result.member.earlierWorkplace), // 🔥 Legg til denne linjen
-          });
-
-        } catch (err) {
-          console.error("Feil ved henting av data:", err.message);
-          setError(err.message);
-        }
+      // Konvertere strenger til lister om nødvendig
+      const processData = (value) => {
+        return Array.isArray(value)
+          ? value
+          : value
+          ? value.split(",").map((item) => item.trim())
+          : [];
       };
 
+      setData({
+        ...result.member,
+        properties: processData(result.member.properties),
+        position: processData(result.member.position),
+        earlierPositions: processData(result.member.earlierPositions),
+        earlierWorkplace: processData(result.member.earlierWorkplace),
+      });
+    } catch (err) {
+      console.error("Feil ved henting av data:", err.message);
+      setError(err.message);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    if (isUserLoggedIn) {
       fetchData();
     }
-  }, [isUserLoggedIn, id]);
+  }, [isUserLoggedIn, fetchData]);
 
   if (!isUserLoggedIn) {
     return (
       <div>
-        <p className="desc text-center">Vennligst logg inn for å se profilen din.</p>
+        <p className="desc text-center">
+          Vennligst logg inn for å se profilen din.
+        </p>
       </div>
     );
   }
@@ -115,11 +132,13 @@ const Profile = ({ id }) => {
     workplace,
     position,
     earlierPositions,
+    earlierWorkplace,
     x,
     instagram,
     facebook,
     linkedIn,
     properties,
+    profilePicture,
   } = data;
 
   return (
@@ -132,61 +151,95 @@ const Profile = ({ id }) => {
               <div className="flex flex-col items-center text-center">
                 <div className="image-container">
                   <Image
-                    src={data.profilePicture || "/assets/images/logo_black.svg"} // Bruk standardbilde hvis profilePicture mangler
+                    src={profilePicture || "/assets/images/logo_black.svg"}
                     alt="Profile Picture"
                     width={300}
                     height={300}
+                    priority
                   />
                 </div>
-                <div className="mt-4 flex items-center justify-center space-x-2 flex-col">
-                  <h4 className="text-lg font-semibold text-gray-800">{firstName}</h4>
-                  <h4 className="text-lg font-semibold text-gray-800">{lastName}</h4>
+                <div className="mt-4 flex flex-col items-center justify-center space-y-1">
+                  <h4 className="text-lg font-semibold text-gray-800">
+                    {firstName}
+                  </h4>
+                  <h4 className="text-lg font-semibold text-gray-800">
+                    {lastName}
+                  </h4>
                 </div>
                 <p className="text-gray-600 text-sm">{status}</p>
                 <p className="text-gray-500 text-sm">
-                  {!address_hide && (<>{address}</>)}{!address_hide && (!postalCode_hide || !city_hide) ? "," : null}
-                  {!postalCode_hide && (<>{postalCode}</>)} {!city_hide && (<>{city}</>)}
+                  {!address_hide && address}
+                  {!address_hide && (!postalCode_hide || !city_hide) ? ", " : ""}
+                  {!postalCode_hide && postalCode}{" "}
+                  {!city_hide && city}
                 </p>
-                {/* Sosiale medier i en rad */}
+                {/* Sosiale medier */}
                 <div className="flex justify-center items-center space-x-4 mt-4">
-                  <a href={linkedIn} target="_blank">
-                    <Image
-                      src={"/assets/icons/linkedIn.svg"}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                      alt="LinkedIn"
-                    />
-                  </a>
-                  <a href={instagram} target="_blank">
-                    <Image
-                      src={"/assets/icons/instagram.svg"}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                      alt="Instagram"
-                    />
-                  </a>
-                  <a href={facebook} target="_blank">
-                    <Image
-                      src={"/assets/icons/facebook.svg"}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                      alt="Facebook"
-                    />
-                  </a>
-                  <a href={x} target="_blank">
-                    <Image
-                      src={"/assets/icons/x.svg"}
-                      width={40}
-                      height={40}
-                      className="rounded-full"
-                      alt="X"
-                    />
-                  </a>
+                  {linkedIn && (
+                    <a
+                      href={linkedIn}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
+                    >
+                      <Image
+                        src={"/assets/icons/linkedIn.svg"}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                        alt="LinkedIn"
+                      />
+                    </a>
+                  )}
+                  {instagram && (
+                    <a
+                      href={instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Instagram"
+                    >
+                      <Image
+                        src={"/assets/icons/instagram.svg"}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                        alt="Instagram"
+                      />
+                    </a>
+                  )}
+                  {facebook && (
+                    <a
+                      href={facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Facebook"
+                    >
+                      <Image
+                        src={"/assets/icons/facebook.svg"}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                        alt="Facebook"
+                      />
+                    </a>
+                  )}
+                  {x && (
+                    <a
+                      href={x}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="X"
+                    >
+                      <Image
+                        src={"/assets/icons/x.svg"}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                        alt="X"
+                      />
+                    </a>
+                  )}
                 </div>
-
                 {/* Rediger bruker-knappen */}
                 {user?.email === mail && (
                   <Link href="/edit-profile">
@@ -195,126 +248,53 @@ const Profile = ({ id }) => {
                     </button>
                   </Link>
                 )}
-
-
               </div>
             </div>
           </div>
-
 
           {/* Høyre kolonne */}
           <div className="w-full lg:w-8/12 px-4">
             <div className="bg-white shadow rounded-lg p-6">
               <div className="flex flex-col space-y-4">
-                {!mail_hide && (
-                  <>
-                    <div className="flex flex-wrap justify-between items-center">
-                      <span className="font-medium text-gray-600">Mail</span>
-                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                        {mail}
-                      </span>
-                    </div>
-                    <hr />
-                  </>
-                )}
-                {!number_hide && (
-                  <>
-                    <div className="flex flex-wrap justify-between items-center">
-                      <span className="font-medium text-gray-600">Tlf.Nr.</span>
-                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                        {number}
-                      </span>
-                    </div>
-                    <hr />
-                  </>
-                )}
-                <div className="flex flex-wrap justify-between items-center">
-                  <span className="font-medium text-gray-600">Fødselsdato</span>
-                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                    {birthDate}
-                  </span>
-                </div>
-                <hr />
-                {!alternativeMail_hide && (
-                  <>
-                    <div className="flex flex-wrap justify-between items-center">
-                      <span className="font-medium text-gray-600">Alternativ Mail</span>
-                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                        {alternativeMail}
-                      </span>
-                    </div>
-                    <hr />
-                  </>
-                )}
-                <div className="flex flex-wrap justify-between items-center">
-                  <span className="font-medium text-gray-600">Studie</span>
-                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                    {study}
-                  </span>
-                </div>
-                <hr />
-                <div className="flex flex-wrap justify-between items-center">
-                  <span className="font-medium text-gray-600">Opptak</span>
-                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                    {admissionDate}
-                  </span>
-                </div>
-                <hr />
-                {status === "Alumni" && (
-                  <>
-                    <div className="flex flex-wrap justify-between items-center">
-                      <span className="font-medium text-gray-600">Studieslutt</span>
-                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                        {graduation}
-                      </span>
-                    </div>
-                    <hr />
-                  </>
-                )}
-                <div className="flex flex-wrap justify-between items-center">
-                  <span className="font-medium text-gray-600">Jobb</span>
-                  <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                    {workplace}
-                  </span>
-                </div>
-                <hr />
-                {exchange && (
-                  <>
-                    <div className="flex flex-wrap justify-between items-center">
-                      <span className="font-medium text-gray-600">Utveksling</span>
-                      <span className="text-gray-800 break-words text-sm w-full sm:w-auto">
-                        {exchange}
-                      </span>
-                    </div>
-                    <hr />
-                  </>
-                )}
+                <InfoField label="Mail" value={mail} hide={mail_hide} />
+                <InfoField label="Tlf.Nr." value={number} hide={number_hide} />
+                <InfoField label="Fødselsdato" value={birthDate} />
+                <InfoField
+                  label="Alternativ Mail"
+                  value={alternativeMail}
+                  hide={alternativeMail_hide}
+                />
+                <InfoField label="Studie" value={study} />
+                <InfoField label="Opptak" value={admissionDate} />
+                {status === "Alumni" && <InfoField label="Studieslutt" value={graduation} />}
+                <InfoField label="Jobb" value={workplace} />
+                {exchange && <InfoField label="Utveksling" value={exchange} />}
+
+                {/* Feltene med lister */}
                 {[
-                  { key: "earlierWorkplace", label: "Tidligere Arbeidserfaring" }, // 🔥 Lagt til her
+                  { key: "earlierWorkplace", label: "Tidligere Arbeidserfaring" },
                   { key: "properties", label: "Egenskaper" },
                   { key: "position", label: "Verv" },
                   { key: "earlierPositions", label: "Tidligere Verv" },
-                ].map(({ key, label }, index) => (
-                  <div key={index}>
+                ].map(({ key, label }, idx) => (
+                  <div key={idx}>
                     <div className="flex justify-between items-center">
                       <span className="font-medium text-gray-600">{label}</span>
-                      <div className="flex-row flex-wrap flex justify-end items-center gap-3 pt-3 max-w-[70%]">
+                      <div className="flex flex-wrap gap-3 pt-3 max-w-[70%]">
                         {data[key] &&
-                          data[key].map((item, idx) => (
+                          data[key].map((item, itemIdx) => (
                             <p
-                              className="text-sm text-gray-900 border border-gray-300 p-1 mb-1 rounded font-inter text-center"
-                              key={idx}
+                              key={itemIdx}
+                              className="text-sm text-gray-900 border border-gray-300 p-1 rounded text-center"
                             >
-                              {item.trim()}
-                            </p> 
+                              {item}
+                            </p>
                           ))}
                       </div>
                     </div>
                     <hr className="mt-5" />
                   </div>
                 ))}
-
-
               </div>
             </div>
           </div>
