@@ -3,7 +3,8 @@ import Nav from "@components/Nav";
 
 export const metadata = {
   title: "Unity Connect",
-  description: "Finn medlemmer og bygg forbindelser"
+  description: "Finn medlemmer og bygg forbindelser",
+  viewport: "width=device-width, initial-scale=1"
 };
 
 const RootLayout = ({ children }) => {
