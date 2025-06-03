@@ -237,15 +237,14 @@ img {
 
 .login__img {
   position: absolute;
-  width: 500px; /* Standard størrelse for store skjermer */
+  width: 300px;
   object-fit: cover; /* Sørger for at bildet fyller moderelementet proporsjonalt */
   object-position: center; /* Sentraliserer bildet i moderelementet */
 }
 
-/* Medium skjermer */
-@media (max-width: 640px) {
+@media (min-width: 640px) {
   .login__img {
-    width: 500px; /* Reduser bredden for medium skjermer */
+    width: 500px;
   }
 }
 
@@ -430,13 +429,20 @@ img {
 
 
 .image-container {
-  width: 220px; /* Kvadratisk bredde */
-  height: 220px; /* Kvadratisk høyde for å matche bredden */
+  width: 150px;
+  height: 150px;
   overflow: hidden; /* Klipp bildet hvis det går utenfor beholderen */
   border-radius: 5px; /* Juster radius for ønsket utseende */
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .image-container {
+    width: 220px;
+    height: 220px;
+  }
 }
 
 .image-container img {
