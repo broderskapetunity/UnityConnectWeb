@@ -187,7 +187,6 @@ const EditProfilePage = () => {
           properties: profileData.properties.join(","),
           userId,
           profilePicture: selectedImage,
-          ...(isCurrentUserAdmin && { isAdmin: profileData.isAdmin }),
         }),
       });
       if (!profileResponse.ok) {
@@ -385,18 +384,6 @@ const EditProfilePage = () => {
               </div>
             </div>
           </div>
-          {isCurrentUserAdmin && (
-            <div className="flex items-center gap-2 mt-6">
-              <label className="font-medium text-gray-900">Admin</label>
-              <input
-                type="checkbox"
-                checked={profileData.isAdmin}
-                onChange={(e) =>
-                  setProfileData((prev) => ({ ...prev, isAdmin: e.target.checked }))
-                }
-              />
-            </div>
-          )}
           <button
             type="submit"
             className={`mt-6 w-full black_btn ${loadingSave ? "opacity-50 cursor-not-allowed" : ""}`}
