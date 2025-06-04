@@ -114,7 +114,7 @@ export async function POST(request) {
       study,
       exchange,
       graduation,
-      workplace,
+      workplace: parseList(workplace),
       earlierWorkplace: parseList(earlierWorkplace),
       position: parseList(position),
       earlierPositions: parseList(earlierPositions),
