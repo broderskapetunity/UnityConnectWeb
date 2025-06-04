@@ -66,7 +66,8 @@ export async function POST(request) {
     if (profilePicture) {
       try {
         const imageBuffer = Buffer.from(
-          profilePicture.replace(/^data:image\/\w+;base64,/, ""),
+          // Støtte flere mimetyper enn bare bokstaver (f.eks. svg+xml)
+          profilePicture.replace(/^data:image\/[^;]+;base64,/, ""),
           "base64"
         );
 
