@@ -1,0 +1,109 @@
+const ProntPage = ({ children }) => {
+  return (
+<div>
+    <!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broderskapet Unity</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .hero {
+      background-image: url('frontpage.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      position: relative;
+      color: white;
+    }
+
+    .navbar {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      padding: 10px 30px;
+      box-sizing: border-box;
+    }
+
+    .navbar img.logo {
+      height: 40px;
+      margin-right: 40px;
+    }
+
+    .navbar nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .center-logo {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .center-logo img {
+      width: 200px;
+      max-width: 90%;
+    }
+
+    .values {
+      position: absolute;
+      bottom: 50px;
+      width: 100%;
+      text-align: center;
+      font-size: 18px;
+      letter-spacing: 3px;
+    }
+
+    .values span {
+      margin: 0 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="navbar">
+      <img src="logo.jpg" alt="Unity logo" class="logo">
+      <nav>
+        <a href="#">HJEM</a>
+        <a href="#">OM OSS</a>
+        <a href="#">VELDEDIGHET</a>
+        <a href="#">MEDLEMMER</a>
+        <a href="#">INFOVORS</a>
+        <a href="#">SØKNAD</a>
+      </nav>
+    </div>
+
+    <div class="center-logo">
+      <img src="SAV.jpg" alt="SAV emblem">
+    </div>
+
+    <div class="values">
+      <span>SAMHOLD</span>
+      <span>AKADEMIA</span>
+      <span>VELDEDIGHET</span>
+    </div>
+  </div>
+
+</body>
+</html>
+
+</div>
+  );
+};
+
+export default RootLayout;
