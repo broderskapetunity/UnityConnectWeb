@@ -11,6 +11,7 @@ const AdminPage = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [adminFilter, setAdminFilter] = useState("all");
+  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -19,6 +20,7 @@ const AdminPage = () => {
         router.push("/sign-in");
         return;
       }
+      setCurrentUserEmail(user.email);
       // fetch members when logged in
       await fetchMembers();
     });
@@ -108,12 +110,14 @@ const AdminPage = () => {
               >
                 Rediger bruker
               </button>
-              <button
-                onClick={() => toggleAdmin(member.id, !member.isAdmin)}
-                className="outline_btn"
-              >
-                {member.isAdmin ? "Fjern Admin" : "Gjør Admin"}
-              </button>
+              {member.mail !== currentUserEmail && (
+                <button
+                  onClick={() => toggleAdmin(member.id, !member.isAdmin)}
+                  className="outline_btn"
+                >
+                  {member.isAdmin ? "Fjern Admin" : "Gjør Admin"}
+                </button>
+              )}
             </div>
           </div>
         ))}
