@@ -12,6 +12,13 @@ const AdminPage = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [adminFilter, setAdminFilter] = useState("all");
   const [currentUserEmail, setCurrentUserEmail] = useState("");
+  const [newMember, setNewMember] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+  });
+  const [addingMember, setAddingMember] = useState(false);
+  const [addError, setAddError] = useState("");
   const router = useRouter();
 
   useEffect(() => {
@@ -47,6 +54,36 @@ const AdminPage = () => {
       );
     } catch (err) {
       console.error("Feil ved oppdatering av adminstatus:", err);
+    }
+  };
+
+  const handleAddMember = async (e) => {
+    e.preventDefault();
+    setAddingMember(true);
+    setAddError("");
+    try {
+      const res = await fetch("/api/admin/add-member", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: newMember.firstName,
+          lastName: newMember.lastName,
+          email: newMember.email,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Kunne ikke legge til medlem");
+      }
+      setNewMember({ firstName: "", lastName: "", email: "" });
+      await fetchMembers();
+    } catch (err) {
+      console.error("Feil ved oppretting av medlem:", err);
+      setAddError(err.message);
+    } finally {
+      setAddingMember(false);
     }
   };
 
@@ -94,6 +131,45 @@ const AdminPage = () => {
           <option value="non-admin">Ikke admin</option>
         </select>
       </div>
+      <form
+        onSubmit={handleAddMember}
+        className="flex flex-col md:flex-row gap-4 mt-6"
+      >
+        <input
+          type="text"
+          placeholder="Fornavn"
+          value={newMember.firstName}
+          onChange={(e) =>
+            setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
+          }
+          className="search_input"
+          required
+        />
+        <input
+          type="text"
+          placeholder="Etternavn"
+          value={newMember.lastName}
+          onChange={(e) =>
+            setNewMember((prev) => ({ ...prev, lastName: e.target.value }))
+          }
+          className="search_input"
+          required
+        />
+        <input
+          type="email"
+          placeholder="E-post"
+          value={newMember.email}
+          onChange={(e) =>
+            setNewMember((prev) => ({ ...prev, email: e.target.value }))
+          }
+          className="search_input"
+          required
+        />
+        <button type="submit" className="black_btn" disabled={addingMember}>
+          {addingMember ? "Legger til..." : "Legg til medlem"}
+        </button>
+      </form>
+      {addError && <p className="text-red-500 mt-2">{addError}</p>}
       <div className="mt-10 prompt_layout">
         {filteredMembers.map((member) => (
           <div
