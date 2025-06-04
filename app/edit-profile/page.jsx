@@ -38,9 +38,8 @@ const EditProfilePage = () => {
     study: "",
     exchange: "",
     graduation: "",
-    workplace: "",
+    workplace: [],
     earlierWorkplace: [],
-    showEarlierWorkplace: false,
     position: [],
     earlierPositions: [],
     samfunnet: "",
@@ -76,7 +75,13 @@ const EditProfilePage = () => {
 
         const userData = userDoc.data();
         // Konverterer enkelte felt til lister hvis nødvendig
-        const fieldsToCheck = ["earlierPositions", "position", "properties"];
+        const fieldsToCheck = [
+          "workplace",
+          "earlierWorkplace",
+          "earlierPositions",
+          "position",
+          "properties",
+        ];
         const updatedData = { ...userData };
         fieldsToCheck.forEach((field) => {
           updatedData[field] = Array.isArray(userData[field])
@@ -145,6 +150,7 @@ const EditProfilePage = () => {
         body: JSON.stringify({
           ...profileData,
           // Konverter listefeltene til kommaseparerte strenger
+          workplace: profileData.workplace.join(","),
           earlierPositions: profileData.earlierPositions.join(","),
           position: profileData.position.join(","),
           properties: profileData.properties.join(","),
@@ -273,7 +279,6 @@ const EditProfilePage = () => {
                       { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
                       { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
                       { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
-                      { label: "Jobb", value: profileData.workplace, setter: (val) => setProfileData((prev) => ({ ...prev, workplace: val })) },
                     ].map((field, index) => (
                       <div key={index} className="flex flex-col">
                         <label className="font-medium text-gray-900">{field.label}</label>
@@ -286,6 +291,7 @@ const EditProfilePage = () => {
                       </div>
                     ))}
                     {[
+                                { label: "Jobb", key: "workplace", value: profileData.workplace },
                       { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
                       { label: "Egenskaper", key: "properties", value: profileData.properties },
                       { label: "Verv", key: "position", value: profileData.position },

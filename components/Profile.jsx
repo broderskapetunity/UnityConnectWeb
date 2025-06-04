@@ -65,6 +65,7 @@ const Profile = ({ id }) => {
 
       setData({
         ...result.member,
+        workplace: processData(result.member.workplace),
         properties: processData(result.member.properties),
         position: processData(result.member.position),
         earlierPositions: processData(result.member.earlierPositions),
@@ -267,11 +268,11 @@ const Profile = ({ id }) => {
                 <InfoField label="Studie" value={study} />
                 <InfoField label="Opptak" value={admissionDate} />
                 {status === "Alumni" && <InfoField label="Studieslutt" value={graduation} />}
-                <InfoField label="Jobb" value={workplace} />
                 {exchange && <InfoField label="Utveksling" value={exchange} />}
 
                 {/* Feltene med lister */}
                 {[
+                  { key: "workplace", label: "Jobb" },
                   { key: "earlierWorkplace", label: "Tidligere Arbeidserfaring" },
                   { key: "properties", label: "Egenskaper" },
                   { key: "position", label: "Verv" },
