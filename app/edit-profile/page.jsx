@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { auth } from "@utils/database";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, getDoc, doc } from "firebase/firestore";
 import { db } from "@utils/database";
 import Image from "next/image";
 
@@ -13,6 +13,9 @@ const EditProfilePage = () => {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const paramId = searchParams.get("id");
+  const [isCurrentUserAdmin, setIsCurrentUserAdmin] = useState(false);
   const [loadingSave, setLoadingSave] = useState(false);
 
   // Initialiserer profildata med standardverdier
@@ -48,11 +51,12 @@ const EditProfilePage = () => {
     facebook: "",
     linkedIn: "",
     properties: [],
+    isAdmin: false,
   });
 
-  // Henter brukerdata basert på e-post
+  // Henter brukerdata
   useEffect(() => {
-    const fetchUserIdByEmail = async () => {
+    const fetchUserData = async () => {
       try {
         const user = auth.currentUser;
         if (!user) {
@@ -62,19 +66,45 @@ const EditProfilePage = () => {
         }
 
         const membersCollection = collection(db, "members");
-        const q = query(membersCollection, where("mail", "==", user.email));
-        const querySnapshot = await getDocs(q);
 
-        if (querySnapshot.empty) {
-          setErrorMessage("Ingen bruker funnet med denne e-posten i Firestore.");
-          return;
+        // Sjekk om innlogget bruker er admin
+        let adminStatus = user.email === "vetle0202@hotmail.no";
+        try {
+          const adminQ = query(membersCollection, where("mail", "==", user.email));
+          const adminSnap = await getDocs(adminQ);
+          if (!adminSnap.empty) {
+            adminStatus = adminSnap.docs[0].data().isAdmin || adminStatus;
+          }
+        } catch (err) {
+          console.error("Feil ved henting av adminstatus:", err);
+        }
+        setIsCurrentUserAdmin(adminStatus);
+
+        let editingId = userId;
+        let userData = null;
+
+        if (paramId && adminStatus) {
+          editingId = paramId;
+          const docSnap = await getDoc(doc(db, "members", paramId));
+          if (!docSnap.exists()) {
+            setErrorMessage("Ingen bruker funnet.");
+            return;
+          }
+          userData = docSnap.data();
+        } else {
+          const q = query(membersCollection, where("mail", "==", user.email));
+          const querySnapshot = await getDocs(q);
+          if (querySnapshot.empty) {
+            setErrorMessage("Ingen bruker funnet med denne e-posten i Firestore.");
+            return;
+          }
+          const userDoc = querySnapshot.docs[0];
+          editingId = userDoc.id;
+          userData = userDoc.data();
         }
 
-        const userDoc = querySnapshot.docs[0];
-        setUserId(userDoc.id);
+        setUserId(editingId);
 
-        const userData = userDoc.data();
-        // Konverterer enkelte felt til lister hvis nødvendig
         const fieldsToCheck = [
           "workplace",
           "earlierWorkplace",
@@ -90,6 +120,7 @@ const EditProfilePage = () => {
             ? userData[field].split(",").map((item) => item.trim())
             : [];
         });
+        updatedData.isAdmin = userData.isAdmin || false;
 
         setProfileData((prev) => ({ ...prev, ...updatedData }));
       } catch (error) {
@@ -99,8 +130,8 @@ const EditProfilePage = () => {
       }
     };
 
-    fetchUserIdByEmail();
-  }, [router]);
+    fetchUserData();
+  }, [router, paramId]);
 
   // Bruk useCallback for å unngå unødvendige re-renders
   const handleAddToList = useCallback((key, e) => {
@@ -156,6 +187,7 @@ const EditProfilePage = () => {
           properties: profileData.properties.join(","),
           userId,
           profilePicture: selectedImage,
+          ...(isCurrentUserAdmin && { isAdmin: profileData.isAdmin }),
         }),
       });
       if (!profileResponse.ok) {
@@ -349,15 +381,27 @@ const EditProfilePage = () => {
                         </div>
                       </div>
                     ))}
-                  </div>
                 </div>
               </div>
             </div>
-            <button
-              type="submit"
-              className={`mt-6 w-full black_btn ${loadingSave ? "opacity-50 cursor-not-allowed" : ""}`}
-              disabled={loadingSave}
-            >
+          </div>
+          {isCurrentUserAdmin && (
+            <div className="flex items-center gap-2 mt-6">
+              <label className="font-medium text-gray-900">Admin</label>
+              <input
+                type="checkbox"
+                checked={profileData.isAdmin}
+                onChange={(e) =>
+                  setProfileData((prev) => ({ ...prev, isAdmin: e.target.checked }))
+                }
+              />
+            </div>
+          )}
+          <button
+            type="submit"
+            className={`mt-6 w-full black_btn ${loadingSave ? "opacity-50 cursor-not-allowed" : ""}`}
+            disabled={loadingSave}
+          >
               {loadingSave ? "Laster..." : "Lagre"}
             </button>
           </div>

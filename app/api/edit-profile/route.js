@@ -40,6 +40,7 @@ export async function POST(request) {
       linkedIn,
       properties,
       profilePicture,
+      isAdmin,
     } = body;
 
     if (!userId) {
@@ -124,6 +125,7 @@ export async function POST(request) {
       facebook,
       linkedIn,
       properties: parseList(properties),
+      ...(typeof isAdmin === "boolean" && { isAdmin }),
     };
 
     if (processedImageBase64) {

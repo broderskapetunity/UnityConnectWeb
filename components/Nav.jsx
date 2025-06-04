@@ -5,26 +5,38 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { signOut as firebaseSignOut } from "firebase/auth"; // Importer signOut fra Firebase
 import { getAuth, onAuthStateChanged } from "firebase/auth"; // Legg til importen her
-import { auth } from "@utils/database"; // Importer Firebase auth fra database.js
+import { auth, db } from "@utils/database"; // Importer Firebase auth og db
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { usePathname } from "next/navigation"; // For å få tilgang til den nåværende URL-en
 
 const Nav = () => {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false); // Initialiser brukerstatus
   const [user, setUser] = useState(null); // Lagre brukerens informasjon hvis logget inn
+  const [isAdmin, setIsAdmin] = useState(false);
   const pathname = usePathname(); // Hent nåværende sti
   const [toggleDropdown, setToggleDropdown] = useState(false);
 
   // Sjekk brukerens autentiseringstilstand ved hver render
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        // Hvis bruker er logget inn, sett brukerinfo og status
+    const unsubscribe = onAuthStateChanged(auth, async (u) => {
+      if (u) {
         setIsUserLoggedIn(true);
-        setUser(user);
+        setUser(u);
+        let admin = u.email === "vetle0202@hotmail.no";
+        try {
+          const q = query(collection(db, "members"), where("mail", "==", u.email));
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            admin = snap.docs[0].data().isAdmin || admin;
+          }
+        } catch (err) {
+          console.error("Feil ved henting av adminstatus:", err);
+        }
+        setIsAdmin(admin);
       } else {
-        // Hvis ikke, sett brukerstatus til false
         setIsUserLoggedIn(false);
         setUser(null);
+        setIsAdmin(false);
       }
     });
 
@@ -58,6 +70,11 @@ const Nav = () => {
       <div className="sm:flex hidden">
         {isUserLoggedIn ? (
           <div className="flex gap-3 md:gap-5">
+            {isAdmin && (
+              <Link href="/admin" className="outline_btn">
+                Admin
+              </Link>
+            )}
             <button type="button" onClick={handleSignOut} className="outline_btn">
               Logg ut
             </button>
@@ -113,6 +130,15 @@ const Nav = () => {
 
             {toggleDropdown && (
               <div className="dropdown">
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="mt-5 w-full black_btn"
+                    onClick={() => setToggleDropdown(false)}
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   href="/profile"
                   className="mt-5 w-full black_btn"
