@@ -8,6 +8,9 @@ import { onAuthStateChanged } from "firebase/auth";
 const AdminPage = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [adminFilter, setAdminFilter] = useState("all");
   const router = useRouter();
 
   useEffect(() => {
@@ -45,13 +48,52 @@ const AdminPage = () => {
     }
   };
 
+  const filteredMembers = members.filter((member) => {
+    const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
+    const matchesSearch = fullName.includes(search.toLowerCase());
+    const matchesStatus =
+      statusFilter === "all" ||
+      (member.status && member.status.toLowerCase() === statusFilter);
+    const matchesAdmin =
+      adminFilter === "all" ||
+      (adminFilter === "admin" ? member.isAdmin : !member.isAdmin);
+    return matchesSearch && matchesStatus && matchesAdmin;
+  });
+
   if (loading) return <p>Laster data...</p>;
 
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4">
       <h1 className="head_text text-center">Admin Panel</h1>
+      <div className="flex flex-col md:flex-row gap-4 mt-6">
+        <input
+          type="text"
+          placeholder="Søk navn"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="search_input"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="search_input"
+        >
+          <option value="all">Alle statuser</option>
+          <option value="medlem">Medlem</option>
+          <option value="alumni">Alumni</option>
+        </select>
+        <select
+          value={adminFilter}
+          onChange={(e) => setAdminFilter(e.target.value)}
+          className="search_input"
+        >
+          <option value="all">Alle</option>
+          <option value="admin">Admin</option>
+          <option value="non-admin">Ikke admin</option>
+        </select>
+      </div>
       <div className="mt-10 prompt_layout">
-        {members.map((member) => (
+        {filteredMembers.map((member) => (
           <div
             key={member.id}
             className="prompt_card bg-white shadow-md rounded-lg p-4 flex flex-col items-center gap-4"
