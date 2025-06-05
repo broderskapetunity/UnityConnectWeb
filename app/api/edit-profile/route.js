@@ -59,7 +59,9 @@ export async function POST(request) {
     const userDocData = userDocSnapshot.data();
     const rowNumber = userDocData.row_number_sheet;
     if (!rowNumber) {
-      throw new Error("Ingen `row_number_sheet` funnet for brukeren.");
+      console.warn(
+        "Optional field `row_number_sheet` mangler, hopper over oppdatering av Google Sheets"
+      );
     }
 
     // Bildebehandling med try/catch
