@@ -1,26 +1,12 @@
 import Image from "next/image";
-import Link from "next/link";
 import "@styles/frontpage.css";
 
 const Home = () => (
   <div className="hero">
-    <nav className="navbar">
-      <Image src="/assets/images/logo_black.png" alt="Logo" width={50} height={50} className="logo" />
-      <div className="nav-links">
-        <Link href="/">HJEM</Link>
-        <Link href="/om-oss">OM OSS</Link>
-        <Link href="/veldedighet">VELDEDIGHET</Link>
-        <Link href="/medlemmer">MEDLEMMER</Link>
-        <Link href="/infovors">INFOVORS</Link>
-        <Link href="/soknad">SØKNAD</Link>
-        <Link href="/connect">Connect</Link>
-      </div>
-    </nav>
-
+    <Image src="/assets/images/backgroundimg_frontpage.avif" alt="Forside" width={1920} height={600} style={{width: '100%', height: 'auto'}} />
     <div className="center-content">
       <Image src="/assets/images/SAV.avif" alt="Unity Logo" width={200} height={200} />
-      <div className="slogan">
-      </div>
+      <div className="slogan"></div>
     </div>
   </div>
 );
