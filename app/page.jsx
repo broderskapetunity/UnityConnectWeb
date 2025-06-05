@@ -19,9 +19,6 @@ const Home = () => (
     <div className="center-content">
       <Image src="/assets/images/SAV.avif" alt="Unity Logo" width={200} height={200} />
       <div className="slogan">
-        <span>SAMHOLD</span>
-        <span>AKADEMIA</span>
-        <span>VELDEDIGHET</span>
       </div>
     </div>
   </div>
