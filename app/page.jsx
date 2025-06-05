@@ -13,6 +13,7 @@ const Home = () => (
         <Link href="/medlemmer">MEDLEMMER</Link>
         <Link href="/infovors">INFOVORS</Link>
         <Link href="/soknad">SØKNAD</Link>
+        <Link href="/connect">Connect</Link>
       </div>
     </nav>
 
