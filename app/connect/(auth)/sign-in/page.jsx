@@ -36,7 +36,7 @@ const SignIn = () => {
       }
   
       // Redirect til forsiden eller annen side
-      router.push("/");
+      router.push("/connect");
     } catch (error) {
       console.error("Innlogging feilet:", error.message);
       setErrorMessage("Feil ved innlogging: " + error.message);
@@ -113,7 +113,7 @@ const SignIn = () => {
 
         <p className="login__register">
           Har du ikke en konto?
-          <Link href={`/sign-up`}>
+          <Link href={`/connect/sign-up`}>
             {" "}Registrer deg
           </Link>
         </p>

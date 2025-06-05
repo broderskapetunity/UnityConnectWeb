@@ -95,7 +95,7 @@ const SignUp = () => {
       await auth.signOut();
   
       // Send brukeren til innloggingssiden
-      router.push("/sign-in");
+      router.push("/connect/sign-in");
     } catch (error) {
       console.error("Feil ved registrering:", error.message);
       setErrorMessage(`Feil ved registrering: ${error.message}`);
@@ -147,7 +147,7 @@ const SignUp = () => {
           {loading ? "Registrerer..." : "Registrer"}
         </button>
         <p className="login__register">
-          Har du allerede en konto? <Link href={`/sign-in`}>Logg inn</Link>
+          Har du allerede en konto? <Link href={`/connect/sign-in`}>Logg inn</Link>
         </p>
       </form>
     </div>

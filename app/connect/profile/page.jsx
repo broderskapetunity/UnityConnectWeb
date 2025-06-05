@@ -20,7 +20,7 @@ const ProfilePage = () => {
 
         if (!user) {
           setErrorMessage("Ingen bruker er pålogget. Du blir sendt til innloggingssiden.");
-          router.push("/sign-in");
+          router.push("/connect/sign-in");
           return;
         }
 

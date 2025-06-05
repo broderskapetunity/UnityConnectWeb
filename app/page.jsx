@@ -1,23 +1,9 @@
-import Feed from "@components/Feed";
-import Footer from "@components/Footer";
+import Image from "next/image";
 
-const Home = () => {
-    return (
-        <section className="w-full flex-center flex-col">
-            <h1 className="head_text text-center">
-                {/*Unity Connect*/}
+const Home = () => (
+  <section className="w-full flex-center flex-col">
+    <Image src="/assets/images/logo_black.png" alt="Unity" width={400} height={400} />
+  </section>
+);
 
-                <span className="text-center marine_gradient">Finn medlemmer og bygg forbindelser</span>
-            </h1>
-            <p className="desc text-center">
-                Unity Connect er en plattform for broderskapets medlemmer til å finne, koble og samarbeide med hverandre - nåværende og tidligere
-            </p>
-
-            {/* Feed */}
-            <Feed />
-            <Footer />
-        </section>
-    )
-}
-
-export default Home
+export default Home;
