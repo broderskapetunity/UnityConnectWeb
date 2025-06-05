@@ -199,7 +199,11 @@ const EditProfilePage = () => {
         }
         throw new Error(errorMsg);
       }
-      router.push("/profile");
+      if (paramId && isCurrentUserAdmin) {
+        router.push("/admin");
+      } else {
+        router.push("/profile");
+      }
     } catch (error) {
       console.error("Feil ved lagring av data:", error.message);
       alert(`Feil: ${error.message}`);

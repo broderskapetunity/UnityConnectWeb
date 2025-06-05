@@ -98,7 +98,9 @@ const AdminPage = () => {
       (member.status && member.status.toLowerCase() === statusFilter);
     const matchesAdmin =
       adminFilter === "all" ||
-      (adminFilter === "admin" ? member.isAdmin : !member.isAdmin);
+      (adminFilter === "admin"
+        ? member.isAdmin || member.mail === currentUserEmail
+        : !member.isAdmin && member.mail !== currentUserEmail);
     return matchesSearch && matchesStatus && matchesAdmin;
   });
 
