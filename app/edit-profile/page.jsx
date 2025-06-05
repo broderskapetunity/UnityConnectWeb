@@ -190,7 +190,14 @@ const EditProfilePage = () => {
         }),
       });
       if (!profileResponse.ok) {
-        throw new Error("Oppdatering av profil feilet.");
+        let errorMsg = "Oppdatering av profil feilet.";
+        try {
+          const data = await profileResponse.json();
+          errorMsg = data.error || errorMsg;
+        } catch (jsonErr) {
+          // ignore json parsing errors
+        }
+        throw new Error(errorMsg);
       }
       router.push("/profile");
     } catch (error) {
