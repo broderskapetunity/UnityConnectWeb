@@ -304,7 +304,7 @@ const EditProfilePage = () => {
                         </div>
                       </div>
                     ))}
-                    {[
+                    {[ 
                       { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
                       { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
                       { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
@@ -321,6 +321,22 @@ const EditProfilePage = () => {
                         />
                       </div>
                     ))}
+                    {isCurrentUserAdmin && (
+                      <div className="flex flex-col">
+                        <label className="font-medium text-gray-900">Status</label>
+                        <select
+                          value={profileData.status || "Medlem"}
+                          onChange={(e) =>
+                            setProfileData((prev) => ({ ...prev, status: e.target.value }))
+                          }
+                          className="custom-input"
+                        >
+                          <option value="Medlem">Medlem</option>
+                          <option value="Alumni">Alumni</option>
+                          <option value="Ekskludert">Ekskludert</option>
+                        </select>
+                      </div>
+                    )}
                     {[
                                 { label: "Jobb", key: "workplace", value: profileData.workplace },
                       { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },

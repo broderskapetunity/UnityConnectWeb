@@ -5,10 +5,11 @@ const MemberCardList = ({ members, handleTagClick }) => {
     return <p className="text-center">Ingen medlemmer funnet.</p>;
   }
 
-  // Filtrer bort medlemmer med status "ekskludert"
-  const filteredMembers = members.filter(
-    (member) => member.status.toLowerCase() !== "exkludert"
-  );
+  // Filtrer bort medlemmer med status "Ekskludert"
+  const filteredMembers = members.filter((member) => {
+    const status = member.status.toLowerCase();
+    return status !== "ekskludert" && status !== "exkludert";
+  });
 
   if (filteredMembers.length === 0) {
     return <p className="text-center">Ingen medlemmer funnet.</p>;

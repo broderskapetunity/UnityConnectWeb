@@ -123,6 +123,7 @@ const AdminPage = () => {
           <option value="all">Alle statuser</option>
           <option value="medlem">Medlem</option>
           <option value="alumni">Alumni</option>
+          <option value="ekskludert">Ekskludert</option>
         </select>
         <select
           value={adminFilter}
