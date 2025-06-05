@@ -61,7 +61,7 @@ const EditProfilePage = () => {
         const user = auth.currentUser;
         if (!user) {
           setErrorMessage("Ingen bruker er pålogget. Du blir sendt til innloggingssiden.");
-          router.push("/sign-in");
+          router.push("/connect/sign-in");
           return;
         }
 
@@ -200,9 +200,9 @@ const EditProfilePage = () => {
         throw new Error(errorMsg);
       }
       if (paramId && isCurrentUserAdmin) {
-        router.push("/admin");
+        router.push("/connect/admin");
       } else {
-        router.push("/profile");
+        router.push("/connect/profile");
       }
     } catch (error) {
       console.error("Feil ved lagring av data:", error.message);

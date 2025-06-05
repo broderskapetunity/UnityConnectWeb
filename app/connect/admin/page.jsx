@@ -24,7 +24,7 @@ const AdminPage = () => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.push("/sign-in");
+        router.push("/connect/sign-in");
         return;
       }
       setCurrentUserEmail(user.email);
@@ -191,7 +191,7 @@ const AdminPage = () => {
             <div className="flex gap-2">
               {member.mail !== currentUserEmail && (
                 <button
-                  onClick={() => router.push(`/edit-profile?id=${member.id}`)}
+                  onClick={() => router.push(`/connect/edit-profile?id=${member.id}`)}
                   className="black_btn"
                 >
                   Rediger bruker

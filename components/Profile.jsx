@@ -243,7 +243,7 @@ const Profile = ({ id }) => {
                 </div>
                 {/* Rediger bruker-knappen */}
                 {user?.email === mail && (
-                  <Link href="/edit-profile">
+                  <Link href="/connect/edit-profile">
                     <button type="button" className="mt-5 w-full black_btn">
                       Rediger Bruker
                     </button>

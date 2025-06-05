@@ -27,7 +27,7 @@ const MemberCard = ({ id, data, handleTagClick }) => {
   return (
     <div className="prompt_card bg-white shadow-md rounded-lg p-4 transition hover:shadow-lg">
       <div className="flex justify-between items-start gap-5">
-        <Link href={`/profile/${id}`}>
+        <Link href={`/connect/profile/${id}`}>
           <div
             className="flex-1 flex justify-start items-center gap-3 cursor-pointer"
           >

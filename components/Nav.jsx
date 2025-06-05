@@ -55,7 +55,7 @@ const Nav = () => {
 
   return (
     <nav className="flex-between w-full mb-16 pt-3">
-      <Link href="/" className="flex gap-2 flex-center">
+        <Link href="/connect" className="flex gap-2 flex-center">
         <Image
           src="/assets/images/logo_black.svg"
           alt="Unity Logo"
@@ -71,7 +71,7 @@ const Nav = () => {
         {isUserLoggedIn ? (
           <div className="flex gap-3 md:gap-5">
             {isAdmin && (
-              <Link href="/admin" className="outline_btn">
+                <Link href="/connect/admin" className="outline_btn">
                 Admin
               </Link>
             )}
@@ -79,7 +79,7 @@ const Nav = () => {
               Logg ut
             </button>
 
-            <Link href={`/profile`}>
+              <Link href={`/connect/profile`}>
               <Image
                 src={"/assets/icons/account.png"}
                 width={37}
@@ -91,20 +91,20 @@ const Nav = () => {
           </div>
         ) : (
           <>
-            {/* Skjul "Logg inn"-knappen på /sign-in siden */}
-            {pathname !== "/sign-in" && (
+              {/* Skjul "Logg inn"-knappen på /connect/sign-in siden */}
+              {pathname !== "/connect/sign-in" && (
               <div className="flex gap-3 md:gap-5">
-                <Link href={`/sign-in`}>
+                  <Link href={`/connect/sign-in`}>
                   <button type="button" className="outline_btn">
                     Logg inn
                   </button>
                 </Link>
               </div>
             )}
-            {/* Skjul "Registrer bruker"-knappen på /sign-up siden */}
-            {pathname !== "/sign-up" && (
+              {/* Skjul "Registrer bruker"-knappen på /connect/sign-up siden */}
+              {pathname !== "/connect/sign-up" && (
               <div className="flex gap-3 md:gap-5">
-                <Link href={`/sign-up`}>
+                  <Link href={`/connect/sign-up`}>
                   <button type="button" className="outline_btn">
                     Registrer Bruker
                   </button>
@@ -132,7 +132,7 @@ const Nav = () => {
               <div className="dropdown">
                 {isAdmin && (
                   <Link
-                    href="/admin"
+                    href="/connect/admin"
                     className="mt-5 w-full black_btn"
                     onClick={() => setToggleDropdown(false)}
                   >
@@ -140,7 +140,7 @@ const Nav = () => {
                   </Link>
                 )}
                 <Link
-                  href="/profile"
+                  href="/connect/profile"
                   className="mt-5 w-full black_btn"
                   onClick={() => setToggleDropdown(false)}
                 >
@@ -162,20 +162,20 @@ const Nav = () => {
           </div>
         ) : (
           <>
-            {/* Skjul "Logg inn"-knappen på /sign-in siden */}
-            {pathname !== "/sign-in" && (
+            {/* Skjul "Logg inn"-knappen på /connect/sign-in siden */}
+            {pathname !== "/connect/sign-in" && (
               <div className="flex gap-3 md:gap-5">
-                <Link href={`/sign-in`}>
+                <Link href={`/connect/sign-in`}>
                   <button type="button" className="outline_btn">
                     Logg inn
                   </button>
                 </Link>
               </div>
             )}
-            {/* Skjul "Registrer bruker"-knappen på /sign-up siden */}
-            {pathname !== "/sign-up" && (
+            {/* Skjul "Registrer bruker"-knappen på /connect/sign-up siden */}
+            {pathname !== "/connect/sign-up" && (
               <div className="flex gap-3 md:gap-5">
-                <Link href={`/sign-up`}>
+                <Link href={`/connect/sign-up`}>
                   <button type="button" className="outline_btn">
                     Registrer Bruker
                   </button>
