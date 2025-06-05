@@ -137,7 +137,7 @@ const AdminPage = () => {
           <option value="non-admin">Ikke admin</option>
         </select>
       </div>
-      <h2 className="text-xl font-semibold mt-8">Legg til medlem</h2>
+      <h2 className="text-xl font-semibold mt-8 text-black">Legg til medlem</h2>
       <div className="border rounded-lg p-4 mt-2">
         <form
           onSubmit={handleAddMember}
