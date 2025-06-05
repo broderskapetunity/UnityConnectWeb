@@ -89,7 +89,10 @@ const AdminPage = () => {
 
   const filteredMembers = members.filter((member) => {
     const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
-    const matchesSearch = fullName.includes(search.toLowerCase());
+    const email = member.mail || member.email || "";
+    const searchText = search.toLowerCase();
+    const matchesSearch =
+      fullName.includes(searchText) || email.toLowerCase().includes(searchText);
     const matchesStatus =
       statusFilter === "all" ||
       (member.status && member.status.toLowerCase() === statusFilter);
@@ -131,20 +134,22 @@ const AdminPage = () => {
           <option value="non-admin">Ikke admin</option>
         </select>
       </div>
-      <form
-        onSubmit={handleAddMember}
-        className="flex flex-col md:flex-row gap-4 mt-6"
-      >
-        <input
-          type="text"
-          placeholder="Fornavn"
-          value={newMember.firstName}
-          onChange={(e) =>
-            setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
-          }
-          className="search_input"
-          required
-        />
+      <h2 className="text-xl font-semibold mt-8">Legg til medlem</h2>
+      <div className="border rounded-lg p-4 mt-2">
+        <form
+          onSubmit={handleAddMember}
+          className="flex flex-col md:flex-row gap-4"
+        >
+          <input
+            type="text"
+            placeholder="Fornavn"
+            value={newMember.firstName}
+            onChange={(e) =>
+              setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
+            }
+            className="search_input"
+            required
+          />
         <input
           type="text"
           placeholder="Etternavn"
@@ -168,8 +173,9 @@ const AdminPage = () => {
         <button type="submit" className="black_btn" disabled={addingMember}>
           {addingMember ? "Legger til..." : "Legg til medlem"}
         </button>
-      </form>
-      {addError && <p className="text-red-500 mt-2">{addError}</p>}
+        {addError && <p className="text-red-500 mt-2">{addError}</p>}
+        </form>
+      </div>
       <div className="mt-10 prompt_layout">
         {filteredMembers.map((member) => (
           <div
@@ -180,12 +186,14 @@ const AdminPage = () => {
               {member.firstName} {member.lastName}
             </p>
             <div className="flex gap-2">
-              <button
-                onClick={() => router.push(`/edit-profile?id=${member.id}`)}
-                className="black_btn"
-              >
-                Rediger bruker
-              </button>
+              {member.mail !== currentUserEmail && (
+                <button
+                  onClick={() => router.push(`/edit-profile?id=${member.id}`)}
+                  className="black_btn"
+                >
+                  Rediger bruker
+                </button>
+              )}
               {member.mail !== currentUserEmail && (
                 <button
                   onClick={() => toggleAdmin(member.id, !member.isAdmin)}
