@@ -207,6 +207,7 @@ button {
 
 body {
   color: var(--white-color);
+  background-color: black;
 }
 
 input,
