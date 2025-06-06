@@ -7,15 +7,10 @@ const RootLayoutClient = ({ children }) => {
   const showNav = !pathname.startsWith('/connect');
   return (
     <>
-      {showNav && (
-        <>
-          <div className="main">
-            <div className="gradient" />
-          </div>
-          <MainNav />
-        </>
-      )}
-      {!showNav && null}
+      <div className="main">
+        <div className="gradient" />
+      </div>
+      {showNav && <MainNav />}
       <main className="app">{children}</main>
     </>
   );
