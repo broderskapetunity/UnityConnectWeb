@@ -1,13 +1,14 @@
 .hero {
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
+  width: 100%;
+  margin: 0;
   background-color: black;
-  height: 100vh;
+  height: 60vh;
   position: relative;
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-top: 80px;
 }
 
 
@@ -20,9 +21,10 @@
 }
 
 .center-content img {
-  max-width: 200px;
+  width: 100%;
   height: auto;
   margin-bottom: 20px;
+  max-width: none;
 }
 
 .center-content .slogan {

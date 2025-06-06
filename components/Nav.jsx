@@ -54,7 +54,7 @@ const Nav = () => {
   };
 
   return (
-    <nav className="flex-between w-full mb-16 pt-3 bg-gray-100/70 backdrop-blur-md px-4 rounded-b-md">
+    <nav className="w-full fixed top-0 left-0 right-0 bg-white border-b py-3 px-5 flex justify-between items-center z-50">
         <Link href="/connect" className="flex gap-2 flex-center">
         <Image
           src="/assets/images/logo_black.svg"
