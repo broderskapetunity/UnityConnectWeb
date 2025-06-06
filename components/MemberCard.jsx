@@ -25,7 +25,7 @@ const MemberCard = ({ id, data, handleTagClick }) => {
   const hasMoreProperties = propertiesList.length > 6;
 
   return (
-    <div className="prompt_card bg-white shadow-md rounded-lg p-4 transition hover:shadow-lg">
+    <div className="prompt_card shadow-md rounded-lg p-4 transition hover:shadow-lg bg-white/70">
       <div className="flex justify-between items-start gap-5">
         <Link href={`/connect/profile/${id}`}>
           <div
