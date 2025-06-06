@@ -68,6 +68,20 @@
   opacity: 0.15;
 }
 
+/* Overrides for /connect pages */
+.connect-body {
+  background-color: white;
+  color: black;
+}
+
+.main.grid-only:before {
+  background: none;
+}
+
+.main.grid-only .gradient {
+  display: none;
+}
+
 @media screen and (max-width: 640px) {
   .main {
     padding: 0;
