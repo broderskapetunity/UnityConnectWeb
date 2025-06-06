@@ -131,7 +131,7 @@ const EditProfilePage = () => {
     };
 
     fetchUserData();
-  }, [router, paramId]);
+  }, [router, paramId, userId]);
 
   // Bruk useCallback for å unngå unødvendige re-renders
   const handleAddToList = useCallback((key, e) => {
