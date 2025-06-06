@@ -1,5 +1,6 @@
 import "@styles/globals.css";
 import Nav from "@components/Nav";
+import Footer from "@components/Footer";
 
 export const metadata = {
   title: "Unity Connect",
@@ -15,7 +16,8 @@ const RootLayout = ({ children }) => {
   return (
     <>
       <Nav />
-      {children}
+      <div className="pt-20 pb-16">{children}</div>
+      <Footer />
     </>
   );
 };

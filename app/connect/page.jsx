@@ -1,5 +1,4 @@
 import Feed from "@components/Feed";
-import Footer from "@components/Footer";
 
 const Home = () => {
     return (
@@ -15,7 +14,6 @@ const Home = () => {
 
             {/* Feed */}
             <Feed />
-            <Footer />
         </section>
     )
 }
