@@ -183,7 +183,7 @@ const AdminPage = () => {
         {filteredMembers.map((member) => (
           <div
             key={member.id}
-            className="prompt_card bg-white shadow-md rounded-lg p-4 flex flex-col items-center gap-4"
+            className="prompt_card shadow-md rounded-lg p-4 flex flex-col items-center gap-4 bg-white/70"
           >
             <p className="font-satoshi font-semibold text-gray-900">
               {member.firstName} {member.lastName}
