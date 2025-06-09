@@ -1,9 +1,9 @@
 .navbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   padding: 20px 50px;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: #000;
   position: absolute;
   width: 100%;
   top: 0;
@@ -17,13 +17,14 @@
 .nav-links {
   display: flex;
   gap: 30px;
+  align-items: center;
 }
 
 .nav-links a {
   color: white;
   text-decoration: none;
   font-weight: bold;
-  font-size: 14px;
+  font-size: 18px;
   letter-spacing: 1px;
 }
 

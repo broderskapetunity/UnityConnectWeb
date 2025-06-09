@@ -4,8 +4,16 @@ import '@styles/navbar.css';
 
 const MainNav = () => (
   <nav className="navbar">
-    <Image src="/assets/images/logo_black.png" alt="Logo" width={50} height={50} className="logo" />
     <div className="nav-links">
+      <Link href="/">
+        <Image
+          src="/assets/images/logo_white.svg"
+          alt="Logo"
+          width={50}
+          height={50}
+          className="logo"
+        />
+      </Link>
       <Link href="/">HJEM</Link>
       <Link href="/om-oss">OM OSS</Link>
       <Link href="/veldedighet">VELDEDIGHET</Link>
