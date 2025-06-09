@@ -2,10 +2,10 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 30px;
+  gap: 40px;
   padding: 20px 50px;
   background-color: #000;
-  position: absolute;
+  position: fixed;
   width: 100%;
   top: 0;
   z-index: 10;
@@ -17,14 +17,17 @@
 
 .nav-links {
   display: flex;
-  gap: 30px;
+  gap: 40px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
 }
 
 .nav-links a {
   color: white;
   text-decoration: none;
-  font-weight: bold;
-  font-size: 18px;
+  font-weight: 300;
+  font-size: 22px;
   letter-spacing: 1px;
 }
 
