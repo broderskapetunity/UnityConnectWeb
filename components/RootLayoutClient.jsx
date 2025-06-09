@@ -14,9 +14,6 @@ const RootLayoutClient = ({ children }) => {
 
   return (
     <>
-      <div className={`main ${isConnect ? 'grid-only' : ''}`}> 
-        {!isConnect && <div className="gradient" />}
-      </div>
       {showNav && <MainNav />}
       <main className="app">{children}</main>
     </>

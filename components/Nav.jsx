@@ -54,16 +54,16 @@ const Nav = () => {
   };
 
   return (
-    <nav className="w-full fixed top-0 left-0 right-0 bg-white border-b py-3 px-5 flex justify-between items-center z-50">
-        <Link href="/connect" className="flex gap-2 flex-center">
+    <nav className="w-full fixed top-0 left-0 right-0 bg-black text-white py-3 px-5 flex justify-between items-center z-50">
+      <Link href="/connect" className="flex gap-2 flex-center">
         <Image
-          src="/assets/images/logo_black.svg"
+          src="/assets/images/logo_white.png"
           alt="Unity Logo"
           width={30}
           height={30}
           className="object-contain"
         />
-        <p className="logo_text">Unity Connect</p>
+        <p className="logo_text text-white">Unity Connect</p>
       </Link>
 
       {/* Desktop Navigasjon */}
