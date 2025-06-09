@@ -3,14 +3,20 @@ import "@styles/frontpage.css";
 
 const Home = () => (
   <div className="hero">
-    <Image src="/assets/images/backgroundimg_frontpage.avif" alt="Forside" width={1920} height={600} style={{width: '100%', height: 'auto'}} />
+    <Image
+      src="/assets/images/backgroundimg_frontpage.avif"
+      alt="Forside"
+      fill
+      className="background-image"
+      priority
+    />
     <div className="center-content">
       <Image
         src="/assets/images/SAV.avif"
         alt="Unity Logo"
-        width={1920}
-        height={600}
-        style={{ width: '100%', height: 'auto' }}
+        fill
+        className="overlay-image"
+        priority
       />
       <div className="slogan"></div>
     </div>
