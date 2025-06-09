@@ -8,7 +8,7 @@
   position: fixed;
   width: 100%;
   top: 0;
-  z-index: 10;
+  z-index: 50; /* ensure nav stays above page content */
 }
 
 .navbar img.logo {
