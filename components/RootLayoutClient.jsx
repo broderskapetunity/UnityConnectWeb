@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 const RootLayoutClient = ({ children }) => {
   const pathname = usePathname();
   const isConnect = pathname.startsWith('/connect');
+  const isHome = pathname === '/';
   const showNav = !isConnect;
 
   useEffect(() => {
@@ -14,11 +15,8 @@ const RootLayoutClient = ({ children }) => {
 
   return (
     <>
-      <div className={`main ${isConnect ? 'grid-only' : ''}`}> 
-        {!isConnect && <div className="gradient" />}
-      </div>
       {showNav && <MainNav />}
-      <main className="app">{children}</main>
+      <main className={`app ${isHome ? 'home-app' : ''}`}>{children}</main>
     </>
   );
 };
