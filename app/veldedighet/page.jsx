@@ -4,9 +4,15 @@ import "@styles/aid.css";
 const Page = () => (
   <section className="aid-page">
     <header className="aid-header">
-      <h1>United Aid</h1>
       <Image
         src="/assets/images/logo_black.svg"
+        alt="Unity"
+        width={120}
+        height={120}
+      />
+      <h1>United Aid</h1>
+      <Image
+        src="/assets/images/ff_logo.avif"
         alt="Unity"
         width={120}
         height={120}
