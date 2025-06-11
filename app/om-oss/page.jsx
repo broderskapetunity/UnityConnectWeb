@@ -1,5 +1,4 @@
 import "@styles/about.css";
-import Footer from "@components/Footer";
 
 const Page = () => (
   <>
@@ -40,7 +39,6 @@ const Page = () => (
       </div>
       </div>
     </div>
-    <Footer />
   </>
 );
 

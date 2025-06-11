@@ -8,7 +8,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 120px;
+  margin-top: 80px;
 }
 
 .hero-about::before {
@@ -41,22 +41,23 @@
 .hero-about .content {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 60px;
-  max-width: 900px;
+  gap: 100px;
+  max-width: 1200px;
   padding: 40px 40px 0;
   text-align: left;
   align-items: start;
 }
 
 .hero-about .content > div {
-  max-width: 420px;
+  max-width: 600px;
   margin: 0 auto;
 }
 
 .hero-about h2 {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, serif;
   font-style: italic;
-  color: #d1d5db; /* light gray */
+  font-weight: 400;
+  color: #d3d3d3;
   font-size: 2rem;
   margin-bottom: 1.25rem;
 }
@@ -66,4 +67,16 @@
   line-height: 1.8;
   color: #f2f2f2;
   font-weight: 300;
+}
+
+@media (max-width: 768px) {
+  .hero-about .content {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+
+  .hero-about .content > div {
+    margin: 0 auto;
+  }
 }
