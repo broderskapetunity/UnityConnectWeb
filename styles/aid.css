@@ -33,6 +33,10 @@
   line-height: 1.8;
   text-align: left;
   margin-bottom: 40px;
+  padding: 20px;
+  color: #111111;
+  background-color: #e6e6e6;
+  border-radius: 8px;
 }
 
 .aid-logos {
