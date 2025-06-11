@@ -18,7 +18,7 @@
   width: 100vw;
   height: 100vh;
   object-fit: cover;
-  filter: brightness(0.5);
+  filter: brightness(0.5) blur(3px);
   z-index: -2;
 }
 

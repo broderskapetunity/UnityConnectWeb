@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 const RootLayoutClient = ({ children }) => {
   const pathname = usePathname();
   const isConnect = pathname.startsWith('/connect');
-  const isHome = pathname === '/';
+  const isWidePage = pathname === '/' || pathname === '/om-oss';
   const showNav = !isConnect;
 
   useEffect(() => {
@@ -16,7 +16,7 @@ const RootLayoutClient = ({ children }) => {
   return (
     <>
       {showNav && <MainNav />}
-      <main className={`app ${isHome ? 'home-app' : ''}`}>{children}</main>
+      <main className={`app ${isWidePage ? 'home-app' : ''}`}>{children}</main>
     </>
   );
 };
