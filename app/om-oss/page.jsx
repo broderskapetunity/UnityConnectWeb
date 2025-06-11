@@ -1,15 +1,7 @@
-import Image from "next/image";
 import "@styles/about.css";
 
 const Page = () => (
   <div className="hero-about">
-    <Image
-      src="/assets/images/backgroundimg_frontpage.avif"
-      alt="Bakgrunn"
-      fill
-      className="background-image"
-      priority
-    />
     <div className="content">
       <div>
         <h2>Vår historie</h2>

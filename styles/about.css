@@ -11,13 +11,18 @@
   margin-top: 120px;
 }
 
-.hero-about .background-image {
+.hero-about::before {
+  content: "";
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  object-fit: cover;
+  background-image: url("/assets/images/backgroundimg_frontpage.avif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   filter: brightness(0.5) blur(3px);
   z-index: -2;
 }
@@ -40,6 +45,7 @@
   max-width: 1100px;
   padding: 0 20px;
   text-align: left;
+  align-items: start;
 }
 
 .hero-about h2 {
