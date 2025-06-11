@@ -1,7 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&display=swap");
 
 .aid-page {
-  background-color: #e6e6e6;
   padding-top: 120px;
   padding-left: 20px;
   padding-right: 20px;
@@ -13,7 +12,25 @@
   overflow: hidden;
 }
 
+/* Full page background image */
 .aid-page::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url("/assets/images/UnitedAid_background_img.avif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  filter: brightness(0.5) blur(3px);
+  z-index: -2;
+}
+
+/* Subtle logo overlay */
+.aid-page::after {
   content: "";
   position: absolute;
   top: 0;
