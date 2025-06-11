@@ -1,8 +1,10 @@
 import "@styles/about.css";
+import Footer from "@components/Footer";
 
 const Page = () => (
-  <div className="hero-about">
-    <div className="content">
+  <>
+    <div className="hero-about">
+      <div className="content">
       <div>
         <h2>Vår historie</h2>
         <p>
@@ -36,8 +38,10 @@ const Page = () => (
 
         </p>
       </div>
+      </div>
     </div>
-  </div>
+    <Footer />
+  </>
 );
 
 export default Page;
