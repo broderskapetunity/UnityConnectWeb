@@ -6,7 +6,7 @@ const Page = () => (
     <header className="aid-header">
       <h1>United Aid</h1>
       <Image
-        src="/assets/images/FF_logo.avif"
+        src="/assets/images/logo_black.svg"
         alt="Unity"
         width={120}
         height={120}
