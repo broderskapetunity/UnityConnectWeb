@@ -5,13 +5,12 @@ const InfovorsPage = () => (
     <div className="infovors-content">
       <h1>Broderskapet Unity inviterer til infovors</h1>
       <p>
-        Har du lyst til å lære mer om foreningslivet, eller lyst til å oppleve en helt
+        Har du lyst til å lære mer om foreningslivet eller ønsker du en helt
         uforpliktende kveld med en av Ås mest ettertraktede foreninger?
       </p>
       <p>
-        Vårsemesteret 2025: Broderskapet Unity inviterer til infovors 1. februar. Vorset
-        er i Herumveien 25B kl 18:00. Ta med deg en venn eller flere også møter vi deg ved
-        døren.
+        Vårsemesteret 2025 inviterer vi til infovors 1. februar i Herumveien 25B
+        kl 18:00. Ta med en venn eller flere, så møter vi deg ved døren.
       </p>
       <p>FOR MER INFO ANGÅENDE SØKNAD:</p>
       <a className="info-button" href="/soknad">KLIKK HER</a>

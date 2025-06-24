@@ -1,6 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap");
+
 .infovors-page {
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
+  padding-top: 120px;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -8,7 +12,6 @@
   align-items: center;
   text-align: center;
   color: white;
-  font-family: Georgia, serif;
 }
 
 .infovors-page::before {
@@ -23,6 +26,7 @@
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
+  filter: brightness(0.5) blur(2px);
   z-index: -2;
 }
 
@@ -39,7 +43,10 @@
 
 .infovors-content {
   max-width: 700px;
-  padding: 20px;
+  padding: 40px;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+  border-radius: 8px;
 }
 
 .info-button {
@@ -57,4 +64,18 @@
 .info-button:hover {
   background-color: #ffffff;
   color: #000000;
+}
+
+.infovors-content h1 {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.infovors-content p {
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+  margin-bottom: 1rem;
 }
