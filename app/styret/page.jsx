@@ -1,0 +1,46 @@
+'use client';
+import { useEffect, useState } from 'react';
+import '@styles/members.css';
+
+const Page = () => {
+  const [members, setMembers] = useState([]);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('/medlemmer')
+      .then((res) => {
+        if (!res.ok) throw new Error('Kunne ikke hente medlemmer');
+        return res.json();
+      })
+      .then((data) => setMembers(data.members || []))
+      .catch((err) => setError(err.message));
+  }, []);
+
+  if (error) {
+    return <p className="text-center text-red-500">{error}</p>;
+  }
+
+  return (
+    <section className="members-container">
+      {members.map((m) => (
+        <div key={m.id} className="member-card">
+          <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+          <div className="name">{m.firstName} {m.lastName}</div>
+          {m.position && m.position.length > 0 && (
+            <div className="role">{Array.isArray(m.position) ? m.position[0] : m.position}</div>
+          )}
+          <div>{m.admissionDate}</div>
+          <div>{m.study}</div>
+          <div>{m.city}</div>
+          {m.instagram && (
+            <div>
+              <a href={m.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </div>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+};
+
+export default Page;
