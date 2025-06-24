@@ -7,7 +7,7 @@ const Page = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch('/medlemmer')
+    fetch('/api/medlemmer')
       .then((res) => {
         if (!res.ok) throw new Error('Kunne ikke hente medlemmer');
         return res.json();
