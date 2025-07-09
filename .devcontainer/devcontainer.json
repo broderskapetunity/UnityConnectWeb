@@ -1,13 +1,5 @@
 {
-  "name": "Next.js + React 19",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",  // Node 20 støtter React 19 og Next 15
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "esbenp.prettier-vscode",
-        "dbaeumer.vscode-eslint"
-      ]
-    }
-  },
-  "postCreateCommand": "npm install"
+  "name": "Static Web",
+  "features": {},
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20"
 }
