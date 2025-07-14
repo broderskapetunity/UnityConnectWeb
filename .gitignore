@@ -42,3 +42,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 /devcontainer/
+
+public/assets/images/*.avif
+public/assets/images/*.jpg
+public/assets/images/*.png
