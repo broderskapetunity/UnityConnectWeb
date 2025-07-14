@@ -25,7 +25,7 @@
   background-position: center;
   background-repeat: no-repeat;
   background-attachment: fixed;
-  filter: brightness(0.5) blur(3px);
+  filter: brightness(0.4) blur(3px);
   z-index: -2;
 }
 
@@ -58,8 +58,9 @@
   font-family: 'Playfair Display', serif;
   font-style: italic;
   font-weight: 400;
-  font-size: 3rem;
+  font-size: 4rem;
   text-align: center;
+  color: #ffffff;
 }
 
 .aid-content {
@@ -70,7 +71,7 @@
   margin-bottom: 40px;
   padding: 20px;
   color: #111111;
-  background-color: rgba(255, 255, 255, 0.7);
+  background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(5px);
   border-radius: 8px;
 }
@@ -81,6 +82,20 @@
   align-items: center;
   gap: 40px;
   margin-bottom: 40px;
+}
+
+.aid-cta {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.aid-cta h2 {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: #ffffff;
 }
 
 .aid-footer-img {
