@@ -63,6 +63,12 @@ const Page = () => (
       <Image src="/assets/images/UnitedAid_logo.avif" alt="United Aid" width={150} height={80} />
       <Image src="/assets/images/GiEffektivt_Logo_Svart.png" alt="Gi Effektivt" width={150} height={80} />
     </div>
+    <div className="aid-cta">
+      <h2>Bli med og støtt vårt arbeid</h2>
+      <a href="https://gieffektivt.no" target="_blank" rel="noopener noreferrer">
+        <button type="button" className="black_btn">Gi et bidrag</button>
+      </a>
+    </div>
   </section>
 );
 
