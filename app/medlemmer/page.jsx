@@ -26,6 +26,7 @@ const Page = () => {
         <div key={m.id} className="member-card">
           <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
           <div className="name">{m.firstName} {m.lastName}</div>
+          {m.boardRole && <div className="role">{m.boardRole}</div>}
           {m.position && m.position.length > 0 && (
             <div className="role">{Array.isArray(m.position) ? m.position[0] : m.position}</div>
           )}

@@ -10,6 +10,7 @@ const MemberCard = ({ id, data, handleTagClick }) => {
     mail: email,
     mail_hide,
     study,
+    boardRole,
     properties,
   } = data; // Ekstraher verdier fra data
 
@@ -39,15 +40,18 @@ const MemberCard = ({ id, data, handleTagClick }) => {
               className="rounded-full object-contain image_profile_card"
             />
 
-            <div className="flex flex-col text-black">
-              <h3 className="font-satoshi font-semibold text-gray-900">
-                {firstName} {lastName}
-              </h3>
-              {!mail_hide && (
-                <p className="font-inter text-sm text-gray-500">
-                  {email}
-                </p>
-              )}
+      <div className="flex flex-col text-black">
+        <h3 className="font-satoshi font-semibold text-gray-900">
+          {firstName} {lastName}
+        </h3>
+        {boardRole && (
+          <p className="text-sm text-gray-600">{boardRole}</p>
+        )}
+        {!mail_hide && (
+          <p className="font-inter text-sm text-gray-500">
+            {email}
+          </p>
+        )}
             </div>
           </div>
         </Link>

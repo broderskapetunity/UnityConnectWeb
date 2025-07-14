@@ -53,6 +53,7 @@ const EditProfilePage = () => {
     facebook: "",
     linkedIn: "",
     properties: [],
+    boardRole: "",
     isAdmin: false,
   });
 
@@ -123,6 +124,7 @@ const EditProfilePage = () => {
             : [];
         });
         updatedData.isAdmin = userData.isAdmin || false;
+        updatedData.boardRole = userData.boardRole || "";
 
         setProfileData((prev) => ({ ...prev, ...updatedData }));
       } catch (error) {
@@ -187,6 +189,7 @@ const EditProfilePage = () => {
           earlierPositions: profileData.earlierPositions.join(","),
           position: profileData.position.join(","),
           properties: profileData.properties.join(","),
+          boardRole: profileData.boardRole,
           userId,
           profilePicture: selectedImage,
         }),
@@ -336,20 +339,39 @@ const EditProfilePage = () => {
                       </div>
                     ))}
                     {isCurrentUserAdmin && (
-                      <div className="flex flex-col">
-                        <label className="font-medium text-gray-900">Status</label>
-                        <select
-                          value={profileData.status || "Medlem"}
-                          onChange={(e) =>
-                            setProfileData((prev) => ({ ...prev, status: e.target.value }))
-                          }
-                          className="custom-input"
-                        >
-                          <option value="Medlem">Medlem</option>
-                          <option value="Alumni">Alumni</option>
-                          <option value="Ekskludert">Ekskludert</option>
-                        </select>
-                      </div>
+                      <>
+                        <div className="flex flex-col">
+                          <label className="font-medium text-gray-900">Status</label>
+                          <select
+                            value={profileData.status || "Medlem"}
+                            onChange={(e) =>
+                              setProfileData((prev) => ({ ...prev, status: e.target.value }))
+                            }
+                            className="custom-input"
+                          >
+                            <option value="Medlem">Medlem</option>
+                            <option value="Alumni">Alumni</option>
+                            <option value="Ekskludert">Ekskludert</option>
+                          </select>
+                        </div>
+                        <div className="flex flex-col mt-4">
+                          <label className="font-medium text-gray-900">Styrerolle</label>
+                          <select
+                            value={profileData.boardRole}
+                            onChange={(e) =>
+                              setProfileData((prev) => ({ ...prev, boardRole: e.target.value }))
+                            }
+                            className="custom-input"
+                          >
+                            <option value="">Ingen</option>
+                            <option value="President">President</option>
+                            <option value="HR">HR</option>
+                            <option value="Økonomiansvarlig">Økonomiansvarlig</option>
+                            <option value="Arrangementansvarlig">Arrangementansvarlig</option>
+                            <option value="Markedsføringsansvarlig">Markedsføringsansvarlig</option>
+                          </select>
+                        </div>
+                      </>
                     )}
                     {[
                                 { label: "Jobb", key: "workplace", value: profileData.workplace },

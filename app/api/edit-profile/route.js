@@ -1,5 +1,5 @@
 import { db } from "@utils/database";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, updateDoc, query, where, getDocs, collection } from "firebase/firestore";
 import sharp from "sharp";
 
 export async function POST(request) {
@@ -39,6 +39,7 @@ export async function POST(request) {
       facebook,
       linkedIn,
       properties,
+      boardRole,
       profilePicture,
       isAdmin,
     } = body;
@@ -127,11 +128,25 @@ export async function POST(request) {
       facebook,
       linkedIn,
       properties: parseList(properties),
+      boardRole,
       ...(typeof isAdmin === "boolean" && { isAdmin }),
     };
 
     if (processedImageBase64) {
       updatedData.profilePicture = processedImageBase64;
+    }
+
+    if (boardRole) {
+      const roleQ = query(
+        collection(db, "members"),
+        where("boardRole", "==", boardRole)
+      );
+      const roleSnap = await getDocs(roleQ);
+      for (const docu of roleSnap.docs) {
+        if (docu.id !== userId) {
+          await updateDoc(doc(db, "members", docu.id), { boardRole: "" });
+        }
+      }
     }
 
     await updateDoc(userDocRef, updatedData);
