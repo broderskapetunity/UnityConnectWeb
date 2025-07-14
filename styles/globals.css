@@ -10,8 +10,19 @@
 .connect-body {
   background-color: white;
   color: black;
-  background-image: url('/images/grid.svg');
+  background-image: url("/assets/images/grid.svg");
   background-repeat: repeat;
+}
+.connect-body:after {
+  content: "";
+  background-image: url("/assets/images/grid.svg");
+  z-index: 1;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  opacity: 0.4;
+  filter: invert(1);
 }
 
 
