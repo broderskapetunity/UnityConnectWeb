@@ -10,6 +10,8 @@
 .connect-body {
   background-color: white;
   color: black;
+  background-image: url('/images/grid.svg');
+  background-repeat: repeat;
 }
 
 
