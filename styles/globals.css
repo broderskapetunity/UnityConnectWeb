@@ -12,15 +12,18 @@
   color: black;
   background-image: url("/assets/images/grid.svg");
   background-repeat: repeat;
+  background-attachment: fixed;
 }
 .connect-body:after {
   content: "";
   background-image: url("/assets/images/grid.svg");
   z-index: 1;
-  position: absolute;
+  position: fixed;
   width: 100%;
   height: 100%;
   top: 0;
+  left: 0;
+  pointer-events: none;
   opacity: 0.4;
   filter: invert(1);
 }
