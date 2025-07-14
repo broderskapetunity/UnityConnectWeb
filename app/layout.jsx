@@ -6,6 +6,11 @@ export const metadata = {
   description: "Unity main site",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 const RootLayout = ({ children }) => (
   <html lang="no">
     <body>

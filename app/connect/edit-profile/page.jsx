@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { auth } from "@utils/database";
 import { collection, query, where, getDocs, getDoc, doc } from "firebase/firestore";
 import { db } from "@utils/database";
 import Image from "next/image";
+
+export const dynamic = "force-dynamic";
 
 const EditProfilePage = () => {
   const [userId, setUserId] = useState(null);
@@ -216,6 +218,7 @@ const EditProfilePage = () => {
   if (errorMessage) return <p style={{ color: "red" }}>{errorMessage}</p>;
 
   return (
+    <Suspense fallback={<p>Laster...</p>}>
     <div className="flex justify-center items-center w-full mb-20">
       <section className="w-full max-w-screen-2xl bg-gray-50 p-6 rounded-lg shadow-lg">
         <form onSubmit={handleSave}>
@@ -422,6 +425,7 @@ const EditProfilePage = () => {
         </form>
       </section>
     </div>
+    </Suspense>
   );
 };
 
