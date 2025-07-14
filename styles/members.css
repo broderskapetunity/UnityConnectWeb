@@ -1,11 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&display=swap");
+
+.members-page {
+  padding-top: 120px;
+  padding-left: 20px;
+  padding-right: 20px;
+  background-color: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.members-header h1 {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 4rem;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.board-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, auto);
+  gap: 40px;
+  justify-items: center;
+  margin-bottom: 60px;
+}
+
+.board-container .president {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.board-container .hr {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.board-container .okonomi {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.board-container .arrangement {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.board-container .markedsforing {
+  grid-column: 3;
+  grid-row: 3;
+}
+
 .members-container {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 40px;
-  padding: 130px 20px;
-  background-color: #000;
-  color: #fff;
+  margin-bottom: 60px;
 }
 
 .member-card {
