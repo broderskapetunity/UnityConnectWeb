@@ -65,9 +65,6 @@ const Page = () => (
     </div>
     <div className="aid-cta">
       <h2>Bli med og støtt vårt arbeid</h2>
-      <a href="https://gieffektivt.no" target="_blank" rel="noopener noreferrer">
-        <button type="button" className="black_btn">Gi et bidrag</button>
-      </a>
     </div>
   </section>
 );
