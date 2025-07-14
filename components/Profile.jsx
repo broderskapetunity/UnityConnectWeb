@@ -113,6 +113,7 @@ const Profile = ({ id }) => {
     firstName,
     lastName,
     admissionDate,
+    boardRole,
     status,
     address,
     address_hide,
@@ -167,7 +168,7 @@ const Profile = ({ id }) => {
                     {lastName}
                   </h4>
                 </div>
-                <p className="text-gray-600 text-sm">{status}</p>
+                <p className="text-gray-600 text-sm">{boardRole || status}</p>
                 <p className="text-gray-500 text-sm">
                   {!address_hide && address}
                   {!address_hide && (!postalCode_hide || !city_hide) ? ", " : ""}
