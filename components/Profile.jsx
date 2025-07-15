@@ -112,6 +112,7 @@ const Profile = ({ id }) => {
   const {
     firstName,
     lastName,
+    hometown,
     admissionDate,
     boardRole,
     status,
@@ -261,6 +262,7 @@ const Profile = ({ id }) => {
                 <InfoField label="Mail" value={mail} hide={mail_hide} />
                 <InfoField label="Tlf.Nr." value={number} hide={number_hide} />
                 <InfoField label="Fødselsdato" value={birthDate} />
+                <InfoField label="Fra" value={hometown} />
                 <InfoField
                   label="Alternativ Mail"
                   value={alternativeMail}

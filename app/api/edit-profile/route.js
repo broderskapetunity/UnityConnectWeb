@@ -10,6 +10,7 @@ export async function POST(request) {
       userId,
       firstName,
       lastName,
+      hometown,
       birthDate,
       admissionDate,
       status,
@@ -99,6 +100,7 @@ export async function POST(request) {
     const updatedData = {
       firstName,
       lastName,
+      hometown,
       birthDate,
       admissionDate,
       status,

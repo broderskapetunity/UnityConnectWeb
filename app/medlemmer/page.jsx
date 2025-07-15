@@ -23,6 +23,11 @@ const Page = () => {
   const getMemberByRole = (role) =>
     members.find((m) => m.boardRole === role);
 
+  const boardMemberIds = boardRoles
+    .map(({ role }) => getMemberByRole(role))
+    .filter(Boolean)
+    .map((m) => m.id);
+
   const boardRoles = [
     { role: 'President', className: 'president' },
     { role: 'HR', className: 'hr' },
@@ -30,6 +35,8 @@ const Page = () => {
     { role: 'Arrangementansvarlig', className: 'arrangement' },
     { role: 'Markedsføringsansvarlig', className: 'markedsforing' },
   ];
+
+  const otherMembers = members.filter((m) => !boardMemberIds.includes(m.id));
 
   return (
     <section className="members-page">
@@ -39,14 +46,17 @@ const Page = () => {
       <div className="board-container">
         {boardRoles.map(({ role, className }) => {
           const m = getMemberByRole(role);
+          if (!m) return null;
+          const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
           return (
-            m && (
-              <div key={role} className={`member-card ${className}`}>
-                <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
-                <div className="name">{m.firstName} {m.lastName}</div>
-                <div className="role">{m.boardRole}</div>
-              </div>
-            )
+            <div key={role} className={`member-card ${className}`}>
+              <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+              <div className="name">{m.firstName} {m.lastName}</div>
+              {m.boardRole && <div className="role">{m.boardRole}</div>}
+              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {m.study && <div className="info">Studerer: {m.study}</div>}
+              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
+            </div>
           );
         })}
       </div>
@@ -54,24 +64,19 @@ const Page = () => {
         <h1>Medlemmer</h1>
       </header>
       <div className="members-container">
-        {members.map((m) => (
-          <div key={m.id} className="member-card">
-            <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
-            <div className="name">{m.firstName} {m.lastName}</div>
-            {m.boardRole && <div className="role">{m.boardRole}</div>}
-            {m.position && m.position.length > 0 && (
-              <div className="role">{Array.isArray(m.position) ? m.position[0] : m.position}</div>
-            )}
-            <div>{m.admissionDate}</div>
-            <div>{m.study}</div>
-            <div>{m.city}</div>
-            {m.instagram && (
-              <div>
-                <a href={m.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-              </div>
-            )}
-          </div>
-        ))}
+        {otherMembers.map((m) => {
+          const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          return (
+            <div key={m.id} className="member-card">
+              <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+              <div className="name">{m.firstName} {m.lastName}</div>
+              {m.boardRole && <div className="role">{m.boardRole}</div>}
+              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {m.study && <div className="info">Studerer: {m.study}</div>}
+              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
+            </div>
+          );
+        })}
       </div>
     </section>
   );
