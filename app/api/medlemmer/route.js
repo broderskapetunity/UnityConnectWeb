@@ -25,11 +25,11 @@ export async function GET() {
       (member) => member.status && member.status.toLowerCase() === "medlem"
     );
 
-    // Sort members by admission date, newest first
+    // Sort members by admission date, oldest first
     const sortedMembers = filteredMembers.sort((a, b) => {
       const dateA = parseAdmissionDate(a.admissionDate);
       const dateB = parseAdmissionDate(b.admissionDate);
-      return dateB - dateA;
+      return dateA - dateB;
     });
 
     return new Response(JSON.stringify({ members: sortedMembers }), {
