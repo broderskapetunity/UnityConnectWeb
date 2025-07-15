@@ -48,10 +48,22 @@ const Page = () => {
           const m = getMemberByRole(role);
           if (!m) return null;
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          const socialLink = m.instagram || m.facebook;
+          const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
           return (
             <div key={role} className={`member-card ${className}`}>
               <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
               <div className="name">{m.firstName} {m.lastName}</div>
+              {socialLink && (
+                <a
+                  className="social-link"
+                  href={socialLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img src={socialIcon} alt="social" />
+                </a>
+              )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
               {birthYear && <div className="info">Årskull: {birthYear}</div>}
               {m.study && <div className="info">Studerer: {m.study}</div>}
@@ -66,10 +78,22 @@ const Page = () => {
       <div className="members-container">
         {otherMembers.map((m) => {
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          const socialLink = m.instagram || m.facebook;
+          const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
           return (
             <div key={m.id} className="member-card">
               <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
               <div className="name">{m.firstName} {m.lastName}</div>
+              {socialLink && (
+                <a
+                  className="social-link"
+                  href={socialLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img src={socialIcon} alt="social" />
+                </a>
+              )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
               {birthYear && <div className="info">Årskull: {birthYear}</div>}
               {m.study && <div className="info">Studerer: {m.study}</div>}
