@@ -24,6 +24,7 @@ const EditProfilePage = () => {
   const [profileData, setProfileData] = useState({
     firstName: "",
     lastName: "",
+    hometown: "",
     birthDate: "",
     admissionDate: "",
     status: "",
@@ -116,6 +117,7 @@ const EditProfilePage = () => {
           "properties",
         ];
         const updatedData = { ...userData };
+        updatedData.hometown = userData.hometown || "";
         fieldsToCheck.forEach((field) => {
           updatedData[field] = Array.isArray(userData[field])
             ? userData[field]
@@ -321,13 +323,14 @@ const EditProfilePage = () => {
                         </div>
                       </div>
                     ))}
-                    {[ 
-                      { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
-                      { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
-                      { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
-                      { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
-                      { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
-                    ].map((field, index) => (
+                      {[
+                        { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
+                        { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
+                        { label: "Fra", value: profileData.hometown, setter: (val) => setProfileData((prev) => ({ ...prev, hometown: val })) },
+                        { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
+                        { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
+                        { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
+                      ].map((field, index) => (
                       <div key={index} className="flex flex-col">
                         <label className="font-medium text-gray-900">{field.label}</label>
                         <input
