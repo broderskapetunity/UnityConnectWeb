@@ -1,26 +1,24 @@
 import Image from "next/image";
-import "@styles/frontpage.css";
 
 const Home = () => (
-  <div className="hero">
+  <section className="relative mt-28 flex h-[60vh] w-full overflow-hidden bg-black text-white">
     <Image
       src="/assets/images/backgroundimg_frontpage.avif"
       alt="Forside"
       fill
-      className="background-image"
+      className="object-cover"
       priority
     />
-    <div className="center-content">
+    <div className="absolute inset-0 flex items-center justify-center">
       <Image
         src="/assets/images/SAV.avif"
         alt="Unity Logo"
         fill
-        className="overlay-image"
+        className="object-contain"
         priority
       />
-      <div className="slogan"></div>
     </div>
-  </div>
+  </section>
 );
 
 export default Home;

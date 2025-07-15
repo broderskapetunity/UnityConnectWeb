@@ -1,12 +1,11 @@
-import "@styles/about.css";
-
 const Page = () => (
-  <>
-    <div className="hero-about">
-      <div className="content">
-      <div>
-        <h2>Vår historie</h2>
-        <p>
+  <section className="relative mt-20 flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
+    <div className="absolute inset-0 -z-20 bg-[url('/assets/images/backgroundimg_frontpage.avif')] bg-cover bg-center bg-no-repeat bg-fixed filter brightness-50 blur-sm" />
+    <div className="absolute inset-0 -z-10 bg-black/40" />
+    <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24">
+      <div className="mx-auto max-w-xl">
+        <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">Vår historie</h2>
+        <p className="font-inter font-light leading-loose text-gray-100">
           Året er 2005 og 1.kull av Universitet for miljø– og biovitenskap står spent avventende på Pentagonplenen for å ta i mot de sagnomsuste studentforeningene ved daværende UMB. En etter en gjør de sin inntreden ved sang, høylytte skåler og iført de merkeligste plagg. De representerer en kultur som har utviklet seg i løpet av høgskolens 110 år. Skolens nye universitetsstatus i 2005 tiltrakk seg derimot en helt ny søkerskare.
 
           <br />
@@ -23,9 +22,9 @@ const Page = () => (
           Våre tre grunnpilarer ble et faktum: Samhold, akademia og veldedighet.
         </p>
       </div>
-      <div>
-        <h2>Resultatet</h2>
-        <p>
+      <div className="mx-auto max-w-xl">
+        <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">Resultatet</h2>
+        <p className="font-inter font-light leading-loose text-gray-100">
           Gevinsten av det arbeidet som har blitt lagt ned og resultatene som er oppnådd gjennom Unity har bidratt til at vi har fått bedre faglige resultater. Samtidig er det utrolig gledelig å se hvordan samholdet har hjulpet mange av våre foreningsmedlemmer til å nå gode jobber i næringslivet etter endt studie. I dag representerer vi flere globale selskaper og organisasjoner som er på toppen av ønskelisten til Norges studenter.
           <br />
           Samholdet mellom tidligere medlemmer (Alumni) gir oss en unik mulighet til å dra nytte av deres erfaringer. Resultatet er at vi blir bedre forberedt på å møte morgendagens utfordringer når vi skal ta en fot utenfor komfortsonen på Ås og inn i realiteten, noe enhver student venter etter endt utdannelse.
@@ -37,9 +36,8 @@ const Page = () => (
 
         </p>
       </div>
-      </div>
     </div>
-  </>
+  </section>
 );
 
 export default Page;
