@@ -183,7 +183,7 @@ const EditProfilePage = () => {
     if (
       isCurrentUserAdmin &&
       profileData.admissionDate &&
-      !/^[0-9]{4}[HV]$/i.test(profileData.admissionDate.trim())
+      !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
       alert("Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV");
       setLoadingSave(false);

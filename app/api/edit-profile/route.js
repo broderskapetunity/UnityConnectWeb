@@ -49,6 +49,13 @@ export async function POST(request) {
       throw new Error("Bruker-ID mangler.");
     }
 
+    if (admissionDate && !/^[0-9]{4}[HV]$/.test(admissionDate.trim())) {
+      return new Response(
+        JSON.stringify({ error: "Opptak må være på formatet \u00C5\u00C5\u00C5\u00C5H eller \u00C5\u00C5\u00C5\u00C5V" }),
+        { status: 400 }
+      );
+    }
+
     // Valider eventuelt brukerautentisering her
 
     const userDocRef = doc(db, "members", userId);
