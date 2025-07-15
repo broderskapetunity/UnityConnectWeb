@@ -395,7 +395,7 @@ const EditProfilePage = () => {
                               }))
                             }
                             className="custom-input"
-                            pattern="\\d{4}[HV]"
+                            pattern="\d{4}[HV]"
                             maxLength={5}
                             title="Bruk formatet \u00C5\u00C5\u00C5\u00C5H eller \u00C5\u00C5\u00C5\u00C5V"
                           />
