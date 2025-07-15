@@ -48,7 +48,7 @@ const Page = () => {
               )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
               {birthYear && <div className="info">Årskull: {birthYear}</div>}
-              {m.study && <div className="info">Studerer: {m.study}</div>}
+              {m.study && <div className="info">Studerte: {m.study}</div>}
               {m.hometown && <div className="info">Fra: {m.hometown}</div>}
             </div>
           );
