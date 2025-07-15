@@ -10,6 +10,7 @@ const MainNav = () => {
     { href: '/om-oss', label: 'OM OSS' },
     { href: '/veldedighet', label: 'VELDEDIGHET' },
     { href: '/medlemmer', label: 'MEDLEMMER' },
+    { href: '/alumni', label: 'ALUMNI' },
     { href: '/infovors', label: 'INFOVORS' },
     { href: '/soknad', label: 'SØKNAD' },
     { href: '/connect', label: 'CONNECT' },
