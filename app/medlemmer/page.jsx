@@ -20,14 +20,6 @@ const Page = () => {
     return <p className="text-center text-red-500">{error}</p>;
   }
 
-  const getMemberByRole = (role) =>
-    members.find((m) => m.boardRole === role);
-
-  const boardMemberIds = boardRoles
-    .map(({ role }) => getMemberByRole(role))
-    .filter(Boolean)
-    .map((m) => m.id);
-
   const boardRoles = [
     { role: 'President', className: 'president' },
     { role: 'HR', className: 'hr' },
@@ -35,6 +27,14 @@ const Page = () => {
     { role: 'Arrangementansvarlig', className: 'arrangement' },
     { role: 'Markedsføringsansvarlig', className: 'markedsforing' },
   ];
+
+  const getMemberByRole = (role) =>
+    members.find((m) => m.boardRole === role);
+
+  const boardMemberIds = boardRoles
+    .map(({ role }) => getMemberByRole(role))
+    .filter(Boolean)
+    .map((m) => m.id);
 
   const otherMembers = members.filter((m) => !boardMemberIds.includes(m.id));
 
