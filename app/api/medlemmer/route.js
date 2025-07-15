@@ -25,7 +25,20 @@ export async function GET() {
       (member) => member.status && member.status.toLowerCase() === "medlem"
     );
 
-    // Sort members by admission date, oldest first
+    // Funksjon for å tolke innmeldingsdato som tallverdi
+    function parseAdmissionDate(admissionDate) {
+      if (!admissionDate || admissionDate.length < 5) return Infinity; // plasser ugyldige datoer sist
+
+      const year = parseInt(admissionDate.slice(0, 4));
+      const season = admissionDate.slice(4).toUpperCase();
+
+      if (season === "V") return year;       // vår = tidligere i året
+      if (season === "H") return year + 0.5; // høst = senere i året
+
+      return Infinity; // ukjent sesong
+    }
+
+    // Sorter medlemmene etter innmeldingsdato, eldste først
     const sortedMembers = filteredMembers.sort((a, b) => {
       const dateA = parseAdmissionDate(a.admissionDate);
       const dateB = parseAdmissionDate(b.admissionDate);
@@ -40,3 +53,4 @@ export async function GET() {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 }
+
