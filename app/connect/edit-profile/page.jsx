@@ -180,6 +180,15 @@ const EditProfilePage = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setLoadingSave(true);
+    if (
+      isCurrentUserAdmin &&
+      profileData.admissionDate &&
+      !/^[0-9]{4}[HV]$/i.test(profileData.admissionDate.trim())
+    ) {
+      alert("Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV");
+      setLoadingSave(false);
+      return;
+    }
     try {
       const profileResponse = await fetch("/api/edit-profile", {
         method: "POST",
@@ -373,6 +382,23 @@ const EditProfilePage = () => {
                             <option value="Arrangementansvarlig">Arrangementansvarlig</option>
                             <option value="Markedsføringsansvarlig">Markedsføringsansvarlig</option>
                           </select>
+                        </div>
+                        <div className="flex flex-col mt-4">
+                          <label className="font-medium text-gray-900">Opptak</label>
+                          <input
+                            type="text"
+                            value={profileData.admissionDate}
+                            onChange={(e) =>
+                              setProfileData((prev) => ({
+                                ...prev,
+                                admissionDate: e.target.value.toUpperCase(),
+                              }))
+                            }
+                            className="custom-input"
+                            pattern="\\d{4}[HV]"
+                            maxLength={5}
+                            title="Bruk formatet \u00C5\u00C5\u00C5\u00C5H eller \u00C5\u00C5\u00C5\u00C5V"
+                          />
                         </div>
                       </>
                     )}
