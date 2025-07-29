@@ -2,7 +2,7 @@ const Page = () => (
   <section className="relative mt-20 flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
     <div className="absolute inset-0 -z-20 bg-[url('/assets/images/backgroundimg_frontpage.avif')] bg-cover bg-center bg-no-repeat bg-fixed filter brightness-50 blur-sm" />
     <div className="absolute inset-0 -z-10 bg-black/40" />
-    <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24">
+    <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24 pt-20 pb-20">
       <div className="mx-auto max-w-xl">
         <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">Vår historie</h2>
         <p className="font-inter font-light leading-loose text-gray-100">
