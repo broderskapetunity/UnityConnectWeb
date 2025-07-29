@@ -1,9 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import '@styles/navbar.css';
+
 const MainNav = () => {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
     { href: '/', label: 'HJEM' },
@@ -18,7 +21,7 @@ const MainNav = () => {
 
   return (
     <nav className="navbar">
-      <div className="nav-links">
+      <Link href="/">
         <Image
           src="/assets/images/logo_white.png"
           alt="Logo"
@@ -26,11 +29,28 @@ const MainNav = () => {
           height={50}
           className="logo"
         />
+      </Link>
+
+      <button
+        className="menu-button"
+        aria-label="Toggle menu"
+        onClick={() => setMenuOpen((o) => !o)}
+      >
+        <Image
+          src={menuOpen ? '/assets/icons/x.svg' : '/assets/icons/menu.svg'}
+          alt="Meny"
+          width={30}
+          height={30}
+        />
+      </button>
+
+      <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
         {links.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             className={pathname === href ? 'active' : ''}
+            onClick={() => setMenuOpen(false)}
           >
             {label}
           </Link>
