@@ -5,6 +5,16 @@ import { auth, db } from "@utils/database";
 import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 
+// Parse admission date strings like "2020H" or "2021V" for sorting
+function parseAdmissionDate(admissionDate) {
+  if (!admissionDate || admissionDate.length < 5) return Infinity;
+  const year = parseInt(admissionDate.slice(0, 4));
+  const season = admissionDate.slice(4).toUpperCase();
+  if (season === "V") return year; // vår (spring)
+  if (season === "H") return year + 0.5; // høst (autumn)
+  return Infinity;
+}
+
 const AdminPage = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +48,12 @@ const AdminPage = () => {
     try {
       const snapshot = await getDocs(collection(db, "members"));
       const data = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      setMembers(data);
+      const sorted = data.sort((a, b) => {
+        const dateA = parseAdmissionDate(a.admissionDate);
+        const dateB = parseAdmissionDate(b.admissionDate);
+        return dateA - dateB;
+      });
+      setMembers(sorted);
     } catch (err) {
       console.error("Feil ved henting av medlemmer:", err);
     } finally {
@@ -93,9 +108,11 @@ const AdminPage = () => {
     const searchText = search.toLowerCase();
     const matchesSearch =
       fullName.includes(searchText) || email.toLowerCase().includes(searchText);
+    const status = member.status ? member.status.toLowerCase() : "";
     const matchesStatus =
-      statusFilter === "all" ||
-      (member.status && member.status.toLowerCase() === statusFilter);
+      statusFilter === "all"
+        ? ["medlem", "alumni"].includes(status)
+        : status === statusFilter;
     const matchesAdmin =
       adminFilter === "all" ||
       (adminFilter === "admin"
@@ -122,7 +139,7 @@ const AdminPage = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="search_input"
         >
-          <option value="all">Alle statuser</option>
+          <option value="all">Medlem &amp; Alumni</option>
           <option value="medlem">Medlem</option>
           <option value="alumni">Alumni</option>
           <option value="ekskludert">Ekskludert</option>
