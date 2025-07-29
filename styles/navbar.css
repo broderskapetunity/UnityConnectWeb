@@ -1,6 +1,6 @@
 .navbar {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
   gap: 40px;
   padding: 20px 50px;
@@ -15,12 +15,19 @@
   height: 50px;
 }
 
+.menu-button {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
 .nav-links {
   display: flex;
   gap: 40px;
   justify-content: center;
   align-items: center;
-  width: 100%;
 }
 
 .nav-links a {
@@ -37,12 +44,27 @@
 }
 
 @media (max-width: 768px) {
+  .menu-button {
+    display: block;
+  }
+
   .nav-links {
+    display: none;
     flex-direction: column;
-    gap: 10px;
+    gap: 20px;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background-color: #000;
+    padding: 20px;
+  }
+
+  .nav-links.open {
+    display: flex;
   }
 
   .navbar {
-    flex-direction: column;
+    padding: 10px 20px;
   }
 }
