@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { auth, db } from "@utils/database";
 import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
@@ -198,9 +199,16 @@ const AdminPage = () => {
         {filteredMembers.map((member) => (
           <div
             key={member.id}
-            className="prompt_card shadow-md rounded-lg p-4 flex flex-col items-center gap-4 bg-white/70"
+            className="prompt_card shadow-md rounded-lg p-4 flex items-center gap-4 bg-white/70"
           >
-            <p className="font-satoshi font-semibold text-gray-900">
+            <Image
+              src={member.profilePicture || "/assets/images/logo_black.svg"}
+              alt="profilbilde"
+              width={35}
+              height={35}
+              className="rounded-full object-contain image_profile_card"
+            />
+            <p className="font-satoshi font-semibold text-gray-900 flex-1">
               {member.firstName} {member.lastName}
             </p>
             <div className="flex gap-2">
