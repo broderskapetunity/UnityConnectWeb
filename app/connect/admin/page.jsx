@@ -51,7 +51,7 @@ const AdminPage = () => {
       const sorted = data.sort((a, b) => {
         const dateA = parseAdmissionDate(a.admissionDate);
         const dateB = parseAdmissionDate(b.admissionDate);
-        return dateA - dateB;
+        return dateB - dateA;
       });
       setMembers(sorted);
     } catch (err) {
@@ -140,8 +140,6 @@ const AdminPage = () => {
           className="search_input"
         >
           <option value="all">Medlem &amp; Alumni</option>
-          <option value="medlem">Medlem</option>
-          <option value="alumni">Alumni</option>
           <option value="ekskludert">Ekskludert</option>
         </select>
         <select
