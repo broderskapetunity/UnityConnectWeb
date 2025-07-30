@@ -37,7 +37,7 @@ const MainNav = () => {
         onClick={() => setMenuOpen((o) => !o)}
       >
         <Image
-          src={menuOpen ? '/assets/icons/x.svg' : '/assets/icons/menu.svg'}
+          src={menuOpen ? '/assets/icons/X-white.svg' : '/assets/icons/menu-white.svg'}
           alt="Meny"
           width={30}
           height={30}
