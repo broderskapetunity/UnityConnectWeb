@@ -12,7 +12,7 @@ const Page = () => (
       />
       <h1>United Aid</h1>
       <Image
-        src="/assets/images/ff_logo.avif"
+        src="/assets/images/feminin_forenem_logo.png"
         alt="F&F"
         width={120}
         height={120}
