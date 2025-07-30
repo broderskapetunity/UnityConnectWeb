@@ -1,6 +1,20 @@
 import { db } from "@utils/database";
 import { getDocs, collection } from "firebase/firestore";
 
+// Helper to convert admission strings like "2020H" or "2021V" to Date objects
+// Within the same year "V" (vår/spring) should be considered newer than "H"
+// (høst/autumn). To achieve this we map V to a later month than H when creating
+// the Date object.
+function parseAdmissionDate(str) {
+  if (typeof str !== "string") return new Date(0);
+  const match = str.trim().match(/^(\d{4})([HV])$/i);
+  if (!match) return new Date(0);
+  const year = parseInt(match[1], 10);
+  // V for vår (spring) -> later month than H for høst (autumn)
+  const semester = match[2].toUpperCase() === "V" ? 6 : 0; // July vs January
+  return new Date(year, semester, 1);
+}
+
 export async function GET(req) {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -46,11 +60,12 @@ export async function GET(req) {
         )
       : members;
 
-    // Sorter medlemmer etter opptaksdato
+    // Sorter medlemmer etter opptaksdato i samme rekkefølge som alumni-siden
     const sortedMembers = filteredMembers.sort((a, b) => {
-      const dateA = new Date(a.admissionDate);
-      const dateB = new Date(b.admissionDate);
-      return dateA - dateB;
+      const dateA = parseAdmissionDate(a.admissionDate);
+      const dateB = parseAdmissionDate(b.admissionDate);
+      // Nyeste først
+      return dateB - dateA;
     });
 
     return new Response(JSON.stringify({ members: sortedMembers }), {
