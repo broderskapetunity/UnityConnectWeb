@@ -67,7 +67,7 @@ const Nav = () => {
       </Link>
 
       {/* Desktop Navigasjon */}
-      <div className="sm:flex hidden">
+      <div className="md:flex hidden">
         {isUserLoggedIn ? (
           <div className="flex gap-3 md:gap-5">
             {isAdmin && (
@@ -116,7 +116,7 @@ const Nav = () => {
       </div>
 
       {/* Mobile Navigation */}
-      <div className="sm:hidden flex relative">
+      <div className="md:hidden flex relative">
         {isUserLoggedIn ? (
           <div className="flex">
             <Image

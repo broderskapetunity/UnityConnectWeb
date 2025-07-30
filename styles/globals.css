@@ -119,7 +119,7 @@
 
 /* PromptCard Component */
 .prompt_card {
-  @apply flex-1 break-inside-avoid rounded-lg border border-gray-300 bg-white/70 bg-clip-padding p-6 pb-4 backdrop-blur-lg backdrop-filter md:w-[360px] w-full h-fit;
+  @apply flex-1 break-inside-avoid rounded-lg border border-gray-300 bg-white/70 bg-clip-padding p-4 pb-2 sm:p-5 sm:pb-3 md:p-6 md:pb-4 backdrop-blur-lg backdrop-filter w-full sm:w-[300px] md:w-[360px] h-fit;
 }
 
 .flex-center {
@@ -421,6 +421,12 @@ img {
   width: 45px;
   border-radius: 15px;
   margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .image_profile_card {
+    width: 35px;
+  }
 }
 
 .custom-input {
