@@ -43,4 +43,4 @@ yarn-error.log*
 next-env.d.ts
 /devcontainer/
 
-#public/assets/images/
+public/assets/images/
