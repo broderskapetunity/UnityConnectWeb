@@ -166,7 +166,7 @@ const Nav = () => {
             {pathname !== "/connect/sign-in" && (
               <div className="flex gap-3 md:gap-5">
                 <Link href={`/connect/sign-in`}>
-                  <button type="button" className="outline_btn">
+                  <button type="button" className="outline_btn text-white border-white">
                     Logg inn
                   </button>
                 </Link>
@@ -176,7 +176,7 @@ const Nav = () => {
             {pathname !== "/connect/sign-up" && (
               <div className="flex gap-3 md:gap-5">
                 <Link href={`/connect/sign-up`}>
-                  <button type="button" className="outline_btn">
+                  <button type="button" className="outline_btn text-white border-white">
                     Registrer Bruker
                   </button>
                 </Link>
