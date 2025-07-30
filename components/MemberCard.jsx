@@ -41,14 +41,14 @@ const MemberCard = ({ id, data, handleTagClick }) => {
             />
 
       <div className="flex flex-col text-black">
-        <h3 className="font-satoshi font-semibold text-gray-900">
+        <h3 className="font-satoshi font-semibold text-gray-900 text-sm sm:text-base">
           {firstName} {lastName}
         </h3>
         {boardRole && (
-          <p className="text-sm text-gray-600">{boardRole}</p>
+          <p className="text-xs sm:text-sm text-gray-600">{boardRole}</p>
         )}
         {!mail_hide && (
-          <p className="font-inter text-sm text-gray-500">
+          <p className="font-inter text-xs sm:text-sm text-gray-500">
             {email}
           </p>
         )}
@@ -56,7 +56,7 @@ const MemberCard = ({ id, data, handleTagClick }) => {
           </div>
         </Link>
       </div>
-      <p className="text-black mt-2">
+      <p className="text-black mt-2 text-sm sm:text-base">
         <span className="font-medium">{status}</span>, {admissionDate}, {study}
       </p>
       <div className="flex flex-wrap justify-start items-center gap-3 text-black pt-3">
@@ -64,7 +64,7 @@ const MemberCard = ({ id, data, handleTagClick }) => {
           <>
             {limitedPropertiesList.map((property, index) => (
               <p
-                className="text-sm text-gray-900 border border-gray-300 p-1 rounded font-inter bg-gray-50 cursor-pointer hover:bg-gray-200 transition"
+                className="text-xs sm:text-sm text-gray-900 border border-gray-300 p-1 rounded font-inter bg-gray-50 cursor-pointer hover:bg-gray-200 transition"
                 key={index}
                 onClick={() => handleTagClick && handleTagClick(property)}
               >
@@ -72,11 +72,11 @@ const MemberCard = ({ id, data, handleTagClick }) => {
               </p>
             ))}
             {hasMoreProperties && (
-              <p className="text-sm text-gray-900">...</p>
+              <p className="text-xs sm:text-sm text-gray-900">...</p>
             )}
           </>
         ) : (
-          <p className="text-sm text-gray-500"></p>
+          <p className="text-xs sm:text-sm text-gray-500"></p>
         )}
       </div>
     </div>
