@@ -9,13 +9,15 @@ const Page = () => (
         alt="Unity"
         width={120}
         height={120}
+        className="aid-logo"
       />
-      <h1>United Aid</h1>
+      <h1 className="aid-title">United Aid</h1>
       <Image
         src="/assets/images/feminin_forenem_logo.png"
         alt="F&F"
         width={120}
         height={120}
+        className="aid-logo"
       />
     </header>
     <article className="aid-content">

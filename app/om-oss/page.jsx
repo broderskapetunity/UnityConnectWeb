@@ -1,6 +1,12 @@
 const Page = () => (
   <section className="relative mt-20 flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
-    <div className="absolute inset-0 -z-20 bg-[url('/assets/images/backgroundimg_frontpage.avif')] bg-cover bg-center bg-no-repeat bg-fixed filter brightness-50 blur-sm" />
+    <div className="fixed inset-0 -z-20">
+      <img
+        src="/assets/images/backgroundimg_frontpage.avif"
+        alt="Bakgrunn"
+        className="h-full w-full object-cover"
+      />
+    </div>
     <div className="absolute inset-0 -z-10 bg-black/40" />
     <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24 pt-20 pb-20">
       <div className="mx-auto max-w-xl">
