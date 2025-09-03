@@ -21,45 +21,35 @@ const Page = () => (
       />
     </header>
     <article className="aid-content">
+      <p><strong>UnitedAid – Studentdrevet veldedighet med stor gjennomslagskraft</strong></p>
+      <br />
       <p>
-        UnitedAid er en studentdrevet veldedighetsorganisasjon ved Norges
-        miljø- og biovitenskapelige universitet (NMBU) i Ås. Organisasjonen ble
-        opprettet i 2010 gjennom et samarbeid mellom Broderskapet Unity og
-        Feminin & Fornem, og har siden samlet inn over en halv million kroner
-        til veldedige formål.
+        UnitedAid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom engasjerende tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.
       </p>
       <p>
-        Målet med UnitedAid er å skape engasjement blant studentene for global
-        rettferdighet og solidaritet. Gjennom året arrangerer vi ulike
-        innsamlingstiltak som aksjonsløp, panteaksjoner, lotteri og
-        Kultur-X-plosjonen, hvor alle inntekter går uavkortet til vårt valgte
-        formål.
+        Målet med UnitedAid er å skape engasjement blant studenter for global rettferdighet og solidaritet. Vi ønsker å vise at små bidrag fra mange kan utgjøre en stor forskjell – og at studentmiljøet i Ås har kraften til å redde liv.
       </p>
       <p>
-        <strong>Ny samarbeidspartner: Gi Effektivt</strong>
-        <br />
-        Fra og med våren 2025 samarbeider UnitedAid med organisasjonen
-        <a href="https://gieffektivt.no" target="_blank" rel="noopener noreferrer">Gi Effektivt</a>.
-        Dette ble vedtatt på generalforsamlingen i april 2025. Gi Effektivt er en
-        ideell og uavhengig stiftelse som jobber for å gjøre veldedighet mer
-        effektivt – og sørger for at pengene gir størst mulig positiv effekt.
-        De støtter kun prosjekter som er grundig evaluert og anerkjent som noen
-        av de mest kostnadseffektive i verden.
+        Gjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for både studenter og lokalsamfunn, og kombinerer sosialt fellesskap med meningsfull innsats.
       </p>
-      <p>Eksempler på tiltak som støttes gjennom Gi Effektivt inkluderer:</p>
+      <br />
+      <br />
+      <p><strong>Samarbeidspartner: Gi Effektivt</strong></p>
+      <p>Fra og med våren 2025 samarbeider UnitedAid med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for å gjøre veldedighet mer treffsikker og virkningsfull – ved å identifisere og støtte prosjekter med dokumentert høy effekt.</p>
+      <p>Dette innebærer at hver krone som samles inn via UnitedAid går til tiltak som er grundig evaluert, transparente og anerkjent som blant de mest kostnadseffektive i verden.</p>
+      <p>Eksempler på prosjekter som støttes gjennom Gi Effektivt:</p>
       <ul className="aid-list">
         <li>Forebygging og behandling av malaria</li>
         <li>Utdeling av vitamin A og vaksiner</li>
         <li>Direkte pengeoverføringer til ekstremt fattige</li>
         <li>Psykisk helse og støtte til barn og unge i lavinntektsland</li>
       </ul>
-      <p>
-        Ved å samarbeide med Gi Effektivt sikrer vi at hver krone vi samler inn
-        faktisk redder eller forbedrer liv – på den mest effektive måten.
-      </p>
-      <p>
-        Mer informasjon finnes på vår Facebook-side: <a href="https://www.facebook.com/UnitedAid.NMBU" target="_blank" rel="noopener noreferrer">UnitedAid.NMBU</a>
-      </p>
+      <br />
+      <p>Ved å samarbeide med Gi Effektivt kan vi med trygghet si at pengene faktisk redder og forbedrer liv – på best mulig måte.</p>
+      <p>Følg oss gjerne på <b><a href="https://www.facebook.com/UnitedAid.NMBU" target="_blank" rel="noopener noreferrer">Facebook↗</a></b> og <b><a href="https://www.instagram.com/unitedaid_nmbu/" target="_blank" rel="noopener noreferrer">Instagram↗</a></b> for å se hva vi jobber med!</p>
+
+
+
     </article>
     <div className="aid-logos">
       <Image src="/assets/images/UnitedAid_logo.avif" alt="United Aid" width={150} height={80} />

@@ -9,7 +9,7 @@ const InfovorsPage = () => (
         uforpliktende kveld med en av Ås mest ettertraktede foreninger?
       </p>
       <p>
-        Vårsemesteret 2025 inviterer vi til infovors 1. februar i Herumveien 25B
+        Høstsemesteret 2025 inviterer vi til infovors 5. September i Herumveien 25B
         kl 18:00. Ta med en venn eller flere, så møter vi deg ved døren.
       </p>
       <p>FOR MER INFO ANGÅENDE SØKNAD:</p>
