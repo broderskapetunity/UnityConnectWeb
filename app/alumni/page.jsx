@@ -4,6 +4,7 @@ import '@styles/members.css';
 
 const Page = () => {
   const [members, setMembers] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(16);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -20,7 +21,7 @@ const Page = () => {
     return <p className="text-center text-red-500">{error}</p>;
   }
 
-  const displayedMembers = members;
+  const displayedMembers = members.slice(0, visibleCount);
 
   return (
     <section className="members-page">
@@ -34,7 +35,14 @@ const Page = () => {
           const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
           return (
             <div key={m.id} className="member-card">
-              <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+              <img
+                src={m.profilePicture || '/assets/images/logo_white.png'}
+                alt={m.firstName}
+                width={150}
+                height={150}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="name">{m.firstName} {m.lastName}</div>
               {socialLink && (
                 <a
@@ -43,7 +51,7 @@ const Page = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <img src={socialIcon} alt="social" />
+                  <img src={socialIcon} alt="social" width={24} height={24} loading="lazy" decoding="async" />
                 </a>
               )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
@@ -54,6 +62,17 @@ const Page = () => {
           );
         })}
       </div>
+      {visibleCount < members.length && (
+        <div className="members-actions">
+          <button
+            className="load-more"
+            onClick={() => setVisibleCount((c) => c + 16)}
+            aria-label="Last mer alumni"
+          >
+            Last mer
+          </button>
+        </div>
+      )}
     </section>
   );
 };

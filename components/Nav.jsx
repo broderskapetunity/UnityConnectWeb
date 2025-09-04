@@ -70,6 +70,9 @@ const Nav = () => {
       <div className="md:flex hidden">
         {isUserLoggedIn ? (
           <div className="flex gap-3 md:gap-5">
+            <Link href="/connect" className="outline_btn">
+              Connect
+            </Link>
             {isAdmin && (
                 <Link href="/connect/admin" className="outline_btn">
                 Admin
@@ -130,6 +133,13 @@ const Nav = () => {
 
             {toggleDropdown && (
               <div className="dropdown">
+                <Link
+                  href="/connect"
+                  className="mt-2 w-full black_btn"
+                  onClick={() => setToggleDropdown(false)}
+                >
+                  Connect
+                </Link>
                 {isAdmin && (
                   <Link
                     href="/connect/admin"

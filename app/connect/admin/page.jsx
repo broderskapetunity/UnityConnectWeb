@@ -20,7 +20,7 @@ const AdminPage = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("alle");
   const [adminFilter, setAdminFilter] = useState("all");
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [newMember, setNewMember] = useState({
@@ -30,6 +30,7 @@ const AdminPage = () => {
   });
   const [addingMember, setAddingMember] = useState(false);
   const [addError, setAddError] = useState("");
+  const [addOpen, setAddOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -103,17 +104,23 @@ const AdminPage = () => {
     }
   };
 
+  const normalizeStatus = (s) => {
+    if (!s) return "";
+    const lower = s.toLowerCase();
+    // tolerate common misspellings
+    if (lower === "exkludert") return "ekskludert";
+    return lower;
+  };
+
   const filteredMembers = members.filter((member) => {
     const fullName = `${member.firstName} ${member.lastName}`.toLowerCase();
     const email = member.mail || member.email || "";
     const searchText = search.toLowerCase();
     const matchesSearch =
       fullName.includes(searchText) || email.toLowerCase().includes(searchText);
-    const status = member.status ? member.status.toLowerCase() : "";
+    const status = normalizeStatus(member.status);
     const matchesStatus =
-      statusFilter === "all"
-        ? ["medlem", "alumni"].includes(status)
-        : status === statusFilter;
+      statusFilter === "alle" ? true : status === statusFilter;
     const matchesAdmin =
       adminFilter === "all" ||
       (adminFilter === "admin"
@@ -140,7 +147,9 @@ const AdminPage = () => {
           onChange={(e) => setStatusFilter(e.target.value)}
           className="search_input"
         >
-          <option value="all">Medlem &amp; Alumni</option>
+          <option value="alle">Alle</option>
+          <option value="medlem">medlem</option>
+          <option value="alumni">Alumni</option>
           <option value="ekskludert">Ekskludert</option>
         </select>
         <select
@@ -154,52 +163,75 @@ const AdminPage = () => {
         </select>
       </div>
       <h2 className="text-xl font-semibold mt-8 text-black">Legg til medlem</h2>
-      <div className="border rounded-lg p-4 mt-2">
-        <form
-          onSubmit={handleAddMember}
-          className="flex flex-col md:flex-row gap-4"
+      <button
+        type="button"
+        className="w-full mt-2 border-t border-gray-300 text-left py-3 pl-1 flex items-center"
+        onClick={() => setAddOpen((o) => !o)}
+        aria-expanded={addOpen}
+        aria-controls="add-member-panel"
+        title={addOpen ? "Skjul skjema" : "Åpne skjema"}
+      >
+        <svg
+          className={`h-7 w-7 text-black transition-transform ${addOpen ? "rotate-180" : ""}`}
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
         >
-          <input
-            type="text"
-            placeholder="Fornavn"
-            value={newMember.firstName}
-            onChange={(e) =>
-              setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
-            }
-            className="search_input"
-            required
+          <path
+            fillRule="evenodd"
+            d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z"
+            clipRule="evenodd"
           />
-        <input
-          type="text"
-          placeholder="Etternavn"
-          value={newMember.lastName}
-          onChange={(e) =>
-            setNewMember((prev) => ({ ...prev, lastName: e.target.value }))
-          }
-          className="search_input"
-          required
-        />
-        <input
-          type="email"
-          placeholder="E-post"
-          value={newMember.email}
-          onChange={(e) =>
-            setNewMember((prev) => ({ ...prev, email: e.target.value }))
-          }
-          className="search_input"
-          required
-        />
-        <button type="submit" className="black_btn" disabled={addingMember}>
-          {addingMember ? "Legger til..." : "Legg til medlem"}
-        </button>
-        {addError && <p className="text-red-500 mt-2">{addError}</p>}
-        </form>
-      </div>
-      <div className="mt-10 prompt_layout">
+        </svg>
+      </button>
+      {addOpen && (
+        <div id="add-member-panel" className="border rounded-lg p-4 mt-2">
+          <form
+            onSubmit={handleAddMember}
+            className="flex flex-col md:flex-row gap-4"
+          >
+            <input
+              type="text"
+              placeholder="Fornavn"
+              value={newMember.firstName}
+              onChange={(e) =>
+                setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
+              }
+              className="search_input"
+              required
+            />
+            <input
+              type="text"
+              placeholder="Etternavn"
+              value={newMember.lastName}
+              onChange={(e) =>
+                setNewMember((prev) => ({ ...prev, lastName: e.target.value }))
+              }
+              className="search_input"
+              required
+            />
+            <input
+              type="email"
+              placeholder="E-post"
+              value={newMember.email}
+              onChange={(e) =>
+                setNewMember((prev) => ({ ...prev, email: e.target.value }))
+              }
+              className="search_input"
+              required
+            />
+            <button type="submit" className="black_btn" disabled={addingMember}>
+              {addingMember ? "Legger til..." : "Legg til medlem"}
+            </button>
+            {addError && <p className="text-red-500 mt-2">{addError}</p>}
+          </form>
+        </div>
+      )}
+      <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
         {filteredMembers.map((member) => (
           <div
             key={member.id}
-            className="prompt_card shadow-md rounded-lg p-4 flex items-center gap-4 bg-white/70"
+            className="prompt_card h-28 shadow-md rounded-lg p-4 flex items-center gap-4 bg-white/70 w-full"
           >
             <Image
               src={member.profilePicture || "/assets/images/logo_black.svg"}

@@ -65,6 +65,27 @@
   margin-bottom: 60px;
 }
 
+.members-actions {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 60px;
+}
+
+.load-more {
+  background-color: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.load-more:hover {
+  background-color: #e6e6e6;
+}
+
 
 .member-card {
   text-align: center;
@@ -75,6 +96,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 220px;
 }
 
 .member-card img {
@@ -130,11 +153,13 @@
 
   .members-container {
     width: 100%;
-    gap: 20px;
+    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .member-card {
-    width: 150px;
+    width: 100%;
     padding: 15px;
   }
   .member-card img {

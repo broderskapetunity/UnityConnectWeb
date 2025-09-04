@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "@utils/database"; // Firebase auth fra database.js
 import Image from "next/image"; // For bilder i Next.js
 
@@ -13,12 +13,14 @@ const SignIn = () => {
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState(""); // Legger til useState for feilmeldinger
+  const [resetMessage, setResetMessage] = useState(""); // Tilbakemelding for glemt passord
   const router = useRouter();
 
   const handleSignIn = async (e) => {
     e.preventDefault();
     setLoading(true);
     setErrorMessage("");
+    setResetMessage("");
   
     try {
       // Logg inn brukeren
@@ -44,10 +46,32 @@ const SignIn = () => {
   
     setLoading(false);
   };
-  
+
 
   const togglePasswordVisibility = () => {
     setPasswordVisible(!passwordVisible);
+  };
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setErrorMessage("");
+    setResetMessage("");
+    if (!email) {
+      setErrorMessage("Skriv inn e‑postadressen din først.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setResetMessage(
+        "Hvis e‑posten finnes hos oss, er en lenke for å tilbakestille passord sendt. Sjekk innboksen din."
+      );
+    } catch (err) {
+      console.error("Feil ved tilbakestilling av passord:", err);
+      // Firebase feilmeldinger kan være tekniske; vis en generell melding
+      setErrorMessage(
+        "Kunne ikke sende tilbakestillings‑epost. Kontroller adressen og prøv igjen."
+      );
+    }
   };
 
   return (
@@ -95,6 +119,7 @@ const SignIn = () => {
         </div>
 
         {errorMessage && <p style={{ color: "red", textAlign: "center" }}>{errorMessage}</p>}
+        {resetMessage && <p className="login__notice">{resetMessage}</p>}
 
         <div className="login__check">
           <div className="login__check-group">
@@ -102,9 +127,9 @@ const SignIn = () => {
             <label className="login__check-label">Husk meg</label>
           </div>
 
-          <a href="#" className="login__forgot">
+          <button type="button" onClick={handleForgotPassword} className="login__forgot">
             Glemt passord?
-          </a>
+          </button>
         </div>
 
         <button type="submit" className="login__button" disabled={loading}>

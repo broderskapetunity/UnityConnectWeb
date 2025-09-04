@@ -64,8 +64,14 @@
 }
 
 .aid-logo {
-  width: 120px;
   height: 120px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* FF logo smaller (70% of base) */
+.aid-logo-ff {
+  height: 84px; /* 70% of 120px */
 }
 
 .aid-title {
@@ -74,8 +80,11 @@
 
 @media (max-width: 640px) {
   .aid-logo {
-    width: 80px;
     height: 80px;
+    width: auto;
+  }
+  .aid-logo-ff {
+    height: 56px; /* 70% of 80px */
   }
   .aid-title {
     font-size: 2.5rem;
@@ -83,21 +92,50 @@
 }
 
 .aid-content {
-  max-width: 800px;
+  max-width: 860px;
   font-family: 'Inter', sans-serif;
-  line-height: 1.8;
   text-align: left;
   margin-bottom: 40px;
-  padding: 20px;
-  color: #111111;
-  background-color: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
-  border-radius: 8px;
+  padding: 28px 28px 24px;
+  color: #f3f4f6;
+  line-height: 1.9;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
 }
 
 .aid-list {
   list-style: disc inside;
   margin: 0 0 1rem 1rem;
+}
+
+/* Typographic refinements inside the textbox */
+.aid-eyebrow {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.aid-subtitle {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.25rem;
+  color: #e5e7eb;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.aid-text p {
+  margin-bottom: 0.9rem;
+}
+
+.aid-text a {
+  color: #fff;
+  text-decoration: underline;
 }
 
 .aid-logos {
@@ -131,4 +169,20 @@
   height: auto;
   object-fit: cover;
   margin-top: auto;
+}
+
+/* Mobile fixes: keep background static and full-bleed */
+@media (max-width: 640px) {
+  .aid-page::before {
+    /* Avoid iOS scroll jank with filters and attachment */
+    background-attachment: scroll;
+    filter: none;
+    height: 100dvh; /* prevent resize on URL bar show/hide */
+    background-size: cover;
+  }
+
+  /* Add subtle dark overlay on top to compensate removed filter */
+  .aid-page::after {
+    background-color: rgba(0, 0, 0, 0.35);
+  }
 }

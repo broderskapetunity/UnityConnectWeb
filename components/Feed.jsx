@@ -32,7 +32,6 @@ const Feed = () => {
   const handleSearchChange = (e) => {
     const searchValue = e.target.value;
     setSearchText(searchValue);
-    fetchMembers(searchValue);
   };
 
   const handleTagClick = (tag) => {
@@ -40,7 +39,8 @@ const Feed = () => {
     fetchMembers(tag);
   };
   const handleFormSubmit = (e) => {
-    e.preventDefault(); // Forhindre sideoppdatering
+    e.preventDefault();
+    fetchMembers(searchText.trim());
   };
 
   useEffect(() => {
@@ -60,15 +60,15 @@ const Feed = () => {
       {isUserLoggedIn ? (
         <>
           <section className="feed">
-            <form className="relative w-full flex-center" onSubmit={handleFormSubmit}>
+            <form className="relative w-full flex items-center gap-2 justify-center" onSubmit={handleFormSubmit}>
               <input
                 type="text"
                 placeholder="Søk etter egenskap, studie, navn..."
                 value={searchText}
                 onChange={handleSearchChange}
-                required
                 className="search_input peer text-gray-600"
               />
+              <button type="submit" className="black_btn">Søk</button>
             </form>
             {loading ? (
               <p className="text-center mt-4">Laster data...</p>

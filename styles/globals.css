@@ -318,6 +318,17 @@ img {
   text-decoration: underline;
 }
 
+/* Success/info notice on login (e.g., reset email sent) */
+.login__notice {
+  color: #065f46; /* Mørk grønn tekst */
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  margin: 0.75rem auto; /* Sentrer horisontalt */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  width: fit-content;
+}
+
 .login__button {
   width: 100%;
   padding: 1rem;

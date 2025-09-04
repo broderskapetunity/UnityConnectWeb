@@ -80,6 +80,15 @@
 
 @media (max-width: 640px) {
   .soknad-page::before {
-    background-size: 150%;
+    /* Keep the image static, fill screen without stretching */
+    background-attachment: scroll;
+    filter: none;
+    height: 100dvh; /* avoid jump on mobile address bar */
+    background-size: cover;
+  }
+
+  /* Darken slightly since we removed the filter */
+  .soknad-page::after {
+    background-color: rgba(0, 0, 0, 0.25);
   }
 }

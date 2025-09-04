@@ -52,7 +52,14 @@ const Page = () => {
           const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
           return (
             <div key={role} className={`member-card ${className}`}>
-              <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+              <img
+                src={m.profilePicture || '/assets/images/logo_white.png'}
+                alt={m.firstName}
+                width={150}
+                height={150}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="name">{m.firstName} {m.lastName}</div>
               {socialLink && (
                 <a
@@ -82,7 +89,14 @@ const Page = () => {
           const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
           return (
             <div key={m.id} className="member-card">
-              <img src={m.profilePicture || '/assets/images/logo_white.png'} alt={m.firstName} />
+              <img
+                src={m.profilePicture || '/assets/images/logo_white.png'}
+                alt={m.firstName}
+                width={150}
+                height={150}
+                loading="lazy"
+                decoding="async"
+              />
               <div className="name">{m.firstName} {m.lastName}</div>
               {socialLink && (
                 <a
@@ -91,7 +105,7 @@ const Page = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <img src={socialIcon} alt="social" />
+                  <img src={socialIcon} alt="social" width={24} height={24} loading="lazy" decoding="async" />
                 </a>
               )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
