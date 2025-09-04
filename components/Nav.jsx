@@ -66,8 +66,8 @@ const Nav = () => {
         <p className="logo_text">Unity Connect</p>
       </Link>
 
-      {/* Desktop Navigasjon */}
-      <div className="md:flex hidden">
+      {/* Desktop Navigasjon (1400px and up) */}
+      <div className="xxl:flex hidden">
         {isUserLoggedIn ? (
           <div className="flex gap-3 md:gap-5">
             <Link href="/connect" className="outline_btn">
@@ -118,8 +118,8 @@ const Nav = () => {
         )}
       </div>
 
-      {/* Mobile Navigation */}
-      <div className="md:hidden flex relative">
+      {/* Mobile Navigation (below 1400px) */}
+      <div className="xxl:hidden flex relative">
         {isUserLoggedIn ? (
           <div className="flex">
             <Image
