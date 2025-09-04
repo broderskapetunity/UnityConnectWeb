@@ -61,6 +61,8 @@
   font-size: 4rem;
   text-align: center;
   color: #ffffff;
+  /* Subtle glow for contrast on mixed backgrounds */
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 1px rgba(0, 0, 0, 0.85);
 }
 
 .aid-logo {
@@ -79,15 +81,34 @@
 }
 
 @media (max-width: 640px) {
-  .aid-logo {
-    height: 80px;
-    width: auto;
-  }
-  .aid-logo-ff {
-    height: 56px; /* 70% of 80px */
+  /* Reflow header so title is on top and logos sit below side-by-side */
+  .aid-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* equal columns for symmetry */
+    grid-auto-rows: auto;
+    gap: 10px 16px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 28px;
   }
   .aid-title {
-    font-size: 2.5rem;
+    grid-row: 1;
+    grid-column: 1 / span 2;
+    font-size: 2.1rem; /* slightly smaller on mobile */
+    line-height: 1.1;
+  }
+  .aid-logo {
+    grid-row: 2;
+    justify-self: center; /* center each logo in its column */
+    height: 64px; /* smaller logo size */
+    width: auto;
+  }
+  .aid-header .aid-logo:first-of-type {
+    grid-column: 1;
+  }
+  .aid-logo-ff {
+    grid-column: 2;
+    height: 45px; /* keep FF proportionally smaller */
   }
 }
 
@@ -162,6 +183,8 @@
   font-size: 2rem;
   margin-bottom: 1rem;
   color: #ffffff;
+  /* Subtle glow for readability on light/dark areas */
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 1px rgba(0, 0, 0, 0.85);
 }
 
 .aid-footer-img {
@@ -176,13 +199,10 @@
   .aid-page::before {
     /* Avoid iOS scroll jank with filters and attachment */
     background-attachment: scroll;
-    filter: none;
+    /* Match desktop darkness/blur for consistency */
+    filter: brightness(0.4) blur(3px);
     height: 100dvh; /* prevent resize on URL bar show/hide */
     background-size: cover;
   }
-
-  /* Add subtle dark overlay on top to compensate removed filter */
-  .aid-page::after {
-    background-color: rgba(0, 0, 0, 0.35);
-  }
+  /* Keep overlay consistent with desktop (no extra darkening) */
 }
