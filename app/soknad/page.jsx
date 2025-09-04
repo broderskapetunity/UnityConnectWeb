@@ -45,7 +45,7 @@ const Page = () => (
         Søknaden din sendes som PDF til
         <a href="mailto:styret@broderskapetunity.no"> <b>styret@broderskapetunity.no</b></a>
       </p>
-      <p>Søknadsfristen for HØSTOPPTAK 2025 er Sændag 07.10.25 kl&nbsp;23:59!</p>
+      <p>Søknadsfristen for HØSTOPPTAK 2025 er Søndag 07.10.25 kl&nbsp;23:59!</p>
     </div>
   </div>
 );
