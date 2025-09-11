@@ -46,7 +46,8 @@
   padding: 40px;
   background-color: rgba(0, 0, 0, 0.40);
   backdrop-filter: blur(4px);
-  border-radius: 8px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
 }
 
 .soknad-list,

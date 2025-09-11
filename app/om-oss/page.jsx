@@ -1,5 +1,5 @@
 const Page = () => (
-  <section className="relative mt-20 flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
+  <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
     <div className="fixed inset-0 -z-20">
       <img
         src="/assets/images/backgroundimg_frontpage.avif"
