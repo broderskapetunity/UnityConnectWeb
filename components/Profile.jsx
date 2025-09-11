@@ -149,8 +149,8 @@ const Profile = ({ id }) => {
       <section className="w-full max-w-screen-2xl bg-gray-50 p-6 rounded-lg shadow-lg">
         <div className="flex flex-wrap -mx-4">
           {/* Venstre kolonne */}
-          <div className="w-full lg:w-4/12 px-4 mb-6 lg:mb-0">
-            <div className="bg-white shadow rounded-lg p-6">
+          <div className="w-full lg:w-5/12 px-4 mb-6 lg:mb-0">
+            <div className="bg-white shadow rounded-lg p-6 profile-card-left">
               <div className="flex flex-col items-center text-center">
                 <div className="image-container">
                   <Image
@@ -256,7 +256,7 @@ const Profile = ({ id }) => {
           </div>
 
           {/* Høyre kolonne */}
-          <div className="w-full lg:w-8/12 px-4">
+          <div className="w-full lg:w-7/12 px-4">
             <div className="bg-white shadow rounded-lg p-6">
               <div className="flex flex-col space-y-4">
                 <InfoField label="Mail" value={mail} hide={mail_hide} />
