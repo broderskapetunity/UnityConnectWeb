@@ -22,6 +22,7 @@ const EditProfilePage = () => {
   const [deletingMember, setDeletingMember] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Initialiserer profildata med standardverdier
   const [profileData, setProfileData] = useState({
@@ -148,8 +149,11 @@ const EditProfilePage = () => {
       setMemberEmail(profileData.mail.trim());
     }
   }, [profileData.mail]);
+  useEffect(() => {
+    setShowDeleteConfirm(false);
+  }, [paramId, userId]);
 
-  // Bruk useCallback for Ã¥ unngÃ¥ unÃ¸dvendige re-renders
+  // Use useCallback to avoid unnecessary re-renders
   const handleAddToList = useCallback((key, e) => {
     if (e.key === "Enter" && e.target.value.trim() !== "") {
       e.preventDefault();
@@ -195,7 +199,7 @@ const EditProfilePage = () => {
       profileData.admissionDate &&
       !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
-      alert("Opptak mÃ¥ vÃ¦re pÃ¥ formatet ÃÃÃÃH eller ÃÃÃÃV");
+      alert("Opptak mÃ¥ vÃ¦re pÃ¥ formatet Ã…Ã…Ã…Ã…H eller Ã…Ã…Ã…Ã…V");
       setLoadingSave(false);
       return;
     }
@@ -244,7 +248,7 @@ const EditProfilePage = () => {
     }
 
     const confirmed = window.confirm(
-      "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
+      "Er du sikker pÃ¥ at du vil slette dette medlemmet? Handlingen kan ikke angres."
     );
     if (!confirmed) {
       return;
@@ -349,7 +353,7 @@ const EditProfilePage = () => {
                   </div>
                 </div>
               </div>
-              {/* HÃ¸yre kolonne */}
+              {/* Right column */}
               <div className="w-full lg:w-8/12 px-4">
                 <div className="bg-white shadow rounded-lg p-6">
                   <div className="flex flex-col space-y-6">
@@ -415,8 +419,7 @@ const EditProfilePage = () => {
                             <option value="Alumni">Alumni</option>
                             <option value="Ekskludert">Ekskludert</option>
                           </select>
-                        </div>
-                        <div className="flex flex-col mt-4">
+                        </div>                        <div className="flex flex-col mt-4">
                           <label className="font-medium text-gray-900">Styrerolle</label>
                           <select
                             value={profileData.boardRole}
@@ -428,10 +431,11 @@ const EditProfilePage = () => {
                             <option value="">Ingen</option>
                             <option value="President">President</option>
                             <option value="HR">HR</option>
-                            <option value="Ãkonomiansvarlig">Ãkonomiansvarlig</option>
+                            <option value="Ã˜konomiansvarlig">Ã˜konomiansvarlig</option>
                             <option value="Arrangementansvarlig">Arrangementansvarlig</option>
                             <option value="MarkedsfÃ¸ringsansvarlig">MarkedsfÃ¸ringsansvarlig</option>
                           </select>
+                        </div>
                         </div>
                         <div className="flex flex-col mt-4">
                           <label className="font-medium text-gray-900">Opptak</label>
@@ -447,7 +451,7 @@ const EditProfilePage = () => {
                             className="custom-input"
                             pattern="\d{4}[HV]"
                             maxLength={5}
-                            title="Bruk formatet \u00C5\u00C5\u00C5\u00C5H eller \u00C5\u00C5\u00C5\u00C5V"
+                            title="Bruk formatet Ã…Ã…Ã…Ã…H eller Ã…Ã…Ã…Ã…V"
                           />
                         </div>
                       </>
@@ -473,7 +477,7 @@ const EditProfilePage = () => {
                                 }))
                               }
                             >
-                              {profileData[`show${field.key}`] ? "Lukk" : "Ãpne"}
+                              {profileData[`show${field.key}`] ? "Lukk" : "Ã…pne"}
                             </button>
                           </div>
                           <div
@@ -550,3 +554,10 @@ const EditProfilePage = () => {
 };
 
 export default EditProfilePage;
+
+
+
+
+
+
+
