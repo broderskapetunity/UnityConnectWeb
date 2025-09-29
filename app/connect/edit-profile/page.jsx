@@ -19,6 +19,9 @@ const EditProfilePage = () => {
   const paramId = searchParams.get("id");
   const [isCurrentUserAdmin, setIsCurrentUserAdmin] = useState(false);
   const [loadingSave, setLoadingSave] = useState(false);
+  const [deletingMember, setDeletingMember] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [memberEmail, setMemberEmail] = useState("");
 
   // Initialiserer profildata med standardverdier
   const [profileData, setProfileData] = useState({
@@ -64,7 +67,7 @@ const EditProfilePage = () => {
       try {
         const user = auth.currentUser;
         if (!user) {
-          setErrorMessage("Ingen bruker er pålogget. Du blir sendt til innloggingssiden.");
+          setErrorMessage("Ingen bruker er pÃ¥logget. Du blir sendt til innloggingssiden.");
           router.push("/connect/sign-in");
           return;
         }
@@ -129,6 +132,7 @@ const EditProfilePage = () => {
         updatedData.boardRole = userData.boardRole || "";
 
         setProfileData((prev) => ({ ...prev, ...updatedData }));
+        setMemberEmail(((userData.mail || userData.email) || '').trim());
       } catch (error) {
         setErrorMessage("Feil ved henting av brukerdata: " + error.message);
       } finally {
@@ -139,7 +143,13 @@ const EditProfilePage = () => {
     fetchUserData();
   }, [router, paramId, userId]);
 
-  // Bruk useCallback for å unngå unødvendige re-renders
+  useEffect(() => {
+    if (profileData.mail && profileData.mail.trim() !== "") {
+      setMemberEmail(profileData.mail.trim());
+    }
+  }, [profileData.mail]);
+
+  // Bruk useCallback for Ã¥ unngÃ¥ unÃ¸dvendige re-renders
   const handleAddToList = useCallback((key, e) => {
     if (e.key === "Enter" && e.target.value.trim() !== "") {
       e.preventDefault();
@@ -185,7 +195,7 @@ const EditProfilePage = () => {
       profileData.admissionDate &&
       !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
-      alert("Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV");
+      alert("Opptak mÃ¥ vÃ¦re pÃ¥ formatet ÃÃÃÃH eller ÃÃÃÃV");
       setLoadingSave(false);
       return;
     }
@@ -228,7 +238,47 @@ const EditProfilePage = () => {
     }
   };
 
+  const handleDeleteMember = useCallback(async () => {
+    if (!isCurrentUserAdmin || !userId || !paramId) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    setDeletingMember(true);
+    setDeleteError("");
+    try {
+      const response = await fetch("/api/admin/delete-member", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          memberId: userId,
+          email: memberEmail,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Kunne ikke slette medlemmet.");
+      }
+
+      router.push("/connect/admin");
+      router.refresh();
+    } catch (err) {
+      console.error("Feil ved sletting av medlem:", err);
+      setDeleteError(err.message);
+    } finally {
+      setDeletingMember(false);
+    }
+  }, [isCurrentUserAdmin, memberEmail, paramId, router, userId]);
+
   if (loading) return <p>Henter data...</p>;
+
   if (errorMessage) return <p style={{ color: "red" }}>{errorMessage}</p>;
 
   return (
@@ -299,7 +349,7 @@ const EditProfilePage = () => {
                   </div>
                 </div>
               </div>
-              {/* Høyre kolonne */}
+              {/* HÃ¸yre kolonne */}
               <div className="w-full lg:w-8/12 px-4">
                 <div className="bg-white shadow rounded-lg p-6">
                   <div className="flex flex-col space-y-6">
@@ -336,7 +386,7 @@ const EditProfilePage = () => {
                         { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
                         { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
                         { label: "Fra", value: profileData.hometown, setter: (val) => setProfileData((prev) => ({ ...prev, hometown: val })) },
-                        { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
+                        { label: "FÃ¸dselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
                         { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
                         { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
                       ].map((field, index) => (
@@ -378,9 +428,9 @@ const EditProfilePage = () => {
                             <option value="">Ingen</option>
                             <option value="President">President</option>
                             <option value="HR">HR</option>
-                            <option value="Økonomiansvarlig">Økonomiansvarlig</option>
+                            <option value="Ãkonomiansvarlig">Ãkonomiansvarlig</option>
                             <option value="Arrangementansvarlig">Arrangementansvarlig</option>
-                            <option value="Markedsføringsansvarlig">Markedsføringsansvarlig</option>
+                            <option value="MarkedsfÃ¸ringsansvarlig">MarkedsfÃ¸ringsansvarlig</option>
                           </select>
                         </div>
                         <div className="flex flex-col mt-4">
@@ -423,7 +473,7 @@ const EditProfilePage = () => {
                                 }))
                               }
                             >
-                              {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
+                              {profileData[`show${field.key}`] ? "Lukk" : "Ãpne"}
                             </button>
                           </div>
                           <div
@@ -472,6 +522,25 @@ const EditProfilePage = () => {
           >
               {loadingSave ? "Laster..." : "Lagre"}
             </button>
+          {isCurrentUserAdmin && paramId && (
+            <div className="mt-6">
+              <button
+                type="button"
+                className={`w-full rounded-md border border-red-600 px-4 py-2 text-red-600 hover:bg-red-50 transition ${deletingMember ? "opacity-50 cursor-not-allowed" : ""}`}
+                onClick={handleDeleteMember}
+                disabled={deletingMember}
+              >
+                {deletingMember ? "Sletter..." : "Slett medlem"}
+              </button>
+              <p className="mt-2 text-sm text-gray-600">
+                Sletting fjerner medlemmet og e-posten fra whitelist.
+              </p>
+              {deleteError && (
+                <p className="mt-2 text-sm text-red-600">{deleteError}</p>
+              )}
+            </div>
+          )}
+
           </div>
         </form>
       </section>

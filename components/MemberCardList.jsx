@@ -7,7 +7,7 @@ const MemberCardList = ({ members, handleTagClick }) => {
 
   // Filtrer bort medlemmer med status "Ekskludert"
   const filteredMembers = members.filter((member) => {
-    const status = member.status.toLowerCase();
+    const status = typeof member?.status === "string" ? member.status.toLowerCase() : "";
     return status !== "ekskludert" && status !== "exkludert";
   });
 
