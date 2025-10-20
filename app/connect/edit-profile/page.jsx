@@ -68,7 +68,7 @@ const EditProfilePage = () => {
       try {
         const user = auth.currentUser;
         if (!user) {
-          setErrorMessage("Ingen bruker er pÃ¥logget. Du blir sendt til innloggingssiden.");
+          setErrorMessage("Ingen bruker er pålogget. Du blir sendt til innloggingssiden.");
           router.push("/connect/sign-in");
           return;
         }
@@ -199,7 +199,7 @@ const EditProfilePage = () => {
       profileData.admissionDate &&
       !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
-      alert("Opptak mÃ¥ vÃ¦re pÃ¥ formatet Ã…Ã…Ã…Ã…H eller Ã…Ã…Ã…Ã…V");
+      alert("Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV");
       setLoadingSave(false);
       return;
     }
@@ -248,7 +248,7 @@ const EditProfilePage = () => {
     }
 
     const confirmed = window.confirm(
-      "Er du sikker pÃ¥ at du vil slette dette medlemmet? Handlingen kan ikke angres."
+      "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
     );
     if (!confirmed) {
       return;
@@ -390,7 +390,7 @@ const EditProfilePage = () => {
                         { label: "Fornavn", value: profileData.firstName, setter: (val) => setProfileData((prev) => ({ ...prev, firstName: val })) },
                         { label: "Etternavn", value: profileData.lastName, setter: (val) => setProfileData((prev) => ({ ...prev, lastName: val })) },
                         { label: "Fra", value: profileData.hometown, setter: (val) => setProfileData((prev) => ({ ...prev, hometown: val })) },
-                        { label: "FÃ¸dselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
+                        { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
                         { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
                         { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
                       ].map((field, index) => (
@@ -419,7 +419,8 @@ const EditProfilePage = () => {
                             <option value="Alumni">Alumni</option>
                             <option value="Ekskludert">Ekskludert</option>
                           </select>
-                        </div>                        <div className="flex flex-col mt-4">
+                        </div>
+                        <div className="flex flex-col mt-4">
                           <label className="font-medium text-gray-900">Styrerolle</label>
                           <select
                             value={profileData.boardRole}
@@ -431,11 +432,10 @@ const EditProfilePage = () => {
                             <option value="">Ingen</option>
                             <option value="President">President</option>
                             <option value="HR">HR</option>
-                            <option value="Ã˜konomiansvarlig">Ã˜konomiansvarlig</option>
+                            <option value="Økonomiansvarlig">Økonomiansvarlig</option>
                             <option value="Arrangementansvarlig">Arrangementansvarlig</option>
-                            <option value="MarkedsfÃ¸ringsansvarlig">MarkedsfÃ¸ringsansvarlig</option>
+                            <option value="Markedsføringsansvarlig">Markedsføringsansvarlig</option>
                           </select>
-                        </div>
                         </div>
                         <div className="flex flex-col mt-4">
                           <label className="font-medium text-gray-900">Opptak</label>
@@ -451,7 +451,7 @@ const EditProfilePage = () => {
                             className="custom-input"
                             pattern="\d{4}[HV]"
                             maxLength={5}
-                            title="Bruk formatet Ã…Ã…Ã…Ã…H eller Ã…Ã…Ã…Ã…V"
+                            title="Bruk formatet ÅÅÅÅH eller ÅÅÅÅV"
                           />
                         </div>
                       </>
@@ -477,7 +477,7 @@ const EditProfilePage = () => {
                                 }))
                               }
                             >
-                              {profileData[`show${field.key}`] ? "Lukk" : "Ã…pne"}
+                              {profileData[`show${field.key}`] ? "Lukk" : "Åpne"}
                             </button>
                           </div>
                           <div
@@ -554,10 +554,3 @@ const EditProfilePage = () => {
 };
 
 export default EditProfilePage;
-
-
-
-
-
-
-
