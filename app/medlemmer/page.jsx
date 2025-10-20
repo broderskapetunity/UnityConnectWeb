@@ -1,24 +1,10 @@
-'use client';
-import { useEffect, useState } from 'react';
 import '@styles/members.css';
+import { getActiveMembers } from '@utils/members';
 
-const Page = () => {
-  const [members, setMembers] = useState([]);
-  const [error, setError] = useState(null);
+export const revalidate = 1200; // 20 minutter ISR
 
-  useEffect(() => {
-    fetch('/api/medlemmer')
-      .then((res) => {
-        if (!res.ok) throw new Error('Kunne ikke hente medlemmer');
-        return res.json();
-      })
-      .then((data) => setMembers(data.members || []))
-      .catch((err) => setError(err.message));
-  }, []);
-
-  if (error) {
-    return <p className="text-center text-red-500">{error}</p>;
-  }
+const Page = async () => {
+  const members = await getActiveMembers();
 
   const boardRoles = [
     { role: 'President', className: 'president' },
