@@ -459,7 +459,7 @@ const EditProfilePage = () => {
                     {[
                                 { label: "Jobb", key: "workplace", value: profileData.workplace },
                       { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
-                      { label: "Egenskaper", key: "properties", value: profileData.properties },
+                      { label: "Ferdigheter", key: "properties", value: profileData.properties },
                       { label: "Verv", key: "position", value: profileData.position },
                       { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
                     ].map((field, index) => (
