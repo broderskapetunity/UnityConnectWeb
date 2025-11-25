@@ -31,6 +31,7 @@ const AdminPage = () => {
   const [addingMember, setAddingMember] = useState(false);
   const [addError, setAddError] = useState("");
   const [addOpen, setAddOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -131,6 +132,31 @@ const AdminPage = () => {
 
   if (loading) return <p>Laster data...</p>;
 
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const res = await fetch("/api/admin/export-members");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Kunne ikke hente eksportfil.");
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `members_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Feil ved eksport:", err);
+      alert(err.message || "Kunne ikke laste ned data.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="w-full max-w-screen-2xl mx-auto p-4">
       <h1 className="head_text text-center">Admin Panel</h1>
@@ -161,6 +187,16 @@ const AdminPage = () => {
           <option value="admin">Admin</option>
           <option value="non-admin">Ikke admin</option>
         </select>
+      </div>
+      <div className="mt-4 flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onClick={handleExport}
+          className="black_btn sm:w-auto"
+          disabled={exporting}
+        >
+          {exporting ? "Laster CSV..." : "Hent ut data"}
+        </button>
       </div>
       <h2 className="text-xl font-semibold mt-8 text-black">Legg til medlem</h2>
       <button
