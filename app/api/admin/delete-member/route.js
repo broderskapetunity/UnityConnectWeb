@@ -8,6 +8,7 @@ import {
   query,
   where,
 } from "firebase/firestore";
+import { getAdminAuth } from "@utils/firebaseAdmin";
 
 async function removeFromWhitelist(email) {
   if (!email) {
@@ -33,6 +34,29 @@ async function removeFromWhitelist(email) {
 
   if (deletions.length > 0) {
     await Promise.all(deletions);
+  }
+}
+
+async function deleteAuthUser({ uid, email }) {
+  if (!uid && !email) {
+    return;
+  }
+
+  const adminAuth = getAdminAuth();
+
+  try {
+    if (uid) {
+      await adminAuth.deleteUser(uid);
+      return;
+    }
+
+    const userRecord = await adminAuth.getUserByEmail(email);
+    await adminAuth.deleteUser(userRecord.uid);
+  } catch (error) {
+    if (error?.code === "auth/user-not-found") {
+      return;
+    }
+    throw error;
   }
 }
 
@@ -72,7 +96,12 @@ export async function DELETE(request) {
       (typeof memberData.mail === "string" && memberData.mail.trim()) ||
       (typeof memberData.email === "string" && memberData.email.trim()) ||
       "";
+    const memberUid =
+      (typeof memberData.uid === "string" && memberData.uid.trim()) ||
+      (typeof memberData.authUid === "string" && memberData.authUid.trim()) ||
+      "";
 
+    await deleteAuthUser({ uid: memberUid, email: email || memberEmail });
     await deleteDoc(memberRef);
 
     await removeFromWhitelist(email || memberEmail);

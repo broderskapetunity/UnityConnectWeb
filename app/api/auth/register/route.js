@@ -1,4 +1,4 @@
-import { getAuth } from "firebase-admin/auth";
+import { getAdminAuth } from "@utils/firebaseAdmin";
 
 export async function POST(req) {
   try {
@@ -10,7 +10,7 @@ export async function POST(req) {
     }
 
     // Verifiser ID-tokenet
-    const decodedToken = await getAuth().verifyIdToken(idToken);
+    const decodedToken = await getAdminAuth().verifyIdToken(idToken);
     const uid = decodedToken.uid;
 
     console.log("Bruker verifisert:", uid);

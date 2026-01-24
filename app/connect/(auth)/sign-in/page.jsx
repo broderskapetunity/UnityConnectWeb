@@ -24,18 +24,7 @@ const SignIn = () => {
   
     try {
       // Logg inn brukeren
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-  
-      // Sjekk om e-posten er bekreftet
-      if (!user.emailVerified) {
-        setErrorMessage("E-posten din er ikke bekreftet. Vennligst sjekk innboksen din for en bekreftelseslenke.");
-        
-        // Logg ut brukeren umiddelbart
-        await auth.signOut();
-        setLoading(false);
-        return;
-      }
+      await signInWithEmailAndPassword(auth, email, password);
   
       // Redirect til forsiden eller annen side
       router.push("/connect");
@@ -57,19 +46,19 @@ const SignIn = () => {
     setErrorMessage("");
     setResetMessage("");
     if (!email) {
-      setErrorMessage("Skriv inn e‑postadressen din først.");
+      setErrorMessage("Skriv inn e-postadressen din forst.");
       return;
     }
     try {
       await sendPasswordResetEmail(auth, email);
       setResetMessage(
-        "Hvis e‑posten finnes hos oss, er en lenke for å tilbakestille passord sendt. Sjekk innboksen din."
+        "Hvis e-posten finnes hos oss, er en lenke for a tilbakestille passord sendt. Sjekk innboksen din."
       );
     } catch (err) {
       console.error("Feil ved tilbakestilling av passord:", err);
-      // Firebase feilmeldinger kan være tekniske; vis en generell melding
+      // Firebase feilmeldinger kan vaere tekniske; vis en generell melding
       setErrorMessage(
-        "Kunne ikke sende tilbakestillings‑epost. Kontroller adressen og prøv igjen."
+        "Kunne ikke sende tilbakestillings-epost. Kontroller adressen og prov igjen."
       );
     }
   };

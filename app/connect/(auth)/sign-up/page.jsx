@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@utils/database";
 import Image from "next/image";
-import { sendEmailVerification } from "firebase/auth";
 
 const SignUp = () => {
   const [email, setEmail] = useState("");
@@ -55,7 +54,7 @@ const SignUp = () => {
     }
   
     if (!whitelistedEmails.includes(email)) {
-      setErrorMessage("E-posten er ikke på listen over godkjente e-poster.");
+      setErrorMessage("E-posten er ikke pa listen over godkjente e-poster.");
       setLoading(false);
       return;
     }
@@ -64,10 +63,6 @@ const SignUp = () => {
       // Opprett brukeren
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-  
-      // Send e-postbekreftelse
-      await sendEmailVerification(user);
-      alert("En e-post for bekreftelse er sendt. Vennligst bekreft e-posten din før innlogging.");
   
       // Hent ID-token for backend-registrering
       const idToken = await user.getIdToken();
@@ -86,7 +81,7 @@ const SignUp = () => {
           throw new Error("Kunne ikke lagre brukeren i backend.");
         }
   
-        alert("Registrering vellykket! Du kan logge inn etter å ha bekreftet e-posten din.");
+        alert("Registrering vellykket! Du kan logge inn na.");
       } catch (backendError) {
         console.log("Email sendt til bruker")
       }

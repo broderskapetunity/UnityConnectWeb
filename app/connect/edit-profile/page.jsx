@@ -392,6 +392,7 @@ const EditProfilePage = () => {
                         { label: "Fra", value: profileData.hometown, setter: (val) => setProfileData((prev) => ({ ...prev, hometown: val })) },
                         { label: "Fødselsdato", value: profileData.birthDate, setter: (val) => setProfileData((prev) => ({ ...prev, birthDate: val })) },
                         { label: "Studie", value: profileData.study, setter: (val) => setProfileData((prev) => ({ ...prev, study: val })) },
+                        { label: "Utveksling", value: profileData.exchange, setter: (val) => setProfileData((prev) => ({ ...prev, exchange: val })) },
                         { label: "Studieslutt", value: profileData.graduation, setter: (val) => setProfileData((prev) => ({ ...prev, graduation: val })) },
                       ].map((field, index) => (
                       <div key={index} className="flex flex-col">
