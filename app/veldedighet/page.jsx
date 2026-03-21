@@ -1,68 +1,125 @@
 import Image from "next/image";
 import "@styles/aid.css";
+import { getAdminDb } from "@utils/firebaseAdmin";
 
-const Page = () => (
-  <section className="aid-page">
-    <header className="aid-header">
-      <Image
-        src="/assets/images/logo_black.svg"
-        alt="Unity"
-        width={120}
-        height={120}
-        className="aid-logo"
-      />
-      <h1 className="aid-title">United Aid</h1>
-      <Image
-        src="/assets/images/feminin_forenem_logo.png"
-        alt="F&F"
-        width={120}
-        height={120}
-        className="aid-logo aid-logo-ff"
-      />
-    </header>
-    <article className="aid-content">
-      <h2 className="aid-eyebrow">UnitedAid – Studentdrevet veldedighet med stor gjennomslagskraft</h2>
-      <div className="aid-text">
-        <p>
-          UnitedAid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom engasjerende tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.
-        </p>
-        <p>
-          Målet med UnitedAid er å skape engasjement blant studenter for global rettferdighet og solidaritet. Vi ønsker å vise at små bidrag fra mange kan utgjøre en stor forskjell – og at studentmiljøet i Ås har kraften til å redde liv.
-        </p>
-        <p>
-          Gjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for både studenter og lokalsamfunn, og kombinerer sosialt fellesskap med meningsfull innsats.
-        </p>
+export const revalidate = 300;
 
-        <h3 className="aid-subtitle">Samarbeidspartner: Gi Effektivt</h3>
-        <p>Fra og med våren 2025 samarbeider UnitedAid med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for å gjøre veldedighet mer treffsikker og virkningsfull – ved å identifisere og støtte prosjekter med dokumentert høy effekt.</p>
-        <p>Dette innebærer at hver krone som samles inn via UnitedAid går til tiltak som er grundig evaluert, transparente og anerkjent som blant de mest kostnadseffektive i verden.</p>
-        <p>Eksempler på prosjekter som støttes gjennom Gi Effektivt:</p>
-        <ul className="aid-list">
-          <li>Forebygging og behandling av malaria</li>
-          <li>Utdeling av vitamin A og vaksiner</li>
-          <li>Direkte pengeoverføringer til ekstremt fattige</li>
-          <li>Psykisk helse og støtte til barn og unge i lavinntektsland</li>
-        </ul>
-        <p>Ved å samarbeide med Gi Effektivt kan vi med trygghet si at pengene faktisk redder og forbedrer liv – på best mulig måte.</p>
-        <p>Følg oss gjerne på <b><a href="https://www.facebook.com/UnitedAid.NMBU" target="_blank" rel="noopener noreferrer">Facebook↗</a></b> og <b><a href="https://www.instagram.com/unitedaid_nmbu/" target="_blank" rel="noopener noreferrer">Instagram↗</a></b> for å se hva vi jobber med!</p>
+const DEFAULTS = {
+  mainText:
+    "UnitedAid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom engasjerende tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMålet med UnitedAid er å skape engasjement blant studenter for global rettferdighet og solidaritet. Vi ønsker å vise at små bidrag fra mange kan utgjøre en stor forskjell – og at studentmiljøet i Ås har kraften til å redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for både studenter og lokalsamfunn, og kombinerer sosialt fellesskap med meningsfull innsats.",
+  partnerText:
+    "Fra og med våren 2025 samarbeider UnitedAid med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for å gjøre veldedighet mer treffsikker og virkningsfull – ved å identifisere og støtte prosjekter med dokumentert høy effekt.\n\nDette innebærer at hver krone som samles inn via UnitedAid går til tiltak som er grundig evaluert, transparente og anerkjent som blant de mest kostnadseffektive i verden.\n\nVed å samarbeide med Gi Effektivt kan vi med trygghet si at pengene faktisk redder og forbedrer liv – på best mulig måte.",
+};
+
+async function getVeldedighetContent() {
+  try {
+    const adminDb = getAdminDb();
+    const docSnap = await adminDb.collection("siteContent").doc("veldedighet").get();
+    if (docSnap.exists) {
+      return docSnap.data();
+    }
+  } catch (error) {
+    console.error("Feil ved henting av veldedighetsinnhold:", error);
+  }
+  return {};
+}
+
+function Paragraphs({ text }) {
+  return text.split("\n\n").map((para, i) => <p key={i}>{para}</p>);
+}
+
+const Page = async () => {
+  const saved = await getVeldedighetContent();
+  const content = { ...DEFAULTS, ...saved };
+
+  return (
+    <section className="aid-page">
+      <header className="aid-header">
+        <Image
+          src="/assets/images/logo_black.svg"
+          alt="Unity"
+          width={120}
+          height={120}
+          className="aid-logo"
+        />
+        <h1 className="aid-title">United Aid</h1>
+        <Image
+          src="/assets/images/feminin_forenem_logo.png"
+          alt="F&F"
+          width={120}
+          height={120}
+          className="aid-logo aid-logo-ff"
+        />
+      </header>
+      <article className="aid-content">
+        <h2 className="aid-eyebrow">
+          UnitedAid – Studentdrevet veldedighet med stor gjennomslagskraft
+        </h2>
+        <div className="aid-text">
+          <Paragraphs text={content.mainText} />
+
+          <h3 className="aid-subtitle">Samarbeidspartner: Gi Effektivt</h3>
+          <Paragraphs text={content.partnerText} />
+
+          <p>Eksempler på prosjekter som støttes gjennom Gi Effektivt:</p>
+          <ul className="aid-list">
+            <li>Forebygging og behandling av malaria</li>
+            <li>Utdeling av vitamin A og vaksiner</li>
+            <li>Direkte pengeoverføringer til ekstremt fattige</li>
+            <li>Psykisk helse og støtte til barn og unge i lavinntektsland</li>
+          </ul>
+          <p>
+            Følg oss gjerne på{" "}
+            <b>
+              <a
+                href="https://www.facebook.com/UnitedAid.NMBU"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Facebook↗
+              </a>
+            </b>{" "}
+            og{" "}
+            <b>
+              <a
+                href="https://www.instagram.com/unitedaid_nmbu/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram↗
+              </a>
+            </b>{" "}
+            for å se hva vi jobber med!
+          </p>
+        </div>
+      </article>
+      <div className="aid-logos">
+        <Image
+          src="/assets/images/UnitedAid_logo.avif"
+          alt="United Aid"
+          width={150}
+          height={80}
+        />
+        <Image
+          src="/assets/images/GiEffektivt_Logo_Svart.png"
+          alt="Gi Effektivt"
+          width={150}
+          height={80}
+        />
       </div>
-    </article>
-    <div className="aid-logos">
-      <Image src="/assets/images/UnitedAid_logo.avif" alt="United Aid" width={150} height={80} />
-      <Image src="/assets/images/GiEffektivt_Logo_Svart.png" alt="Gi Effektivt" width={150} height={80} />
-    </div>
-    <div className="aid-cta">
-      <h2>Bli med og støtt vårt arbeid</h2>
-      <a
-        href="https://gieffektivt.no"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="black_btn mt-2"
-      >
-        Gi ditt bidrag
-      </a>
-    </div>
-  </section>
-);
+      <div className="aid-cta">
+        <h2>Bli med og støtt vårt arbeid</h2>
+        <a
+          href="https://gieffektivt.no"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="black_btn mt-2"
+        >
+          Gi ditt bidrag
+        </a>
+      </div>
+    </section>
+  );
+};
 
 export default Page;

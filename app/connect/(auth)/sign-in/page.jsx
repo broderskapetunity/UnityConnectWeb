@@ -4,38 +4,54 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "@utils/database"; // Firebase auth fra database.js
-import Image from "next/image"; // For bilder i Next.js
+import { auth } from "@utils/database";
+import Image from "next/image";
 
 const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [errorMessage, setErrorMessage] = useState(""); // Legger til useState for feilmeldinger
-  const [resetMessage, setResetMessage] = useState(""); // Tilbakemelding for glemt passord
+  const [errorMessage, setErrorMessage] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
   const router = useRouter();
+
+  const getReadableError = (error) => {
+    switch (error.code) {
+      case "auth/invalid-email":
+        return "Ugyldig e-postadresse.";
+      case "auth/user-disabled":
+        return "Denne brukeren er deaktivert. Kontakt en admin.";
+      case "auth/user-not-found":
+        return "Ingen bruker funnet med denne e-posten.";
+      case "auth/wrong-password":
+        return "Feil passord. Prøv igjen eller bruk \"Glemt passord\".";
+      case "auth/invalid-credential":
+        return "Feil e-post eller passord.";
+      case "auth/too-many-requests":
+        return "For mange forsøk. Vent litt før du prøver igjen.";
+      default:
+        return "Noe gikk galt ved innlogging. Prøv igjen.";
+    }
+  };
 
   const handleSignIn = async (e) => {
     e.preventDefault();
     setLoading(true);
     setErrorMessage("");
     setResetMessage("");
-  
+
     try {
-      // Logg inn brukeren
-      await signInWithEmailAndPassword(auth, email, password);
-  
-      // Redirect til forsiden eller annen side
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       router.push("/connect");
     } catch (error) {
-      console.error("Innlogging feilet:", error.message);
-      setErrorMessage("Feil ved innlogging: " + error.message);
+      console.error("Innlogging feilet:", error.code);
+      setErrorMessage(getReadableError(error));
     }
-  
+
     setLoading(false);
   };
-
 
   const togglePasswordVisibility = () => {
     setPasswordVisible(!passwordVisible);
@@ -45,21 +61,39 @@ const SignIn = () => {
     e.preventDefault();
     setErrorMessage("");
     setResetMessage("");
-    if (!email) {
-      setErrorMessage("Skriv inn e-postadressen din forst.");
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setErrorMessage("Skriv inn e-postadressen din først i feltet over.");
       return;
     }
+
+    setResetLoading(true);
     try {
-      await sendPasswordResetEmail(auth, email);
+      await sendPasswordResetEmail(auth, trimmedEmail);
       setResetMessage(
-        "Hvis e-posten finnes hos oss, er en lenke for a tilbakestille passord sendt. Sjekk innboksen din."
+        "En lenke for å tilbakestille passord er sendt til " + trimmedEmail + ". Sjekk innboksen din (og spam-mappen)."
       );
     } catch (err) {
-      console.error("Feil ved tilbakestilling av passord:", err);
-      // Firebase feilmeldinger kan vaere tekniske; vis en generell melding
-      setErrorMessage(
-        "Kunne ikke sende tilbakestillings-epost. Kontroller adressen og prov igjen."
-      );
+      console.error("Feil ved tilbakestilling:", err.code);
+      switch (err.code) {
+        case "auth/user-not-found":
+          // Ikke avslør om brukeren finnes
+          setResetMessage(
+            "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt. Sjekk innboksen din."
+          );
+          break;
+        case "auth/invalid-email":
+          setErrorMessage("Ugyldig e-postadresse.");
+          break;
+        case "auth/too-many-requests":
+          setErrorMessage("For mange forsøk. Vent litt før du prøver igjen.");
+          break;
+        default:
+          setErrorMessage("Kunne ikke sende tilbakestillings-e-post. Prøv igjen senere.");
+      }
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -72,8 +106,6 @@ const SignIn = () => {
 
         <div className="login__content">
           <div className="login__box">
-            <i className="bx bx-lock-alt login__icon"></i>
-
             <div className="login__box-input">
               <input
                 type="email"
@@ -87,8 +119,6 @@ const SignIn = () => {
           </div>
 
           <div className="login__box">
-            <i className="ri-lock-2-line login__icon"></i>
-
             <div className="login__box-input">
               <input
                 type={passwordVisible ? "text" : "password"}
@@ -99,25 +129,30 @@ const SignIn = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-              <i
-                className={`ri-eye-off-line login__eye ${passwordVisible ? "ri-eye-line" : ""}`}
+              <button
+                type="button"
+                className="login__eye"
                 onClick={togglePasswordVisibility}
-              ></i>
+                tabIndex={-1}
+              >
+                {passwordVisible ? "Skjul" : "Vis"}
+              </button>
             </div>
           </div>
         </div>
 
-        {errorMessage && <p style={{ color: "red", textAlign: "center" }}>{errorMessage}</p>}
+        {errorMessage && <p style={{ color: "#fca5a5", textAlign: "center", fontSize: "0.9rem" }}>{errorMessage}</p>}
         {resetMessage && <p className="login__notice">{resetMessage}</p>}
 
         <div className="login__check">
-          <div className="login__check-group">
-            <input type="checkbox" className="login__check-input" />
-            <label className="login__check-label">Husk meg</label>
-          </div>
-
-          <button type="button" onClick={handleForgotPassword} className="login__forgot">
-            Glemt passord?
+          <div />
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            className="login__forgot"
+            disabled={resetLoading}
+          >
+            {resetLoading ? "Sender..." : "Glemt passord?"}
           </button>
         </div>
 
@@ -127,9 +162,7 @@ const SignIn = () => {
 
         <p className="login__register">
           Har du ikke en konto?
-          <Link href={`/connect/sign-up`}>
-            {" "}Registrer deg
-          </Link>
+          <Link href="/connect/sign-up"> Registrer deg</Link>
         </p>
       </form>
     </div>

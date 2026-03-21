@@ -1,5 +1,6 @@
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 import fs from "fs";
 import path from "path";
 
@@ -30,4 +31,9 @@ function ensureAdminApp() {
 export function getAdminAuth() {
   ensureAdminApp();
   return getAuth();
+}
+
+export function getAdminDb() {
+  ensureAdminApp();
+  return getFirestore();
 }

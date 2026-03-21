@@ -1,24 +1,83 @@
 import Image from "next/image";
+import { getAdminDb } from "@utils/firebaseAdmin";
 
-const Home = () => (
-  <section className="relative mt-28 flex h-[60vh] w-full overflow-hidden bg-black text-white">
-    <Image
-      src="/assets/images/backgroundimg_frontpage.avif"
-      alt="Forside"
-      fill
-      className="object-cover"
-      priority
-    />
-    <div className="absolute inset-0 flex items-center justify-center">
-      <Image
-        src="/assets/images/SAV.avif"
-        alt="Unity Logo"
-        fill
-        className="object-contain"
-        priority
-      />
-    </div>
-  </section>
-);
+export const revalidate = 300;
+
+async function getFrontpageContent() {
+  try {
+    const adminDb = getAdminDb();
+    const docSnap = await adminDb.collection("siteContent").doc("frontpage").get();
+    if (docSnap.exists) {
+      return docSnap.data();
+    }
+  } catch (error) {
+    console.error("Feil ved henting av forsideinnhold:", error);
+  }
+  return {
+    heroSubtitle: "Samhold \u2022 Akademia \u2022 Veldedighet",
+  };
+}
+
+const Home = async () => {
+  const content = await getFrontpageContent();
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="relative mt-28 flex h-[70vh] w-full overflow-hidden bg-black text-white">
+        <Image
+          src="/assets/images/backgroundimg_frontpage.avif"
+          alt="Forside"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/30" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10">
+          <Image
+            src="/assets/images/SAV.avif"
+            alt="Unity Logo"
+            width={280}
+            height={280}
+            className="object-contain"
+            priority
+          />
+          {content.heroSubtitle && (
+            <p className="text-white/90 text-lg md:text-xl tracking-widest font-light mt-2">
+              {content.heroSubtitle}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Grunnpilarer */}
+      <section className="w-full bg-black py-16 px-6 text-white">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+          <div>
+            <h3 className="text-xl font-semibold mb-3">Samhold</h3>
+            <p className="text-gray-300 leading-relaxed">
+              Gjennom sterke bånd og gjensidig støtte bygger vi et fellesskap som
+              varer livet ut.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold mb-3">Akademia</h3>
+            <p className="text-gray-300 leading-relaxed">
+              Vi motiverer hverandre til faglig utvikling og deler kunnskap på
+              tvers av studieretninger.
+            </p>
+          </div>
+          <div>
+            <h3 className="text-xl font-semibold mb-3">Veldedighet</h3>
+            <p className="text-gray-300 leading-relaxed">
+              Gjennom United Aid og andre tiltak gir vi tilbake til samfunnet og
+              gjør en forskjell.
+            </p>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
 
 export default Home;

@@ -1,5 +1,6 @@
 import { db } from "@utils/database";
-import { doc, getDoc, updateDoc, query, where, getDocs, collection } from "firebase/firestore";
+import { doc, getDoc, updateDoc, query, where, getDocs, collection, addDoc, deleteDoc } from "firebase/firestore";
+import { getAdminAuth } from "@utils/firebaseAdmin";
 import sharp from "sharp";
 
 export async function POST(request) {
@@ -24,6 +25,7 @@ export async function POST(request) {
       number_hide,
       mail,
       mail_hide,
+      newMail,
       alternativeMail,
       alternativeMail_hide,
       accountNumber,
@@ -51,12 +53,10 @@ export async function POST(request) {
 
     if (admissionDate && !/^[0-9]{4}[HV]$/.test(admissionDate.trim())) {
       return new Response(
-        JSON.stringify({ error: "Opptak må være på formatet \u00C5\u00C5\u00C5\u00C5H eller \u00C5\u00C5\u00C5\u00C5V" }),
+        JSON.stringify({ error: "Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV" }),
         { status: 400 }
       );
     }
-
-    // Valider eventuelt brukerautentisering her
 
     const userDocRef = doc(db, "members", userId);
     const userDocSnapshot = await getDoc(userDocRef);
@@ -66,19 +66,62 @@ export async function POST(request) {
     }
 
     const userDocData = userDocSnapshot.data();
-    const rowNumber = userDocData.row_number_sheet;
-    if (!rowNumber) {
-      console.warn(
-        "Optional field `row_number_sheet` mangler, hopper over oppdatering av Google Sheets"
+    const currentMail = (userDocData.mail || "").trim().toLowerCase();
+
+    // Håndter e-postendring
+    const normalizedNewMail = newMail ? newMail.trim().toLowerCase() : "";
+    const emailChanged = normalizedNewMail && normalizedNewMail !== currentMail;
+
+    if (emailChanged) {
+      // Sjekk at ny e-post ikke allerede er i bruk av et annet medlem
+      const existingQ = query(
+        collection(db, "members"),
+        where("mail", "==", normalizedNewMail)
       );
+      const existingSnap = await getDocs(existingQ);
+      const otherMember = existingSnap.docs.find((d) => d.id !== userId);
+      if (otherMember) {
+        return new Response(
+          JSON.stringify({ error: "E-postadressen er allerede i bruk av et annet medlem." }),
+          { status: 400 }
+        );
+      }
+
+      // Oppdater Firebase Auth e-post
+      try {
+        const adminAuth = getAdminAuth();
+        const authUser = await adminAuth.getUserByEmail(currentMail);
+        await adminAuth.updateUser(authUser.uid, { email: normalizedNewMail });
+      } catch (authError) {
+        if (authError?.code !== "auth/user-not-found") {
+          console.error("Feil ved oppdatering av Firebase Auth e-post:", authError);
+          return new Response(
+            JSON.stringify({ error: "Kunne ikke oppdatere e-post i autentiseringssystemet." }),
+            { status: 500 }
+          );
+        }
+        // Brukeren har kanskje ikke registrert seg ennå - det er greit
+      }
+
+      // Oppdater whitelist: fjern gammel, legg til ny
+      const whitelistRef = collection(db, "whitelist");
+      // Fjern gamle oppføringer
+      for (const emailToRemove of [currentMail, currentMail.toLowerCase()]) {
+        const wlQ = query(whitelistRef, where("email", "==", emailToRemove));
+        const wlSnap = await getDocs(wlQ);
+        for (const wlDoc of wlSnap.docs) {
+          await deleteDoc(doc(db, "whitelist", wlDoc.id));
+        }
+      }
+      // Legg til ny
+      await addDoc(whitelistRef, { email: normalizedNewMail });
     }
 
-    // Bildebehandling med try/catch
+    // Bildebehandling
     let processedImageBase64 = null;
     if (profilePicture) {
       try {
         const imageBuffer = Buffer.from(
-          // Støtte flere mimetyper enn bare bokstaver (f.eks. svg+xml)
           profilePicture.replace(/^data:image\/[^;]+;base64,/, ""),
           "base64"
         );
@@ -95,7 +138,6 @@ export async function POST(request) {
       }
     }
 
-    // Funksjon for å konvertere kommaseparerte strenger til lister
     const parseList = (value) => {
       if (Array.isArray(value)) return value;
       if (typeof value === "string" && value.trim() !== "") {
@@ -119,7 +161,7 @@ export async function POST(request) {
       city_hide,
       number,
       number_hide,
-      mail,
+      mail: emailChanged ? normalizedNewMail : mail,
       mail_hide,
       alternativeMail,
       alternativeMail_hide,

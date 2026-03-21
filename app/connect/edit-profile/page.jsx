@@ -19,12 +19,13 @@ const EditProfilePage = () => {
   const paramId = searchParams.get("id");
   const [isCurrentUserAdmin, setIsCurrentUserAdmin] = useState(false);
   const [loadingSave, setLoadingSave] = useState(false);
+  const [saveMessage, setSaveMessage] = useState({ type: "", text: "" });
   const [deletingMember, setDeletingMember] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [newMail, setNewMail] = useState("");
+  const [originalMail, setOriginalMail] = useState("");
 
-  // Initialiserer profildata med standardverdier
   const [profileData, setProfileData] = useState({
     firstName: "",
     lastName: "",
@@ -62,7 +63,6 @@ const EditProfilePage = () => {
     isAdmin: false,
   });
 
-  // Henter brukerdata
   useEffect(() => {
     const fetchUserData = async () => {
       try {
@@ -75,13 +75,12 @@ const EditProfilePage = () => {
 
         const membersCollection = collection(db, "members");
 
-        // Sjekk om innlogget bruker er admin
         let adminStatus = user.email === "vetle0202@hotmail.no";
         try {
           const adminQ = query(membersCollection, where("mail", "==", user.email));
           const adminSnap = await getDocs(adminQ);
           if (!adminSnap.empty) {
-            adminStatus = adminSnap.docs[0].data().isAdmin || adminStatus;
+            adminStatus = adminSnap.docs[0].data().isAdmin === true || adminStatus;
           }
         } catch (err) {
           console.error("Feil ved henting av adminstatus:", err);
@@ -133,7 +132,10 @@ const EditProfilePage = () => {
         updatedData.boardRole = userData.boardRole || "";
 
         setProfileData((prev) => ({ ...prev, ...updatedData }));
-        setMemberEmail(((userData.mail || userData.email) || '').trim());
+        const emailVal = ((userData.mail || userData.email) || "").trim();
+        setMemberEmail(emailVal);
+        setOriginalMail(emailVal);
+        setNewMail(emailVal);
       } catch (error) {
         setErrorMessage("Feil ved henting av brukerdata: " + error.message);
       } finally {
@@ -149,11 +151,7 @@ const EditProfilePage = () => {
       setMemberEmail(profileData.mail.trim());
     }
   }, [profileData.mail]);
-  useEffect(() => {
-    setShowDeleteConfirm(false);
-  }, [paramId, userId]);
 
-  // Use useCallback to avoid unnecessary re-renders
   const handleAddToList = useCallback((key, e) => {
     if (e.key === "Enter" && e.target.value.trim() !== "") {
       e.preventDefault();
@@ -194,22 +192,30 @@ const EditProfilePage = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setLoadingSave(true);
+    setSaveMessage({ type: "", text: "" });
+
     if (
       isCurrentUserAdmin &&
       profileData.admissionDate &&
       !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
-      alert("Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV");
+      setSaveMessage({ type: "error", text: "Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV" });
       setLoadingSave(false);
       return;
     }
+
+    // Sjekk om e-post er endret
+    const emailChanged =
+      isCurrentUserAdmin &&
+      paramId &&
+      newMail.trim().toLowerCase() !== originalMail.toLowerCase();
+
     try {
       const profileResponse = await fetch("/api/edit-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...profileData,
-          // Konverter listefeltene til kommaseparerte strenger
           workplace: profileData.workplace.join(","),
           earlierPositions: profileData.earlierPositions.join(","),
           position: profileData.position.join(","),
@@ -217,6 +223,7 @@ const EditProfilePage = () => {
           boardRole: profileData.boardRole,
           userId,
           profilePicture: selectedImage,
+          ...(emailChanged ? { newMail: newMail.trim() } : {}),
         }),
       });
       if (!profileResponse.ok) {
@@ -224,35 +231,44 @@ const EditProfilePage = () => {
         try {
           const data = await profileResponse.json();
           errorMsg = data.error || errorMsg;
-        } catch (jsonErr) {
-          // ignore json parsing errors
+        } catch {
+          // ignore
         }
         throw new Error(errorMsg);
       }
-      if (paramId && isCurrentUserAdmin) {
-        router.push("/connect/admin");
-      } else {
-        router.push("/connect/profile");
+
+      setSaveMessage({ type: "success", text: "Profilen er lagret!" });
+
+      // Oppdater original mail om den ble endret
+      if (emailChanged) {
+        setOriginalMail(newMail.trim().toLowerCase());
+        setMemberEmail(newMail.trim().toLowerCase());
+        setProfileData((prev) => ({ ...prev, mail: newMail.trim().toLowerCase() }));
       }
+
+      // Naviger etter kort delay så brukeren ser meldingen
+      setTimeout(() => {
+        if (paramId && isCurrentUserAdmin) {
+          router.push("/connect/admin");
+        } else {
+          router.push("/connect/profile");
+        }
+      }, 800);
     } catch (error) {
       console.error("Feil ved lagring av data:", error.message);
-      alert(`Feil: ${error.message}`);
+      setSaveMessage({ type: "error", text: error.message });
     } finally {
       setLoadingSave(false);
     }
   };
 
   const handleDeleteMember = useCallback(async () => {
-    if (!isCurrentUserAdmin || !userId || !paramId) {
-      return;
-    }
+    if (!isCurrentUserAdmin || !userId || !paramId) return;
 
     const confirmed = window.confirm(
       "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
     );
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     setDeletingMember(true);
     setDeleteError("");
@@ -289,6 +305,19 @@ const EditProfilePage = () => {
     <Suspense fallback={<p>Laster...</p>}>
     <div className="flex justify-center items-center w-full mb-20">
       <section className="w-full max-w-screen-2xl bg-gray-50 p-6 rounded-lg shadow-lg">
+        {/* Tilbakemelding */}
+        {saveMessage.text && (
+          <div
+            className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+              saveMessage.type === "error"
+                ? "bg-red-50 text-red-700 border border-red-200"
+                : "bg-green-50 text-green-700 border border-green-200"
+            }`}
+          >
+            {saveMessage.text}
+          </div>
+        )}
+
         <form onSubmit={handleSave}>
           <div>
             <div className="flex flex-wrap -mx-4">
@@ -353,10 +382,37 @@ const EditProfilePage = () => {
                   </div>
                 </div>
               </div>
-              {/* Right column */}
+              {/* Høyre kolonne */}
               <div className="w-full lg:w-8/12 px-4">
                 <div className="bg-white shadow rounded-lg p-6">
                   <div className="flex flex-col space-y-6">
+
+                    {/* E-post (admin kan endre) */}
+                    {isCurrentUserAdmin && paramId ? (
+                      <div className="flex flex-col">
+                        <label className="font-medium text-gray-900">E-post (innlogging)</label>
+                        <input
+                          type="email"
+                          value={newMail}
+                          onChange={(e) => setNewMail(e.target.value)}
+                          className="custom-input"
+                        />
+                        {newMail.trim().toLowerCase() !== originalMail.toLowerCase() && (
+                          <p className="text-xs text-amber-600 mt-1">
+                            E-posten vil bli oppdatert i innlogging, whitelist og medlemsprofil.
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col">
+                        <label className="font-medium text-gray-900">E-post</label>
+                        <p className="custom-input bg-gray-50 text-gray-500">{profileData.mail}</p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Kontakt en admin for å endre e-post.
+                        </p>
+                      </div>
+                    )}
+
                     {[
                       { label: "Adresse", value: profileData.address, setter: (val) => setProfileData((prev) => ({ ...prev, address: val })), hideKey: "address_hide" },
                       { label: "Postnummer", value: profileData.postalCode, setter: (val) => setProfileData((prev) => ({ ...prev, postalCode: val })), hideKey: "postalCode_hide" },
@@ -421,7 +477,7 @@ const EditProfilePage = () => {
                             <option value="Ekskludert">Ekskludert</option>
                           </select>
                         </div>
-                        <div className="flex flex-col mt-4">
+                        <div className="flex flex-col">
                           <label className="font-medium text-gray-900">Styrerolle</label>
                           <select
                             value={profileData.boardRole}
@@ -438,7 +494,7 @@ const EditProfilePage = () => {
                             <option value="Markedsføringsansvarlig">Markedsføringsansvarlig</option>
                           </select>
                         </div>
-                        <div className="flex flex-col mt-4">
+                        <div className="flex flex-col">
                           <label className="font-medium text-gray-900">Opptak</label>
                           <input
                             type="text"
@@ -458,13 +514,13 @@ const EditProfilePage = () => {
                       </>
                     )}
                     {[
-                                { label: "Jobb", key: "workplace", value: profileData.workplace },
+                      { label: "Jobb", key: "workplace", value: profileData.workplace },
                       { label: "Tidligere Arbeidserfaring", key: "earlierWorkplace", value: profileData.earlierWorkplace },
                       { label: "Ferdigheter", key: "properties", value: profileData.properties },
                       { label: "Verv", key: "position", value: profileData.position },
                       { label: "Tidligere Verv", key: "earlierPositions", value: profileData.earlierPositions },
                     ].map((field, index) => (
-                      <div className="w-full px-4" key={index}>
+                      <div className="w-full" key={index}>
                         <div className="bg-white shadow rounded-lg p-6">
                           <div className="flex justify-between items-center">
                             <h3 className="font-medium text-gray-900">{field.label}</h3>
@@ -491,7 +547,7 @@ const EditProfilePage = () => {
                                 type="text"
                                 placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
                                 onKeyDown={(e) => handleAddToList(field.key, e)}
-                                className="w-full rounded p-2 text-gray-800 placeholder-gray-600"
+                                className="w-full rounded p-2 text-gray-800 placeholder-gray-600 border border-gray-300"
                               />
                             </div>
                             <div className="mt-4 flex flex-wrap gap-2">
@@ -525,7 +581,7 @@ const EditProfilePage = () => {
             className={`mt-6 w-full black_btn ${loadingSave ? "opacity-50 cursor-not-allowed" : ""}`}
             disabled={loadingSave}
           >
-              {loadingSave ? "Laster..." : "Lagre"}
+              {loadingSave ? "Lagrer..." : "Lagre"}
             </button>
           {isCurrentUserAdmin && paramId && (
             <div className="mt-6">
@@ -538,7 +594,7 @@ const EditProfilePage = () => {
                 {deletingMember ? "Sletter..." : "Slett medlem"}
               </button>
               <p className="mt-2 text-sm text-gray-600">
-                Sletting fjerner medlemmet og e-posten fra whitelist.
+                Sletting fjerner medlemmet fra systemet, whitelist og innlogging.
               </p>
               {deleteError && (
                 <p className="mt-2 text-sm text-red-600">{deleteError}</p>

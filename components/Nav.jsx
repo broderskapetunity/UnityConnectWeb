@@ -27,7 +27,7 @@ const Nav = () => {
           const q = query(collection(db, "members"), where("mail", "==", u.email));
           const snap = await getDocs(q);
           if (!snap.empty) {
-            admin = snap.docs[0].data().isAdmin || admin;
+            admin = snap.docs[0].data().isAdmin === true || admin;
           }
         } catch (err) {
           console.error("Feil ved henting av adminstatus:", err);

@@ -3,12 +3,13 @@ import { collection, getDocs } from "firebase/firestore";
 
 export async function GET() {
     try {
-        // Hent alle dokumenter fra "whitelist"-samlingen
         const whitelistCollection = collection(db, "whitelist");
         const querySnapshot = await getDocs(whitelistCollection);
 
-        // Ekstraher e-postadressene fra dokumentene
-        const emails = querySnapshot.docs.map(doc => doc.data().email);
+        // Normaliser e-poster til lowercase for konsistent matching
+        const emails = querySnapshot.docs
+            .map(doc => (doc.data().email || "").trim().toLowerCase())
+            .filter(email => email.length > 0);
 
         if (!emails.length) {
             throw new Error("Ingen e-poster funnet i Firestore.");
