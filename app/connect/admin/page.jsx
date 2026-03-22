@@ -35,6 +35,11 @@ const AdminPage = () => {
   const [addOpen, setAddOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState("medlemmer");
+  const [statsData, setStatsData] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [notRegSort, setNotRegSort] = useState({ key: "firstName", dir: "asc" });
+  const [regNotUpdSort, setRegNotUpdSort] = useState({ key: "firstName", dir: "asc" });
+  const [kullSort, setKullSort] = useState({ key: "opptak", dir: "desc" });
   const router = useRouter();
 
   useEffect(() => {
@@ -151,6 +156,74 @@ const AdminPage = () => {
     return matchesSearch && matchesStatus && matchesAdmin;
   });
 
+  const fetchStats = async () => {
+    setStatsLoading(true);
+    try {
+      const res = await fetch("/api/admin/member-stats");
+      if (res.ok) {
+        const data = await res.json();
+        setStatsData(data.members);
+      }
+    } catch (err) {
+      console.error("Feil ved henting av statistikk:", err);
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  // Sorteringshjelper
+  const toggleSort = (setter, current, key) => {
+    setter({
+      key,
+      dir: current.key === key && current.dir === "asc" ? "desc" : "asc",
+    });
+  };
+
+  const sortList = (list, { key, dir }) => {
+    return [...list].sort((a, b) => {
+      let valA, valB;
+      if (key === "firstName") {
+        valA = `${a.firstName || ""} ${a.lastName || ""}`.toLowerCase();
+        valB = `${b.firstName || ""} ${b.lastName || ""}`.toLowerCase();
+      } else if (key === "mail") {
+        valA = (a.mail || "").toLowerCase();
+        valB = (b.mail || "").toLowerCase();
+      } else if (key === "admissionDate") {
+        valA = a.admissionDate || "zzzz";
+        valB = b.admissionDate || "zzzz";
+      } else if (key === "status") {
+        valA = (a.status || "").toLowerCase();
+        valB = (b.status || "").toLowerCase();
+      } else if (key === "updatedAt") {
+        valA = a.updatedAt || "";
+        valB = b.updatedAt || "";
+      } else {
+        valA = a[key] || "";
+        valB = b[key] || "";
+      }
+      if (valA < valB) return dir === "asc" ? -1 : 1;
+      if (valA > valB) return dir === "asc" ? 1 : -1;
+      return 0;
+    });
+  };
+
+  const SortHeader = ({ label, sortKey, current, onToggle }) => {
+    const active = current.key === sortKey;
+    return (
+      <th
+        className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-gray-900 transition-colors"
+        onClick={() => onToggle(sortKey)}
+      >
+        <span className="inline-flex items-center gap-1">
+          {label}
+          <span className={`text-[10px] ${active ? "text-gray-900" : "text-gray-300"}`}>
+            {active && current.dir === "asc" ? "\u25B2" : active && current.dir === "desc" ? "\u25BC" : "\u25B2\u25BC"}
+          </span>
+        </span>
+      </th>
+    );
+  };
+
   if (loading) return <p>Laster data...</p>;
 
   const handleExport = async () => {
@@ -208,7 +281,10 @@ const AdminPage = () => {
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab("statistikk")}
+          onClick={() => {
+            setActiveTab("statistikk");
+            if (!statsData && !statsLoading) fetchStats();
+          }}
           className={`px-5 py-2 font-medium text-sm rounded-t-lg transition-colors ${
             activeTab === "statistikk"
               ? "bg-black text-white"
@@ -545,48 +621,57 @@ const AdminPage = () => {
       {/* Statistikk-fane */}
       {activeTab === "statistikk" && (
         <div className="mt-6 space-y-6">
-          {(() => {
-            const total = members.length;
+          {statsLoading && (
+            <p className="text-center py-10 text-gray-500">Henter statistikk fra Firebase...</p>
+          )}
+          {!statsData && !statsLoading && (
+            <div className="text-center py-10">
+              <button type="button" onClick={fetchStats} className="black_btn">Last inn statistikk</button>
+            </div>
+          )}
+          {statsData && (() => {
+            const total = statsData.length;
             const byStatus = {
-              medlem: members.filter((m) => normalizeStatus(m.status) === "medlem").length,
-              alumni: members.filter((m) => normalizeStatus(m.status) === "alumni").length,
-              ekskludert: members.filter((m) => normalizeStatus(m.status) === "ekskludert").length,
+              medlem: statsData.filter((m) => normalizeStatus(m.status) === "medlem").length,
+              alumni: statsData.filter((m) => normalizeStatus(m.status) === "alumni").length,
+              ekskludert: statsData.filter((m) => normalizeStatus(m.status) === "ekskludert").length,
             };
             byStatus.ukjent = total - byStatus.medlem - byStatus.alumni - byStatus.ekskludert;
 
-            // Registered = har opprettet bruker på siden
-            const hasRegistered = (m) => !!m.registeredAt;
-            // Updated = har registrert seg OG oppdatert profilen sin
-            const hasUpdated = (m) => !!m.registeredAt && !!m.updatedAt;
+            const registeredCount = statsData.filter((m) => m.hasAuthAccount).length;
+            const updatedBySelfCount = statsData.filter((m) => m.hasAuthAccount && m.updatedBy === "self").length;
+            const notRegistered = statsData.filter((m) => !m.hasAuthAccount);
+            const registeredNotUpdated = statsData.filter((m) => m.hasAuthAccount && m.updatedBy !== "self");
 
-            const registeredMembers = members.filter(hasRegistered);
-            const registeredCount = registeredMembers.length;
-            const updatedMembers = members.filter(hasUpdated);
-            const notRegisteredMembers = members.filter((m) => !hasRegistered(m));
-            const registeredNotUpdated = members.filter((m) => hasRegistered(m) && !hasUpdated(m));
-            const updatedCount = updatedMembers.length;
+            const activeMembers = statsData.filter((m) => normalizeStatus(m.status) === "medlem");
+            const activeRegistered = activeMembers.filter((m) => m.hasAuthAccount).length;
+            const activeUpdatedBySelf = activeMembers.filter((m) => m.hasAuthAccount && m.updatedBy === "self").length;
 
-            // Only active members (not alumni/excluded)
-            const activeMembers = members.filter((m) => normalizeStatus(m.status) === "medlem");
-            const activeRegistered = activeMembers.filter(hasRegistered).length;
-            const activeUpdated = activeMembers.filter(hasUpdated).length;
-
-            // By admission year
+            // Per opptakskull
             const byAdmission = {};
-            members.forEach((m) => {
+            statsData.forEach((m) => {
               const key = m.admissionDate || "Ukjent";
-              if (!byAdmission[key]) byAdmission[key] = { total: 0, registered: 0, updated: 0 };
+              if (!byAdmission[key]) byAdmission[key] = { opptak: key, total: 0, registered: 0, updatedSelf: 0 };
               byAdmission[key].total++;
-              if (hasRegistered(m)) byAdmission[key].registered++;
-              if (hasUpdated(m)) byAdmission[key].updated++;
+              if (m.hasAuthAccount) byAdmission[key].registered++;
+              if (m.hasAuthAccount && m.updatedBy === "self") byAdmission[key].updatedSelf++;
             });
-            const admissionKeys = Object.keys(byAdmission).sort((a, b) => {
-              if (a === "Ukjent") return 1;
-              if (b === "Ukjent") return -1;
-              return b.localeCompare(a);
+            const kullRows = Object.values(byAdmission);
+            const sortedKull = [...kullRows].sort((a, b) => {
+              let valA, valB;
+              if (kullSort.key === "opptak") {
+                valA = a.opptak === "Ukjent" ? "zzzz" : a.opptak;
+                valB = b.opptak === "Ukjent" ? "zzzz" : b.opptak;
+              } else {
+                valA = a[kullSort.key] ?? 0;
+                valB = b[kullSort.key] ?? 0;
+              }
+              if (valA < valB) return kullSort.dir === "asc" ? -1 : 1;
+              if (valA > valB) return kullSort.dir === "asc" ? 1 : -1;
+              return 0;
             });
 
-            // Field completion stats
+            // Feltutfylling
             const fieldStats = [
               { label: "Profilbilde", check: (m) => !!m.profilePicture },
               { label: "Telefonnummer", check: (m) => !!m.number },
@@ -596,12 +681,12 @@ const AdminPage = () => {
               { label: "Adresse", check: (m) => !!m.address },
               { label: "Ferdigheter", check: (m) => m.properties && m.properties.length > 0 },
               { label: "Instagram", check: (m) => !!m.instagram },
-            ].map((f) => ({
-              ...f,
-              count: members.filter(f.check).length,
-            }));
+            ].map((f) => ({ ...f, count: members.filter(f.check).length }));
 
             const pct = (n, d) => (d === 0 ? "0" : ((n / d) * 100).toFixed(0));
+
+            const sortedNotRegistered = sortList(notRegistered, notRegSort);
+            const sortedRegNotUpdated = sortList(registeredNotUpdated, regNotUpdSort);
 
             return (
               <>
@@ -613,15 +698,15 @@ const AdminPage = () => {
                   </div>
                   <div className="bg-white rounded-lg border p-4 text-center">
                     <p className="text-3xl font-bold text-blue-600">{registeredCount}</p>
-                    <p className="text-sm text-gray-500 mt-1">Opprettet bruker</p>
+                    <p className="text-sm text-gray-500 mt-1">Har brukerkonto</p>
                   </div>
                   <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-green-600">{updatedCount}</p>
-                    <p className="text-sm text-gray-500 mt-1">Oppdatert profil</p>
+                    <p className="text-3xl font-bold text-green-600">{updatedBySelfCount}</p>
+                    <p className="text-sm text-gray-500 mt-1">Oppdatert selv</p>
                   </div>
                   <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-orange-500">{total - registeredCount}</p>
-                    <p className="text-sm text-gray-500 mt-1">Ikke registrert</p>
+                    <p className="text-3xl font-bold text-orange-500">{notRegistered.length}</p>
+                    <p className="text-sm text-gray-500 mt-1">Ingen brukerkonto</p>
                   </div>
                   <div className="bg-white rounded-lg border p-4 text-center">
                     <p className="text-3xl font-bold text-purple-600">{pct(registeredCount, total)}%</p>
@@ -634,157 +719,91 @@ const AdminPage = () => {
                   <h3 className="font-semibold text-gray-900 mb-3">Aktive medlemmer (status: Medlem)</h3>
                   <div className="space-y-3">
                     <div className="flex items-center gap-4">
-                      <span className="text-sm text-gray-600 w-36">Registrert bruker</span>
+                      <span className="text-sm text-gray-600 w-36">Har brukerkonto</span>
                       <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-                        <div
-                          className="bg-blue-500 h-full rounded-full transition-all"
-                          style={{ width: `${pct(activeRegistered, activeMembers.length)}%` }}
-                        />
+                        <div className="bg-blue-500 h-full rounded-full transition-all" style={{ width: `${pct(activeRegistered, activeMembers.length)}%` }} />
                       </div>
                       <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
                         {activeRegistered} / {activeMembers.length} ({pct(activeRegistered, activeMembers.length)}%)
                       </span>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="text-sm text-gray-600 w-36">Oppdatert profil</span>
+                      <span className="text-sm text-gray-600 w-36">Oppdatert selv</span>
                       <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-                        <div
-                          className="bg-green-500 h-full rounded-full transition-all"
-                          style={{ width: `${pct(activeUpdated, activeMembers.length)}%` }}
-                        />
+                        <div className="bg-green-500 h-full rounded-full transition-all" style={{ width: `${pct(activeUpdatedBySelf, activeMembers.length)}%` }} />
                       </div>
                       <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                        {activeUpdated} / {activeMembers.length} ({pct(activeUpdated, activeMembers.length)}%)
+                        {activeUpdatedBySelf} / {activeMembers.length} ({pct(activeUpdatedBySelf, activeMembers.length)}%)
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Status-fordeling */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3">Fordeling etter status</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-green-500" />
-                      <span className="text-sm text-gray-700">Medlem: {byStatus.medlem}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-blue-500" />
-                      <span className="text-sm text-gray-700">Alumni: {byStatus.alumni}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-3 h-3 rounded-full bg-red-500" />
-                      <span className="text-sm text-gray-700">Ekskludert: {byStatus.ekskludert}</span>
-                    </div>
-                    {byStatus.ukjent > 0 && (
-                      <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded-full bg-gray-400" />
-                        <span className="text-sm text-gray-700">Ukjent: {byStatus.ukjent}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Feltutfylling */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3">Profilutfylling</h3>
-                  <div className="space-y-2">
-                    {fieldStats.map((f) => (
-                      <div key={f.label} className="flex items-center gap-3">
-                        <span className="text-sm text-gray-600 w-32">{f.label}</span>
-                        <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
-                          <div
-                            className="bg-blue-500 h-full rounded-full"
-                            style={{ width: `${pct(f.count, total)}%` }}
-                          />
+                {/* Status-fordeling + feltutfylling side om side */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white rounded-lg border p-5">
+                    <h3 className="font-semibold text-gray-900 mb-3">Fordeling etter status</h3>
+                    <div className="space-y-2">
+                      {[
+                        { label: "Medlem", count: byStatus.medlem, color: "bg-green-500" },
+                        { label: "Alumni", count: byStatus.alumni, color: "bg-blue-500" },
+                        { label: "Ekskludert", count: byStatus.ekskludert, color: "bg-red-500" },
+                        ...(byStatus.ukjent > 0 ? [{ label: "Ukjent", count: byStatus.ukjent, color: "bg-gray-400" }] : []),
+                      ].map((s) => (
+                        <div key={s.label} className="flex items-center gap-3">
+                          <span className={`w-3 h-3 rounded-full ${s.color} flex-shrink-0`} />
+                          <span className="text-sm text-gray-700 w-24">{s.label}</span>
+                          <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+                            <div className={`${s.color} h-full rounded-full`} style={{ width: `${pct(s.count, total)}%` }} />
+                          </div>
+                          <span className="text-xs text-gray-500 w-16 text-right">{s.count} ({pct(s.count, total)}%)</span>
                         </div>
-                        <span className="text-xs text-gray-500 w-20 text-right">
-                          {f.count}/{total} ({pct(f.count, total)}%)
-                        </span>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-lg border p-5">
+                    <h3 className="font-semibold text-gray-900 mb-3">Profilutfylling</h3>
+                    <div className="space-y-2">
+                      {fieldStats.map((f) => (
+                        <div key={f.label} className="flex items-center gap-3">
+                          <span className="text-sm text-gray-600 w-28">{f.label}</span>
+                          <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+                            <div className="bg-blue-500 h-full rounded-full" style={{ width: `${pct(f.count, total)}%` }} />
+                          </div>
+                          <span className="text-xs text-gray-500 w-20 text-right">{f.count}/{total} ({pct(f.count, total)}%)</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* Per opptaksår */}
+                {/* Per opptakskull - sorterbar */}
                 <div className="bg-white rounded-lg border p-5">
                   <h3 className="font-semibold text-gray-900 mb-3">Per opptakskull</h3>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-gray-200">
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Totalt</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Registrert</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Oppdatert</th>
+                          <SortHeader label="Opptak" sortKey="opptak" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
+                          <SortHeader label="Totalt" sortKey="total" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
+                          <SortHeader label="Brukerkonto" sortKey="registered" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
+                          <SortHeader label="Oppdatert selv" sortKey="updatedSelf" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
                           <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Reg. rate</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase w-48"></th>
+                          <th className="py-2 px-3 w-48"></th>
                         </tr>
                       </thead>
                       <tbody>
-                        {admissionKeys.map((key) => {
-                          const d = byAdmission[key];
-                          return (
-                            <tr key={key} className="border-b border-gray-100">
-                              <td className="py-2 px-3 text-sm font-medium text-gray-900">{key}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{d.total}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{d.registered}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{d.updated}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{pct(d.registered, d.total)}%</td>
-                              <td className="py-2 px-3">
-                                <div className="bg-gray-100 rounded-full h-2 overflow-hidden">
-                                  <div
-                                    className="bg-blue-500 h-full rounded-full"
-                                    style={{ width: `${pct(d.registered, d.total)}%` }}
-                                  />
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Medlemmer som ikke har registrert seg */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-1">
-                    Ikke registrert bruker ({notRegisteredMembers.length})
-                  </h3>
-                  <p className="text-sm text-gray-500 mb-3">
-                    Disse medlemmene har ikke opprettet en brukerkonto på nettsiden enda.
-                  </p>
-                  <div className="max-h-96 overflow-y-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead className="sticky top-0 bg-white">
-                        <tr className="border-b border-gray-200">
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Navn</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">E-post</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {notRegisteredMembers.map((m) => (
-                          <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
-                            <td className="py-2 px-3 text-sm text-gray-900">
-                              {m.firstName} {m.lastName}
-                            </td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{m.mail || m.email || "–"}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
+                        {sortedKull.map((d) => (
+                          <tr key={d.opptak} className="border-b border-gray-100">
+                            <td className="py-2 px-3 text-sm font-medium text-gray-900">{d.opptak}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{d.total}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{d.registered}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{d.updatedSelf}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{pct(d.registered, d.total)}%</td>
                             <td className="py-2 px-3">
-                              <span
-                                className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                                  normalizeStatus(m.status) === "medlem"
-                                    ? "bg-green-100 text-green-800"
-                                    : normalizeStatus(m.status) === "alumni"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : "bg-gray-100 text-gray-600"
-                                }`}
-                              >
-                                {m.status || "–"}
-                              </span>
+                              <div className="bg-gray-100 rounded-full h-2 overflow-hidden">
+                                <div className="bg-blue-500 h-full rounded-full" style={{ width: `${pct(d.registered, d.total)}%` }} />
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -793,35 +812,75 @@ const AdminPage = () => {
                   </div>
                 </div>
 
-                {/* Registrert men ikke oppdatert */}
+                {/* Ingen brukerkonto - sorterbar */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-1">
+                    Ingen brukerkonto ({notRegistered.length})
+                  </h3>
+                  <p className="text-sm text-gray-500 mb-3">
+                    Disse finnes i systemet, men har ikke opprettet brukerkonto. Klikk kolonnene for å sortere.
+                  </p>
+                  <div className="max-h-96 overflow-y-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="sticky top-0 bg-white">
+                        <tr className="border-b border-gray-200">
+                          <SortHeader label="Navn" sortKey="firstName" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
+                          <SortHeader label="E-post" sortKey="mail" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
+                          <SortHeader label="Opptak" sortKey="admissionDate" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
+                          <SortHeader label="Status" sortKey="status" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedNotRegistered.map((m) => (
+                          <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
+                            <td className="py-2 px-3 text-sm text-gray-900">{m.firstName} {m.lastName}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{m.mail || "–"}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
+                            <td className="py-2 px-3">
+                              <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                                normalizeStatus(m.status) === "medlem" ? "bg-green-100 text-green-800"
+                                : normalizeStatus(m.status) === "alumni" ? "bg-blue-100 text-blue-800"
+                                : "bg-gray-100 text-gray-600"
+                              }`}>{m.status || "–"}</span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Har konto men ikke oppdatert selv - sorterbar */}
                 {registeredNotUpdated.length > 0 && (
                   <div className="bg-white rounded-lg border p-5">
                     <h3 className="font-semibold text-gray-900 mb-1">
-                      Registrert, men ikke oppdatert profil ({registeredNotUpdated.length})
+                      Har brukerkonto, men ikke oppdatert profil selv ({registeredNotUpdated.length})
                     </h3>
                     <p className="text-sm text-gray-500 mb-3">
-                      Disse har opprettet bruker, men har ikke oppdatert profilen sin enda.
+                      Disse har logget inn, men har ikke oppdatert profilen sin selv enda.
                     </p>
                     <div className="max-h-96 overflow-y-auto">
                       <table className="w-full text-left border-collapse">
                         <thead className="sticky top-0 bg-white">
                           <tr className="border-b border-gray-200">
-                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Navn</th>
-                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">E-post</th>
-                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
-                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Registrert</th>
+                            <SortHeader label="Navn" sortKey="firstName" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
+                            <SortHeader label="E-post" sortKey="mail" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
+                            <SortHeader label="Opptak" sortKey="admissionDate" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
+                            <SortHeader label="Sist oppdatert" sortKey="updatedAt" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
+                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Av</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {registeredNotUpdated.map((m) => (
+                          {sortedRegNotUpdated.map((m) => (
                             <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="py-2 px-3 text-sm text-gray-900">
-                                {m.firstName} {m.lastName}
-                              </td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{m.mail || m.email || "–"}</td>
+                              <td className="py-2 px-3 text-sm text-gray-900">{m.firstName} {m.lastName}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{m.mail || "–"}</td>
                               <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
                               <td className="py-2 px-3 text-sm text-gray-600">
-                                {m.registeredAt ? new Date(m.registeredAt).toLocaleDateString("nb-NO") : "–"}
+                                {m.updatedAt ? new Date(m.updatedAt).toLocaleDateString("nb-NO") : "Aldri"}
+                              </td>
+                              <td className="py-2 px-3 text-sm text-gray-600">
+                                {m.updatedBy === "admin" ? "Admin" : "–"}
                               </td>
                             </tr>
                           ))}

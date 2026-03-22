@@ -142,6 +142,8 @@ const Profile = ({ id }) => {
     linkedIn,
     properties,
     profilePicture,
+    updatedAt,
+    updatedBy,
   } = data;
 
   return (
@@ -243,6 +245,13 @@ const Profile = ({ id }) => {
                     </a>
                   )}
                 </div>
+                {/* Sist oppdatert */}
+                {updatedAt && (
+                  <p className="text-xs text-gray-400 mt-3">
+                    Sist oppdatert: {new Date(updatedAt).toLocaleDateString("nb-NO")}{" "}
+                    {updatedBy === "admin" ? "(av admin)" : updatedBy === "self" ? "(av deg)" : ""}
+                  </p>
+                )}
                 {/* Rediger bruker-knappen */}
                 {user?.email === mail && (
                   <Link href="/connect/edit-profile">

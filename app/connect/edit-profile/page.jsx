@@ -223,6 +223,7 @@ const EditProfilePage = () => {
           boardRole: profileData.boardRole,
           userId,
           profilePicture: selectedImage,
+          editedBySelf: !paramId,
           ...(emailChanged ? { newMail: newMail.trim() } : {}),
         }),
       });

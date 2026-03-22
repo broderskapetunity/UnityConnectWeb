@@ -45,6 +45,7 @@ export async function POST(request) {
       boardRole,
       profilePicture,
       isAdmin,
+      editedBySelf,
     } = body;
 
     if (!userId) {
@@ -201,6 +202,7 @@ export async function POST(request) {
     }
 
     updatedData.updatedAt = new Date().toISOString();
+    updatedData.updatedBy = editedBySelf ? "self" : "admin";
 
     await updateDoc(userDocRef, updatedData);
 
