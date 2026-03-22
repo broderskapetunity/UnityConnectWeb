@@ -206,6 +206,17 @@ const AdminPage = () => {
         >
           Rediger sideinnhold
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("statistikk")}
+          className={`px-5 py-2 font-medium text-sm rounded-t-lg transition-colors ${
+            activeTab === "statistikk"
+              ? "bg-black text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+          }`}
+        >
+          Statistikk
+        </button>
       </div>
 
       {/* Medlemmer-fane */}
@@ -528,6 +539,300 @@ const AdminPage = () => {
       {activeTab === "innhold" && (
         <div className="mt-6">
           <AdminContentEditor />
+        </div>
+      )}
+
+      {/* Statistikk-fane */}
+      {activeTab === "statistikk" && (
+        <div className="mt-6 space-y-6">
+          {(() => {
+            const total = members.length;
+            const byStatus = {
+              medlem: members.filter((m) => normalizeStatus(m.status) === "medlem").length,
+              alumni: members.filter((m) => normalizeStatus(m.status) === "alumni").length,
+              ekskludert: members.filter((m) => normalizeStatus(m.status) === "ekskludert").length,
+            };
+            byStatus.ukjent = total - byStatus.medlem - byStatus.alumni - byStatus.ekskludert;
+
+            // Registered = har opprettet bruker på siden
+            const hasRegistered = (m) => !!m.registeredAt;
+            // Updated = har registrert seg OG oppdatert profilen sin
+            const hasUpdated = (m) => !!m.registeredAt && !!m.updatedAt;
+
+            const registeredMembers = members.filter(hasRegistered);
+            const registeredCount = registeredMembers.length;
+            const updatedMembers = members.filter(hasUpdated);
+            const notRegisteredMembers = members.filter((m) => !hasRegistered(m));
+            const registeredNotUpdated = members.filter((m) => hasRegistered(m) && !hasUpdated(m));
+            const updatedCount = updatedMembers.length;
+
+            // Only active members (not alumni/excluded)
+            const activeMembers = members.filter((m) => normalizeStatus(m.status) === "medlem");
+            const activeRegistered = activeMembers.filter(hasRegistered).length;
+            const activeUpdated = activeMembers.filter(hasUpdated).length;
+
+            // By admission year
+            const byAdmission = {};
+            members.forEach((m) => {
+              const key = m.admissionDate || "Ukjent";
+              if (!byAdmission[key]) byAdmission[key] = { total: 0, registered: 0, updated: 0 };
+              byAdmission[key].total++;
+              if (hasRegistered(m)) byAdmission[key].registered++;
+              if (hasUpdated(m)) byAdmission[key].updated++;
+            });
+            const admissionKeys = Object.keys(byAdmission).sort((a, b) => {
+              if (a === "Ukjent") return 1;
+              if (b === "Ukjent") return -1;
+              return b.localeCompare(a);
+            });
+
+            // Field completion stats
+            const fieldStats = [
+              { label: "Profilbilde", check: (m) => !!m.profilePicture },
+              { label: "Telefonnummer", check: (m) => !!m.number },
+              { label: "LinkedIn", check: (m) => !!m.linkedIn },
+              { label: "Studie", check: (m) => !!m.study },
+              { label: "Fødselsdato", check: (m) => !!m.birthDate },
+              { label: "Adresse", check: (m) => !!m.address },
+              { label: "Ferdigheter", check: (m) => m.properties && m.properties.length > 0 },
+              { label: "Instagram", check: (m) => !!m.instagram },
+            ].map((f) => ({
+              ...f,
+              count: members.filter(f.check).length,
+            }));
+
+            const pct = (n, d) => (d === 0 ? "0" : ((n / d) * 100).toFixed(0));
+
+            return (
+              <>
+                {/* Oversiktskort */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                  <div className="bg-white rounded-lg border p-4 text-center">
+                    <p className="text-3xl font-bold text-gray-900">{total}</p>
+                    <p className="text-sm text-gray-500 mt-1">Totalt i systemet</p>
+                  </div>
+                  <div className="bg-white rounded-lg border p-4 text-center">
+                    <p className="text-3xl font-bold text-blue-600">{registeredCount}</p>
+                    <p className="text-sm text-gray-500 mt-1">Opprettet bruker</p>
+                  </div>
+                  <div className="bg-white rounded-lg border p-4 text-center">
+                    <p className="text-3xl font-bold text-green-600">{updatedCount}</p>
+                    <p className="text-sm text-gray-500 mt-1">Oppdatert profil</p>
+                  </div>
+                  <div className="bg-white rounded-lg border p-4 text-center">
+                    <p className="text-3xl font-bold text-orange-500">{total - registeredCount}</p>
+                    <p className="text-sm text-gray-500 mt-1">Ikke registrert</p>
+                  </div>
+                  <div className="bg-white rounded-lg border p-4 text-center">
+                    <p className="text-3xl font-bold text-purple-600">{pct(registeredCount, total)}%</p>
+                    <p className="text-sm text-gray-500 mt-1">Registreringsrate</p>
+                  </div>
+                </div>
+
+                {/* Aktive medlemmer */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-3">Aktive medlemmer (status: Medlem)</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm text-gray-600 w-36">Registrert bruker</span>
+                      <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
+                        <div
+                          className="bg-blue-500 h-full rounded-full transition-all"
+                          style={{ width: `${pct(activeRegistered, activeMembers.length)}%` }}
+                        />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                        {activeRegistered} / {activeMembers.length} ({pct(activeRegistered, activeMembers.length)}%)
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-sm text-gray-600 w-36">Oppdatert profil</span>
+                      <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
+                        <div
+                          className="bg-green-500 h-full rounded-full transition-all"
+                          style={{ width: `${pct(activeUpdated, activeMembers.length)}%` }}
+                        />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                        {activeUpdated} / {activeMembers.length} ({pct(activeUpdated, activeMembers.length)}%)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Status-fordeling */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-3">Fordeling etter status</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500" />
+                      <span className="text-sm text-gray-700">Medlem: {byStatus.medlem}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-blue-500" />
+                      <span className="text-sm text-gray-700">Alumni: {byStatus.alumni}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-red-500" />
+                      <span className="text-sm text-gray-700">Ekskludert: {byStatus.ekskludert}</span>
+                    </div>
+                    {byStatus.ukjent > 0 && (
+                      <div className="flex items-center gap-2">
+                        <span className="w-3 h-3 rounded-full bg-gray-400" />
+                        <span className="text-sm text-gray-700">Ukjent: {byStatus.ukjent}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Feltutfylling */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-3">Profilutfylling</h3>
+                  <div className="space-y-2">
+                    {fieldStats.map((f) => (
+                      <div key={f.label} className="flex items-center gap-3">
+                        <span className="text-sm text-gray-600 w-32">{f.label}</span>
+                        <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+                          <div
+                            className="bg-blue-500 h-full rounded-full"
+                            style={{ width: `${pct(f.count, total)}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-gray-500 w-20 text-right">
+                          {f.count}/{total} ({pct(f.count, total)}%)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Per opptaksår */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-3">Per opptakskull</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-gray-200">
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Totalt</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Registrert</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Oppdatert</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Reg. rate</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase w-48"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {admissionKeys.map((key) => {
+                          const d = byAdmission[key];
+                          return (
+                            <tr key={key} className="border-b border-gray-100">
+                              <td className="py-2 px-3 text-sm font-medium text-gray-900">{key}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{d.total}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{d.registered}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{d.updated}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{pct(d.registered, d.total)}%</td>
+                              <td className="py-2 px-3">
+                                <div className="bg-gray-100 rounded-full h-2 overflow-hidden">
+                                  <div
+                                    className="bg-blue-500 h-full rounded-full"
+                                    style={{ width: `${pct(d.registered, d.total)}%` }}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Medlemmer som ikke har registrert seg */}
+                <div className="bg-white rounded-lg border p-5">
+                  <h3 className="font-semibold text-gray-900 mb-1">
+                    Ikke registrert bruker ({notRegisteredMembers.length})
+                  </h3>
+                  <p className="text-sm text-gray-500 mb-3">
+                    Disse medlemmene har ikke opprettet en brukerkonto på nettsiden enda.
+                  </p>
+                  <div className="max-h-96 overflow-y-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="sticky top-0 bg-white">
+                        <tr className="border-b border-gray-200">
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Navn</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">E-post</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
+                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {notRegisteredMembers.map((m) => (
+                          <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
+                            <td className="py-2 px-3 text-sm text-gray-900">
+                              {m.firstName} {m.lastName}
+                            </td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{m.mail || m.email || "–"}</td>
+                            <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
+                            <td className="py-2 px-3">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
+                                  normalizeStatus(m.status) === "medlem"
+                                    ? "bg-green-100 text-green-800"
+                                    : normalizeStatus(m.status) === "alumni"
+                                    ? "bg-blue-100 text-blue-800"
+                                    : "bg-gray-100 text-gray-600"
+                                }`}
+                              >
+                                {m.status || "–"}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Registrert men ikke oppdatert */}
+                {registeredNotUpdated.length > 0 && (
+                  <div className="bg-white rounded-lg border p-5">
+                    <h3 className="font-semibold text-gray-900 mb-1">
+                      Registrert, men ikke oppdatert profil ({registeredNotUpdated.length})
+                    </h3>
+                    <p className="text-sm text-gray-500 mb-3">
+                      Disse har opprettet bruker, men har ikke oppdatert profilen sin enda.
+                    </p>
+                    <div className="max-h-96 overflow-y-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead className="sticky top-0 bg-white">
+                          <tr className="border-b border-gray-200">
+                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Navn</th>
+                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">E-post</th>
+                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Opptak</th>
+                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Registrert</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {registeredNotUpdated.map((m) => (
+                            <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
+                              <td className="py-2 px-3 text-sm text-gray-900">
+                                {m.firstName} {m.lastName}
+                              </td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{m.mail || m.email || "–"}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
+                              <td className="py-2 px-3 text-sm text-gray-600">
+                                {m.registeredAt ? new Date(m.registeredAt).toLocaleDateString("nb-NO") : "–"}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

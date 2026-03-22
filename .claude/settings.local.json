@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx next:*)"
+      "Bash(npx next:*)",
+      "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb -type f -name *admin*)",
+      "Bash(xargs grep:*)"
     ]
   }
 }

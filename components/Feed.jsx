@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
-import { auth } from "@utils/database";
+import { auth, db } from "@utils/database";
+import { collection, query, where, getDocs, updateDoc } from "firebase/firestore";
 import MemberCardList from "@components/MemberCardList";
 
 const Feed = () => {
@@ -43,10 +44,34 @@ const Feed = () => {
     fetchMembers(searchText.trim());
   };
 
+  const hasMarkedRegistered = useRef(false);
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setIsUserLoggedIn(!!user);
       setUser(user || null);
+
+      // Sett registeredAt for brukere som har logget inn men mangler feltet
+      if (user && !hasMarkedRegistered.current) {
+        hasMarkedRegistered.current = true;
+        try {
+          const email = user.email?.toLowerCase();
+          if (email) {
+            const q = query(collection(db, "members"), where("mail", "==", email));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+              const memberDoc = snap.docs[0];
+              if (!memberDoc.data().registeredAt) {
+                await updateDoc(memberDoc.ref, {
+                  registeredAt: new Date().toISOString(),
+                });
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Kunne ikke sette registeredAt:", err);
+        }
+      }
     });
     return () => unsubscribe();
   }, []);

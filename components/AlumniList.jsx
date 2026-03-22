@@ -34,8 +34,10 @@ const AlumniList = ({ members = [] }) => {
                 </a>
               )}
               {m.boardRole && <div className="role">{m.boardRole}</div>}
+              {m.admissionDate && <div className="info">Medlem siden: {m.admissionDate}</div>}
               {birthYear && <div className="info">Årskull: {birthYear}</div>}
               {m.study && <div className="info">Studerte: {m.study}</div>}
+              {m.graduation && <div className="info">Uteksaminert: {m.graduation}</div>}
               {m.hometown && <div className="info">Fra: {m.hometown}</div>}
             </div>
           );

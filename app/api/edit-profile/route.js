@@ -200,6 +200,8 @@ export async function POST(request) {
       }
     }
 
+    updatedData.updatedAt = new Date().toISOString();
+
     await updateDoc(userDocRef, updatedData);
 
     return new Response(JSON.stringify({ message: "Profil oppdatert." }), { status: 200 });
