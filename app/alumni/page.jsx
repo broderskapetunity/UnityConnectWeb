@@ -15,7 +15,12 @@ export const metadata = {
 };
 
 const Page = async () => {
-  const members = await getAlumniMembers();
+  let members = [];
+  try {
+    members = await getAlumniMembers();
+  } catch (error) {
+    console.error("Feil ved henting av alumni:", error);
+  }
 
   return (
     <section className="members-page">

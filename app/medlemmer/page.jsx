@@ -14,7 +14,12 @@ export const metadata = {
 };
 
 const Page = async () => {
-  const members = await getActiveMembers();
+  let members = [];
+  try {
+    members = await getActiveMembers();
+  } catch (error) {
+    console.error("Feil ved henting av medlemmer:", error);
+  }
 
   const boardRoles = [
     { role: "President", className: "president" },

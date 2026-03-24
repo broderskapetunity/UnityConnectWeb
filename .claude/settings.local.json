@@ -13,7 +13,8 @@
       "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb -name *alumni* -type f)",
       "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/utils -name *.js -o -name *.ts)",
       "Bash(grep -E \"\\\\.\\(css|mjs\\)$\")",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(grep -l 'use client' /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/components/*.jsx)"
     ]
   }
 }
