@@ -14,7 +14,12 @@
       "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/utils -name *.js -o -name *.ts)",
       "Bash(grep -E \"\\\\.\\(css|mjs\\)$\")",
       "Bash(npm run:*)",
-      "Bash(grep -l 'use client' /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/components/*.jsx)"
+      "Bash(grep -l 'use client' /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/components/*.jsx)",
+      "Bash(grep -E \"\\\\.jsx?$\")",
+      "Bash(curl:*)",
+      "Bash(grep -oE '/\\(p|reel\\)/[A-Za-z0-9_-]{6,}/' /tmp/ig_test.html)",
+      "Bash(grep -oE 'shortcode[\"\"\"\"\\\\x27:]+[A-Za-z0-9_-]{6,}' /tmp/ig_test.html)",
+      "Bash(node -e \":*)"
     ]
   }
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getCachedSiteContent } from "@utils/cache";
+import InstagramEmbed from "@components/InstagramEmbed";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,8 @@ const Home = async () => {
           </article>
         </div>
       </section>
+
+      <InstagramEmbed />
     </>
   );
 };
