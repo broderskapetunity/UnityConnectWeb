@@ -2,7 +2,7 @@ import Image from "next/image";
 import "@styles/aid.css";
 import { getAdminDb } from "@utils/firebaseAdmin";
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 const DEFAULTS = {
   mainText:

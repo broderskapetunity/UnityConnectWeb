@@ -9,7 +9,9 @@
       "Bash(npm install:*)",
       "Bash(ls:*)",
       "Bash(cp C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/logo_white.ico C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/public/favicon.ico)",
-      "Bash(cp C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/logo_white.png C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/public/logo_white.png)"
+      "Bash(cp C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/logo_white.png C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/public/logo_white.png)",
+      "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb -name *alumni* -type f)",
+      "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/utils -name *.js -o -name *.ts)"
     ]
   }
 }

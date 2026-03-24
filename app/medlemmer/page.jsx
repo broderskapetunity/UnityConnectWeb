@@ -1,7 +1,7 @@
 import '@styles/members.css';
 import { getActiveMembers } from '@utils/members';
 
-export const revalidate = 1200; // 20 minutter ISR
+export const dynamic = 'force-dynamic';
 
 const Page = async () => {
   const members = await getActiveMembers();

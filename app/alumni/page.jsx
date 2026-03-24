@@ -2,7 +2,7 @@ import '@styles/members.css';
 import AlumniList from '@components/AlumniList';
 import { getAlumniMembers } from '@utils/members';
 
-export const revalidate = 1200; // 20 minutter ISR
+export const dynamic = 'force-dynamic';
 
 const Page = async () => {
   const members = await getAlumniMembers();

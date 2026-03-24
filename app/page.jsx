@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { getAdminDb } from "@utils/firebaseAdmin";
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 async function getFrontpageContent() {
   try {

@@ -1,7 +1,7 @@
 import "@styles/infovors.css";
 import { getAdminDb } from "@utils/firebaseAdmin";
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 async function getInfovorsContent() {
   try {
