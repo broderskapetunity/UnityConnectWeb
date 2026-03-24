@@ -6,6 +6,7 @@ import { Suspense } from "react";
 export const metadata = {
   title: "Unity Connect",
   description: "Finn medlemmer og bygg forbindelser",
+  robots: { index: false, follow: false },
 };
 
 const ConnectLayout = ({ children }) => (

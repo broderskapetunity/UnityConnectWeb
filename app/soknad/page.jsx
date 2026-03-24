@@ -1,7 +1,17 @@
 import "@styles/soknad.css";
 import { getCachedSiteContent } from "@utils/cache";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Søknad – Bli medlem",
+  description:
+    "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak hvert semester – les mer om søknadsprosessen og hva vi ser etter.",
+  openGraph: {
+    title: "Søk opptak til Broderskapet Unity",
+    description: "Bli en del av Broderskapet Unity – studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
+  },
+};
 
 async function getSoknadContent() {
   try {

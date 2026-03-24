@@ -24,7 +24,7 @@ const MainNav = () => {
       <Link href="/">
         <Image
           src="/assets/images/logo_white.png"
-          alt="Logo"
+          alt="Broderskapet Unity logo – til forsiden"
           width={50}
           height={50}
           className="logo"
@@ -33,12 +33,13 @@ const MainNav = () => {
 
       <button
         className="menu-button"
-        aria-label="Toggle menu"
+        aria-label="Åpne navigasjonsmeny"
         onClick={() => setMenuOpen((o) => !o)}
       >
         <Image
           src={menuOpen ? '/assets/icons/X-white.svg' : '/assets/icons/menu-white.svg'}
-          alt="Meny"
+          alt=""
+          aria-hidden="true"
           width={30}
           height={30}
         />

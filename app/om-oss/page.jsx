@@ -1,6 +1,16 @@
 import { getCachedSiteContent } from "@utils/cache";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Om oss",
+  description:
+    "Les historien om Broderskapet Unity – studentforeningen ved NMBU som siden 2005 har bygget samhold, akademia og veldedighet i Ås.",
+  openGraph: {
+    title: "Om Broderskapet Unity",
+    description: "Historien bak Broderskapet Unity ved NMBU – fra grunnleggelsen i 2005 til i dag.",
+  },
+};
 
 const DEFAULTS = {
   historieText:
@@ -37,28 +47,28 @@ const Page = async () => {
       <div className="fixed inset-0 -z-20">
         <img
           src="/assets/images/backgroundimg_frontpage.avif"
-          alt="Bakgrunn"
+          alt="Broderskapet Unity samlet utendørs ved NMBU"
           className="h-full w-full object-cover"
         />
       </div>
       <div className="absolute inset-0 -z-10 bg-black/40" />
       <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24 pt-20 pb-20 mt-20">
-        <div className="mx-auto max-w-xl">
-          <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">
+        <article className="mx-auto max-w-xl">
+          <h1 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">
             Vår historie
-          </h2>
+          </h1>
           <p className="font-inter font-light leading-loose text-gray-100">
             <TextWithBreaks text={content.historieText} />
           </p>
-        </div>
-        <div className="mx-auto max-w-xl">
+        </article>
+        <article className="mx-auto max-w-xl">
           <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">
             Resultatet
           </h2>
           <p className="font-inter font-light leading-loose text-gray-100">
             <TextWithBreaks text={content.resultatText} />
           </p>
-        </div>
+        </article>
       </div>
     </section>
   );

@@ -1,7 +1,17 @@
 import "@styles/infovors.css";
 import { getCachedSiteContent } from "@utils/cache";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Infovors – Bli kjent med Unity",
+  description:
+    "Kom på infovors og bli kjent med Broderskapet Unity ved NMBU. Uforpliktende kveld der du kan lære mer om foreningen og medlemmene.",
+  openGraph: {
+    title: "Infovors – Broderskapet Unity",
+    description: "Lær mer om Broderskapet Unity på en uforpliktende infovors-kveld.",
+  },
+};
 
 async function getInfovorsContent() {
   try {
@@ -24,15 +34,15 @@ const InfovorsPage = async () => {
 
   return (
     <div className="infovors-page">
-      <div className="infovors-content">
+      <article className="infovors-content">
         <h1>{content.title}</h1>
         <p>{content.description}</p>
         <p>{content.details}</p>
-        <p>FOR MER INFO ANGÅENDE SØKNAD:</p>
+        <p>Interessert i å søke?</p>
         <a className="info-button" href="/soknad">
-          KLIKK HER
+          Les om søknadsprosessen
         </a>
-      </div>
+      </article>
     </div>
   );
 };

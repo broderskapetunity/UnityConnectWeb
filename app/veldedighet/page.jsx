@@ -2,7 +2,17 @@ import Image from "next/image";
 import "@styles/aid.css";
 import { getCachedSiteContent } from "@utils/cache";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "United Aid – Veldedighet",
+  description:
+    "United Aid er veldedighetsorganisasjonen til Broderskapet Unity og Feminin & Fornem ved NMBU. Vi samler inn over 130 000 kr årlig til effektive veldedige formål.",
+  openGraph: {
+    title: "United Aid – Studentdrevet veldedighet ved NMBU",
+    description: "Hvert år samler United Aid inn over 130 000 kr til veldedige formål gjennom studentengasjement i Ås.",
+  },
+};
 
 const DEFAULTS = {
   mainText:
@@ -34,7 +44,7 @@ const Page = async () => {
       <header className="aid-header">
         <Image
           src="/assets/images/logo_black.svg"
-          alt="Unity"
+          alt="Broderskapet Unity logo i svart"
           width={120}
           height={120}
           className="aid-logo"
@@ -42,7 +52,7 @@ const Page = async () => {
         <h1 className="aid-title">United Aid</h1>
         <Image
           src="/assets/images/feminin_forenem_logo.png"
-          alt="F&F"
+          alt="Feminin og Fornem studentforening logo"
           width={120}
           height={120}
           className="aid-logo aid-logo-ff"
@@ -93,13 +103,13 @@ const Page = async () => {
       <div className="aid-logos">
         <Image
           src="/assets/images/UnitedAid_logo.avif"
-          alt="United Aid"
+          alt="United Aid veldedighetsorganisasjon logo"
           width={150}
           height={80}
         />
         <Image
           src="/assets/images/GiEffektivt_Logo_Svart.png"
-          alt="Gi Effektivt"
+          alt="Gi Effektivt stiftelsen logo"
           width={150}
           height={80}
         />

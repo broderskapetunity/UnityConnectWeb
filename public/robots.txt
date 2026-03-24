@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Disallow: /connect/
+Disallow: /api/
+
+Sitemap: https://broderskapetunity.no/sitemap.xml
