@@ -1,10 +1,7 @@
-// utils/database.js
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-
-// Firebase-konfigurasjon for klienten (fra .env-filen)
 const firebaseConfig = {
   apiKey: process.env.FIREBASE_API_KEY,
   authDomain: process.env.FIREBASE_AUTH_DOMAIN,
@@ -14,21 +11,6 @@ const firebaseConfig = {
   appId: process.env.FIREBASE_APP_ID,
 };
 
-// Initialiser Firebase
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);  // Legg til Firestore-databasen
-
-// Funksjon for å koble til databasen
-export const connectToDatabase = async () => {
-  try {
-    // Vi kan gjøre en enkel test for å koble til Firebase
-    console.log("Koblet til Firebase!");
-    return db;  // Returner Firestore-databasen
-  } catch (error) {
-    console.error("Feil ved tilkobling til Firebase:", error);
-    throw new Error("Kunne ikke koble til Firebase");
-  }
-};
-
-export { auth, db };
+export const auth = getAuth(app);
+export const db = getFirestore(app);

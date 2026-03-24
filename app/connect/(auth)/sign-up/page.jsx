@@ -17,28 +17,11 @@ const SignUp = () => {
   const router = useRouter();
 
   useEffect(() => {
-    const fetchWhitelist = async () => {
-      try {
-        const response = await fetch("/api/whitelist");
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-
-        if (!result.emails || !Array.isArray(result.emails)) {
-          throw new Error("Ugyldig API-respons: mangler `emails` eller feil datatype.");
-        }
-
-        setWhitelistedEmails(result.emails);
-      } catch (error) {
-        console.error("Failed to fetch whitelist emails:", error.message);
-      }
-    };
-
-    fetchWhitelist();
+    fetch("/api/whitelist")
+      .then((res) => res.json())
+      .then((data) => setWhitelistedEmails(data.emails || []))
+      .catch((err) => console.error("Failed to fetch whitelist:", err));
   }, []);
-
 
   const handleSignUp = async (e) => {
     e.preventDefault();
@@ -66,47 +49,37 @@ const SignUp = () => {
     }
 
     try {
-      // Opprett Firebase Auth-bruker
       const userCredential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
-      const user = userCredential.user;
+      const idToken = await userCredential.user.getIdToken();
 
-      // Verifiser token med backend
-      const idToken = await user.getIdToken();
       try {
         await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ idToken, emailIndex: whitelistedEmails.indexOf(normalizedEmail) }),
         });
-      } catch (backendError) {
-        console.log("Backend-verifisering feilet, men bruker er opprettet:", backendError);
+      } catch {
+        // Backend verification is non-blocking
       }
 
-      // Logg ut brukeren etter registrering
       await auth.signOut();
-
       alert("Registrering vellykket! Du kan nå logge inn.");
       router.push("/connect/sign-in");
     } catch (error) {
-      console.error("Feil ved registrering:", error.message);
-      if (error.code === "auth/email-already-in-use") {
-        setErrorMessage("Denne e-posten er allerede registrert. Prøv å logge inn i stedet.");
-      } else if (error.code === "auth/weak-password") {
-        setErrorMessage("Passordet er for svakt. Bruk minst 6 tegn.");
-      } else if (error.code === "auth/invalid-email") {
-        setErrorMessage("Ugyldig e-postadresse.");
-      } else {
-        setErrorMessage(`Feil ved registrering: ${error.message}`);
-      }
+      const messages = {
+        "auth/email-already-in-use": "Denne e-posten er allerede registrert. Prøv å logge inn.",
+        "auth/weak-password": "Passordet er for svakt. Bruk minst 6 tegn.",
+        "auth/invalid-email": "Ugyldig e-postadresse.",
+      };
+      setErrorMessage(messages[error.code] || `Feil ved registrering: ${error.message}`);
     }
 
     setLoading(false);
   };
 
-
   return (
     <div className="login">
-      <Image src="/assets/images/logo_black.png" alt="login image" className="login__img" width={1920} height={1080} />
+      <Image src="/assets/images/logo_black.png" alt="Unity" className="login__img" width={1920} height={1080} />
       <form onSubmit={handleSignUp} className="login__form">
         <h1 className="login__title">Registrer ny bruker</h1>
         <div className="login__content">
@@ -146,7 +119,7 @@ const SignUp = () => {
           {loading ? "Registrerer..." : "Registrer"}
         </button>
         <p className="login__register">
-          Har du allerede en konto? <Link href={`/connect/sign-in`}>Logg inn</Link>
+          Har du allerede en konto? <Link href="/connect/sign-in">Logg inn</Link>
         </p>
       </form>
     </div>

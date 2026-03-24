@@ -8,23 +8,14 @@ export const metadata = {
   description: "Finn medlemmer og bygg forbindelser",
 };
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
+const ConnectLayout = ({ children }) => (
+  <>
+    <Nav />
+    <div className="pt-20 pb-16">
+      <Suspense>{children}</Suspense>
+    </div>
+    <Footer />
+  </>
+);
 
-const RootLayout = ({ children }) => {
-  return (
-    <>
-      <Nav />
-      <div className="pt-20 pb-16">
-        <Suspense>
-          {children}
-        </Suspense>
-      </div>
-      <Footer />
-    </>
-  );
-};
-
-export default RootLayout;
+export default ConnectLayout;

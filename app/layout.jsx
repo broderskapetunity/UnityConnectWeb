@@ -2,11 +2,12 @@ import "@styles/globals.css";
 import RootLayoutClient from "@components/RootLayoutClient";
 
 export const metadata = {
-  title: "Unity",
-  description: "Unity main site",
-  icons: {
-    icon: "/favicon.ico",
+  title: {
+    default: "Broderskapet Unity",
+    template: "%s | Unity",
   },
+  description: "Broderskapet Unity – Samhold, Akademia og Veldedighet ved NMBU",
+  icons: { icon: "/favicon.ico" },
 };
 
 export const viewport = {

@@ -7,6 +7,15 @@ import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/aut
 import { auth } from "@utils/database";
 import Image from "next/image";
 
+const ERROR_MESSAGES = {
+  "auth/invalid-email": "Ugyldig e-postadresse.",
+  "auth/user-disabled": "Denne brukeren er deaktivert. Kontakt en admin.",
+  "auth/user-not-found": "Ingen bruker funnet med denne e-posten.",
+  "auth/wrong-password": 'Feil passord. Prøv igjen eller bruk "Glemt passord".',
+  "auth/invalid-credential": "Feil e-post eller passord.",
+  "auth/too-many-requests": "For mange forsøk. Vent litt før du prøver igjen.",
+};
+
 const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,25 +25,6 @@ const SignIn = () => {
   const [resetMessage, setResetMessage] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
   const router = useRouter();
-
-  const getReadableError = (error) => {
-    switch (error.code) {
-      case "auth/invalid-email":
-        return "Ugyldig e-postadresse.";
-      case "auth/user-disabled":
-        return "Denne brukeren er deaktivert. Kontakt en admin.";
-      case "auth/user-not-found":
-        return "Ingen bruker funnet med denne e-posten.";
-      case "auth/wrong-password":
-        return "Feil passord. Prøv igjen eller bruk \"Glemt passord\".";
-      case "auth/invalid-credential":
-        return "Feil e-post eller passord.";
-      case "auth/too-many-requests":
-        return "For mange forsøk. Vent litt før du prøver igjen.";
-      default:
-        return "Noe gikk galt ved innlogging. Prøv igjen.";
-    }
-  };
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -46,15 +36,9 @@ const SignIn = () => {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       router.push("/connect");
     } catch (error) {
-      console.error("Innlogging feilet:", error.code);
-      setErrorMessage(getReadableError(error));
+      setErrorMessage(ERROR_MESSAGES[error.code] || "Noe gikk galt ved innlogging. Prøv igjen.");
     }
-
     setLoading(false);
-  };
-
-  const togglePasswordVisibility = () => {
-    setPasswordVisible(!passwordVisible);
   };
 
   const handleForgotPassword = async (e) => {
@@ -64,33 +48,21 @@ const SignIn = () => {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage("Skriv inn e-postadressen din først i feltet over.");
+      setErrorMessage("Skriv inn e-postadressen din først.");
       return;
     }
 
     setResetLoading(true);
     try {
       await sendPasswordResetEmail(auth, trimmedEmail);
-      setResetMessage(
-        "En lenke for å tilbakestille passord er sendt til " + trimmedEmail + ". Sjekk innboksen din (og spam-mappen)."
-      );
+      setResetMessage(`En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`);
     } catch (err) {
-      console.error("Feil ved tilbakestilling:", err.code);
-      switch (err.code) {
-        case "auth/user-not-found":
-          // Ikke avslør om brukeren finnes
-          setResetMessage(
-            "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt. Sjekk innboksen din."
-          );
-          break;
-        case "auth/invalid-email":
-          setErrorMessage("Ugyldig e-postadresse.");
-          break;
-        case "auth/too-many-requests":
-          setErrorMessage("For mange forsøk. Vent litt før du prøver igjen.");
-          break;
-        default:
-          setErrorMessage("Kunne ikke sende tilbakestillings-e-post. Prøv igjen senere.");
+      if (err.code === "auth/invalid-email") {
+        setErrorMessage("Ugyldig e-postadresse.");
+      } else if (err.code === "auth/too-many-requests") {
+        setErrorMessage("For mange forsøk. Vent litt.");
+      } else {
+        setResetMessage("Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt.");
       }
     } finally {
       setResetLoading(false);
@@ -99,11 +71,9 @@ const SignIn = () => {
 
   return (
     <div className="login">
-      <Image src="/assets/images/logo_black.png" alt="login image" className="login__img" width={1920} height={1080} />
-
+      <Image src="/assets/images/logo_black.png" alt="Unity" className="login__img" width={1920} height={1080} />
       <form onSubmit={handleSignIn} className="login__form">
         <h1 className="login__title">Logg inn</h1>
-
         <div className="login__content">
           <div className="login__box">
             <div className="login__box-input">
@@ -117,13 +87,11 @@ const SignIn = () => {
               />
             </div>
           </div>
-
           <div className="login__box">
             <div className="login__box-input">
               <input
                 type={passwordVisible ? "text" : "password"}
                 className="login__input"
-                id="login-pass"
                 placeholder="Passord"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -132,7 +100,7 @@ const SignIn = () => {
               <button
                 type="button"
                 className="login__eye"
-                onClick={togglePasswordVisibility}
+                onClick={() => setPasswordVisible((v) => !v)}
                 tabIndex={-1}
               >
                 {passwordVisible ? "Skjul" : "Vis"}
@@ -146,23 +114,17 @@ const SignIn = () => {
 
         <div className="login__check">
           <div />
-          <button
-            type="button"
-            onClick={handleForgotPassword}
-            className="login__forgot"
-            disabled={resetLoading}
-          >
+          <button type="button" onClick={handleForgotPassword} className="login__forgot" disabled={resetLoading}>
             {resetLoading ? "Sender..." : "Glemt passord?"}
           </button>
         </div>
 
         <button type="submit" className="login__button" disabled={loading}>
-          <p>{loading ? "Logger inn..." : "Logg inn"}</p>
+          {loading ? "Logger inn..." : "Logg inn"}
         </button>
 
         <p className="login__register">
-          Har du ikke en konto?
-          <Link href="/connect/sign-up"> Registrer deg</Link>
+          Har du ikke en konto? <Link href="/connect/sign-up">Registrer deg</Link>
         </p>
       </form>
     </div>

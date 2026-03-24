@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useState } from "react";
 
 const AlumniList = ({ members = [] }) => {
   const [visibleCount, setVisibleCount] = useState(16);
@@ -11,11 +11,11 @@ const AlumniList = ({ members = [] }) => {
         {displayedMembers.map((m) => {
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
           const socialLink = m.instagram || m.facebook;
-          const socialIcon = m.instagram ? '/assets/icons/instagram.svg' : '/assets/icons/facebook.svg';
+          const socialIcon = m.instagram ? "/assets/icons/instagram.svg" : "/assets/icons/facebook.svg";
           return (
             <div key={m.id} className="member-card">
               <img
-                src={m.profilePicture || '/assets/images/logo_white.png'}
+                src={m.profilePicture || "/assets/images/logo_white.png"}
                 alt={m.firstName}
                 width={150}
                 height={150}
@@ -24,12 +24,7 @@ const AlumniList = ({ members = [] }) => {
               />
               <div className="name">{m.firstName} {m.lastName}</div>
               {socialLink && (
-                <a
-                  className="social-link"
-                  href={socialLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a className="social-link" href={socialLink} target="_blank" rel="noopener noreferrer">
                   <img src={socialIcon} alt="social" width={24} height={24} loading="lazy" decoding="async" />
                 </a>
               )}
@@ -59,4 +54,3 @@ const AlumniList = ({ members = [] }) => {
 };
 
 export default AlumniList;
-
