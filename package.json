@@ -1,6 +1,6 @@
 {
   "name": "unityconnect",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,16 +14,16 @@
     "firebase-admin": "^13.0.2",
     "next": "^16.1.4",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "sharp": "^0.33.5"
   },
-"devDependencies": {
-  "eslint": "9.28.0",
-  "eslint-config-next": "^16.1.4",
-  "postcss": "^8",
-  "tailwindcss": "^3.4.1"
-},
+  "devDependencies": {
+    "eslint": "9.28.0",
+    "eslint-config-next": "^16.1.4",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1"
+  },
   "engines": {
-  "node": "22.x"
-}
-
+    "node": "22.x"
+  }
 }

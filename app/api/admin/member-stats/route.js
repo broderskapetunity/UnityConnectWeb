@@ -1,11 +1,9 @@
-import { getAdminAuth } from "@utils/firebaseAdmin";
-import { db } from "@utils/database";
-import { collection, getDocs } from "firebase/firestore";
+import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
 
 export async function GET() {
   try {
-    // Hent alle medlemmer fra Firestore
-    const snapshot = await getDocs(collection(db, "members"));
+    const adminDb = getAdminDb();
+    const snapshot = await adminDb.collection("members").get();
     const members = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 
     // Hent alle registrerte Firebase Auth-brukere
@@ -22,7 +20,6 @@ export async function GET() {
       nextPageToken = listResult.pageToken;
     } while (nextPageToken);
 
-    // Merk hver medlem med om de har en auth-konto
     const membersWithStatus = members.map((m) => {
       const email = (m.mail || "").toLowerCase();
       return {
@@ -44,9 +41,8 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Feil ved henting av medlemsstatistikk:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500 }
-    );
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+    });
   }
 }

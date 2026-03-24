@@ -1,36 +1,145 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# UnityConnect Web
 
-## Getting Started
+Intern nettside for Unity Linjeforening. Gir medlemmer mulighet til a opprette bruker, oppdatere profilen sin, og holde kontakt med hverandre. Adminer kan administrere medlemmer, se statistikk over onboarding, og redigere innhold pa nettsiden.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Styling:** Tailwind CSS
+- **Database:** Firebase Firestore
+- **Autentisering:** Firebase Auth
+- **Bildebehandling:** Sharp
+- **Hosting:** Vercel
+
+## Kom i gang
+
+### Forutsetninger
+
+- Node.js 22.x
+- Firebase-prosjekt med Firestore og Auth aktivert
+
+### Installasjon
+
+```bash
+npm install
+```
+
+### Miljovariabler
+
+Opprett en `.env.local`-fil i roten av prosjektet:
+
+```env
+# Firebase klient (brukes i nettleseren)
+FIREBASE_API_KEY=
+FIREBASE_AUTH_DOMAIN=
+FIREBASE_PROJECT_ID=
+FIREBASE_STORAGE_BUCKET=
+FIREBASE_MESSAGING_SENDER_ID=
+FIREBASE_APP_ID=
+FIREBASE_MEASUREMENT_ID=
+
+# Firebase Admin (brukes pa serveren)
+GOOGLE_APPLICATION_CREDENTIALS=./firebase-secrets.json
+```
+
+`firebase-secrets.json` er service account-nokkelen fra Firebase Console. Denne filen skal **aldri** committes til git.
+
+### Kjor lokalt
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Appen kjorer pa [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Prosjektstruktur
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+app/
+  page.jsx                    # Forsiden
+  om-oss/                     # Om oss
+  medlemmer/                  # Offentlig medlemsliste
+  alumni/                     # Alumni-oversikt
+  infovors/                   # Infovors-info
+  soknad/                     # Soknadsskjema
+  veldedighet/                # Veldedighet
+  connect/
+    page.jsx                  # Innlogget forside (Feed)
+    (auth)/sign-in/           # Innlogging
+    (auth)/sign-up/           # Registrering
+    profile/                  # Min profil
+    edit-profile/             # Rediger profil
+    admin/                    # Admin-panel
+  api/
+    auth/register/            # Registrering av ny bruker
+    profile/                  # Hent enkeltprofil
+    edit-profile/             # Oppdater profil
+    membercards/              # Sok i medlemmer
+    whitelist/                # Godkjente e-poster
+    alumni/                   # Hent alumni
+    medlemmer/                # Hent aktive medlemmer
+    admin/
+      add-member/             # Legg til medlem
+      delete-member/          # Slett medlem
+      export-members/         # CSV-eksport
+      member-stats/           # Statistikk med Firebase Auth-sjekk
+      site-content/           # Rediger sideinnhold
 
-## Learn More
+components/
+  AdminContentEditor.jsx      # Innholdsredigering for admin
+  AlumniList.jsx              # Alumni-visning med paginering
+  Feed.jsx                    # Hovedfeed med sok og filtrering
+  Footer.jsx                  # Footer
+  MainNav.jsx                 # Navigasjon (offentlig)
+  MemberCard.jsx              # Enkelt medlemskort
+  MemberCardList.jsx          # Liste av medlemskort
+  Nav.jsx                     # Navigasjon (connect)
+  Profile.jsx                 # Profilvisning
+  RootLayoutClient.jsx        # Klient-layout wrapper
 
-To learn more about Next.js, take a look at the following resources:
+utils/
+  database.js                 # Firebase klient-SDK (auth, db)
+  firebaseAdmin.js            # Firebase Admin SDK (server-side)
+  members.js                  # Hjelperutiner for medlemslister
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API-ruter
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Alle API-ruter bruker Firebase Admin SDK for serverstabilitet pa Vercel.
 
-## Deploy on Vercel
+| Rute | Metode | Beskrivelse |
+|------|--------|-------------|
+| `/api/auth/register` | POST | Verifiserer ny bruker, setter `registeredAt` |
+| `/api/profile` | GET | Henter profil etter ID |
+| `/api/edit-profile` | POST | Oppdaterer profil, setter `updatedAt`/`updatedBy` |
+| `/api/membercards` | GET | Sok i alle medlemmer |
+| `/api/whitelist` | GET | Henter godkjente e-poster for registrering |
+| `/api/alumni` | GET | Henter alumni sortert etter opptak |
+| `/api/medlemmer` | GET | Henter aktive medlemmer |
+| `/api/admin/add-member` | POST | Legger til nytt medlem + whitelist |
+| `/api/admin/delete-member` | DELETE | Sletter medlem, auth-bruker og whitelist |
+| `/api/admin/export-members` | GET | Eksporterer alle medlemmer som CSV |
+| `/api/admin/member-stats` | GET | Statistikk med Firebase Auth-brukerliste |
+| `/api/admin/site-content` | GET/POST | Hent/oppdater redigerbart sideinnhold |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Admin-funksjoner
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Statistikk-fane
+
+Sjekker direkte mot Firebase Auth hvem som har opprettet brukerkonto. Viser:
+- Totalt i systemet, registrerte brukere, oppdateringsrate
+- Fordeling per opptakskull med sorterbare kolonner
+- Liste over medlemmer uten brukerkonto
+- Liste over brukere som ikke har oppdatert profilen selv
+
+### Profilsporing
+
+- `registeredAt` - settes nar bruker oppretter konto eller logger inn forste gang
+- `updatedAt` - settes ved hver profiloppdatering
+- `updatedBy` - `"self"` hvis brukeren oppdaterte selv, `"admin"` hvis admin oppdaterte
+
+## Deploy
+
+Prosjektet deployes automatisk via Vercel. Push til `main` for produksjon.
+
+Sjekk at alle miljovariabler er satt i Vercel Dashboard under Settings > Environment Variables.

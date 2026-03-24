@@ -1,5 +1,4 @@
-import { db } from "@utils/database";
-import { collection, addDoc, query, where, getDocs } from "firebase/firestore";
+import { getAdminDb } from "@utils/firebaseAdmin";
 
 export async function POST(req) {
   try {
@@ -14,7 +13,6 @@ export async function POST(req) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Valider admissionDate-format hvis oppgitt
     if (admissionDate && !/^[0-9]{4}[HV]$/.test(admissionDate.trim())) {
       return new Response(
         JSON.stringify({ error: "Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV" }),
@@ -22,10 +20,13 @@ export async function POST(req) {
       );
     }
 
+    const adminDb = getAdminDb();
+
     // Sjekk om e-posten allerede finnes i whitelist
-    const whitelistCollection = collection(db, "whitelist");
-    const wlQuery = query(whitelistCollection, where("email", "==", normalizedEmail));
-    const wlSnap = await getDocs(wlQuery);
+    const wlSnap = await adminDb
+      .collection("whitelist")
+      .where("email", "==", normalizedEmail)
+      .get();
     if (!wlSnap.empty) {
       return new Response(
         JSON.stringify({ error: "E-post finnes allerede i whitelist" }),
@@ -34,9 +35,10 @@ export async function POST(req) {
     }
 
     // Sjekk om det allerede finnes et medlem med denne e-posten
-    const membersCollection = collection(db, "members");
-    const memberQuery = query(membersCollection, where("mail", "==", normalizedEmail));
-    const memberSnap = await getDocs(memberQuery);
+    const memberSnap = await adminDb
+      .collection("members")
+      .where("mail", "==", normalizedEmail)
+      .get();
     if (!memberSnap.empty) {
       return new Response(
         JSON.stringify({ error: "Et medlem med denne e-posten finnes allerede" }),
@@ -45,17 +47,16 @@ export async function POST(req) {
     }
 
     // Legg til i whitelist
-    await addDoc(whitelistCollection, { email: normalizedEmail });
+    await adminDb.collection("whitelist").add({ email: normalizedEmail });
 
-    // Opprett fullstendig medlemsdokument med alle felt
-    await addDoc(membersCollection, {
+    // Opprett medlemsdokument
+    await adminDb.collection("members").add({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       mail: normalizedEmail,
       status: "Medlem",
       admissionDate: admissionDate ? admissionDate.trim() : "",
       isAdmin: false,
-      // Kontaktinfo
       address: "",
       address_hide: false,
       postalCode: "",
@@ -68,7 +69,6 @@ export async function POST(req) {
       alternativeMail: "",
       alternativeMail_hide: false,
       accountNumber: "",
-      // Studie og jobb
       study: "",
       exchange: "",
       graduation: "",
@@ -77,19 +77,15 @@ export async function POST(req) {
       position: [],
       earlierPositions: [],
       properties: [],
-      // Personlig
       hometown: "",
       birthDate: "",
       samfunnet: "",
       boardRole: "",
-      // Sosiale medier
       instagram: "",
       facebook: "",
       linkedIn: "",
       x: "",
-      // Profilbilde
       profilePicture: "",
-      // Tidsstempel
       createdAt: new Date().toISOString(),
     });
 

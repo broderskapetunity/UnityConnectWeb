@@ -1,6 +1,4 @@
-import { db } from "@utils/database";
-import { doc, getDoc, updateDoc, query, where, getDocs, collection, addDoc, deleteDoc } from "firebase/firestore";
-import { getAdminAuth } from "@utils/firebaseAdmin";
+import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
 import sharp from "sharp";
 
 export async function POST(request) {
@@ -59,14 +57,15 @@ export async function POST(request) {
       );
     }
 
-    const userDocRef = doc(db, "members", userId);
-    const userDocSnapshot = await getDoc(userDocRef);
+    const adminDb = getAdminDb();
+    const memberRef = adminDb.collection("members").doc(userId);
+    const memberSnap = await memberRef.get();
 
-    if (!userDocSnapshot.exists()) {
+    if (!memberSnap.exists) {
       throw new Error("Brukerdokument finnes ikke.");
     }
 
-    const userDocData = userDocSnapshot.data();
+    const userDocData = memberSnap.data();
     const currentMail = (userDocData.mail || "").trim().toLowerCase();
 
     // Håndter e-postendring
@@ -74,12 +73,11 @@ export async function POST(request) {
     const emailChanged = normalizedNewMail && normalizedNewMail !== currentMail;
 
     if (emailChanged) {
-      // Sjekk at ny e-post ikke allerede er i bruk av et annet medlem
-      const existingQ = query(
-        collection(db, "members"),
-        where("mail", "==", normalizedNewMail)
-      );
-      const existingSnap = await getDocs(existingQ);
+      // Sjekk at ny e-post ikke allerede er i bruk
+      const existingSnap = await adminDb
+        .collection("members")
+        .where("mail", "==", normalizedNewMail)
+        .get();
       const otherMember = existingSnap.docs.find((d) => d.id !== userId);
       if (otherMember) {
         return new Response(
@@ -101,21 +99,19 @@ export async function POST(request) {
             { status: 500 }
           );
         }
-        // Brukeren har kanskje ikke registrert seg ennå - det er greit
       }
 
       // Oppdater whitelist: fjern gammel, legg til ny
-      const whitelistRef = collection(db, "whitelist");
-      // Fjern gamle oppføringer
       for (const emailToRemove of [currentMail, currentMail.toLowerCase()]) {
-        const wlQ = query(whitelistRef, where("email", "==", emailToRemove));
-        const wlSnap = await getDocs(wlQ);
+        const wlSnap = await adminDb
+          .collection("whitelist")
+          .where("email", "==", emailToRemove)
+          .get();
         for (const wlDoc of wlSnap.docs) {
-          await deleteDoc(doc(db, "whitelist", wlDoc.id));
+          await wlDoc.ref.delete();
         }
       }
-      // Legg til ny
-      await addDoc(whitelistRef, { email: normalizedNewMail });
+      await adminDb.collection("whitelist").add({ email: normalizedNewMail });
     }
 
     // Bildebehandling
@@ -126,12 +122,10 @@ export async function POST(request) {
           profilePicture.replace(/^data:image\/[^;]+;base64,/, ""),
           "base64"
         );
-
         const processedImage = await sharp(imageBuffer)
           .resize(300, 300, { fit: "cover" })
           .jpeg()
           .toBuffer();
-
         processedImageBase64 = `data:image/jpeg;base64,${processedImage.toString("base64")}`;
       } catch (imageError) {
         console.error("Feil ved bildebehandling:", imageError.message);
@@ -189,14 +183,13 @@ export async function POST(request) {
     }
 
     if (boardRole) {
-      const roleQ = query(
-        collection(db, "members"),
-        where("boardRole", "==", boardRole)
-      );
-      const roleSnap = await getDocs(roleQ);
+      const roleSnap = await adminDb
+        .collection("members")
+        .where("boardRole", "==", boardRole)
+        .get();
       for (const docu of roleSnap.docs) {
         if (docu.id !== userId) {
-          await updateDoc(doc(db, "members", docu.id), { boardRole: "" });
+          await docu.ref.update({ boardRole: "" });
         }
       }
     }
@@ -204,11 +197,17 @@ export async function POST(request) {
     updatedData.updatedAt = new Date().toISOString();
     updatedData.updatedBy = editedBySelf ? "self" : "admin";
 
-    await updateDoc(userDocRef, updatedData);
+    await memberRef.update(updatedData);
 
-    return new Response(JSON.stringify({ message: "Profil oppdatert." }), { status: 200 });
+    return new Response(
+      JSON.stringify({ message: "Profil oppdatert." }),
+      { status: 200 }
+    );
   } catch (error) {
     console.error("Feil ved oppdatering:", error.message);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { status: 500 }
+    );
   }
 }

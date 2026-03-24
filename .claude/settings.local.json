@@ -3,7 +3,13 @@
     "allow": [
       "Bash(npx next:*)",
       "Bash(find /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb -type f -name *admin*)",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(head -40 /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/components/*.jsx)",
+      "Bash(grep -r import.*from.*database /c/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb --include=*.js --include=*.jsx --exclude-dir=node_modules --exclude-dir=.next)",
+      "Bash(npm install:*)",
+      "Bash(ls:*)",
+      "Bash(cp C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/logo_white.ico C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/public/favicon.ico)",
+      "Bash(cp C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/logo_white.png C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb/public/logo_white.png)"
     ]
   }
 }

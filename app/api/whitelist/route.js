@@ -1,23 +1,23 @@
-import { db } from "@utils/database";
-import { collection, getDocs } from "firebase/firestore";
+import { getAdminDb } from "@utils/firebaseAdmin";
 
 export async function GET() {
-    try {
-        const whitelistCollection = collection(db, "whitelist");
-        const querySnapshot = await getDocs(whitelistCollection);
+  try {
+    const adminDb = getAdminDb();
+    const snapshot = await adminDb.collection("whitelist").get();
 
-        // Normaliser e-poster til lowercase for konsistent matching
-        const emails = querySnapshot.docs
-            .map(doc => (doc.data().email || "").trim().toLowerCase())
-            .filter(email => email.length > 0);
+    const emails = snapshot.docs
+      .map((doc) => (doc.data().email || "").trim().toLowerCase())
+      .filter((email) => email.length > 0);
 
-        if (!emails.length) {
-            throw new Error("Ingen e-poster funnet i Firestore.");
-        }
-
-        return new Response(JSON.stringify({ emails }), { status: 200 });
-    } catch (error) {
-        console.error("Feil ved henting av e-poster fra Firestore:", error.message);
-        return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    if (!emails.length) {
+      throw new Error("Ingen e-poster funnet i Firestore.");
     }
+
+    return new Response(JSON.stringify({ emails }), { status: 200 });
+  } catch (error) {
+    console.error("Feil ved henting av e-poster:", error.message);
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+    });
+  }
 }

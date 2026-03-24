@@ -1,5 +1,4 @@
-import { db } from "@utils/database";
-import { collection, getDocs } from "firebase/firestore";
+import { getAdminDb } from "@utils/firebaseAdmin";
 
 const BASE_COLUMNS = [
   "id",
@@ -38,9 +37,9 @@ const BASE_COLUMNS = [
   "accountNumber",
   "isAdmin",
   "profilePicture",
-  "row_number_sheet",
   "createdAt",
   "updatedAt",
+  "updatedBy",
 ];
 
 const formatValue = (value) => {
@@ -84,7 +83,8 @@ const buildCsv = (members) => {
 
 export async function GET() {
   try {
-    const snapshot = await getDocs(collection(db, "members"));
+    const adminDb = getAdminDb();
+    const snapshot = await adminDb.collection("members").get();
     const members = snapshot.docs.map((docSnap) => ({
       id: docSnap.id,
       ...docSnap.data(),

@@ -1,32 +1,31 @@
-import { getAdminAuth } from "@utils/firebaseAdmin";
-import { db } from "@utils/database";
-import { collection, query, where, getDocs, updateDoc } from "firebase/firestore";
+import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
 
 export async function POST(req) {
   try {
     const { idToken, emailIndex } = await req.json();
 
     if (!idToken || emailIndex === undefined) {
-      console.error("ID-token eller e-postindeks mangler:", { idToken, emailIndex });
-      return new Response("ID-token eller e-postindeks mangler", { status: 400 });
+      return new Response(
+        JSON.stringify({ error: "ID-token eller e-postindeks mangler" }),
+        { status: 400 }
+      );
     }
 
-    // Verifiser ID-tokenet
     const decodedToken = await getAdminAuth().verifyIdToken(idToken);
-    const uid = decodedToken.uid;
     const email = decodedToken.email?.toLowerCase();
-
-    console.log("Bruker verifisert:", uid);
 
     // Sett registeredAt på medlemsdokumentet
     if (email) {
       try {
-        const q = query(collection(db, "members"), where("mail", "==", email));
-        const snap = await getDocs(q);
+        const adminDb = getAdminDb();
+        const snap = await adminDb
+          .collection("members")
+          .where("mail", "==", email)
+          .get();
         if (!snap.empty) {
           const memberDoc = snap.docs[0];
           if (!memberDoc.data().registeredAt) {
-            await updateDoc(memberDoc.ref, {
+            await memberDoc.ref.update({
               registeredAt: new Date().toISOString(),
             });
           }
@@ -36,9 +35,15 @@ export async function POST(req) {
       }
     }
 
-    return new Response(JSON.stringify({ message: "Verifisering vellykket" }), { status: 200 });
+    return new Response(
+      JSON.stringify({ message: "Verifisering vellykket" }),
+      { status: 200 }
+    );
   } catch (error) {
-    console.error("Feil ved registrering:", error.message, error.stack);
-    return new Response(`Feil ved registrering: ${error.message}`, { status: 500 });
+    console.error("Feil ved registrering:", error.message);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { status: 500 }
+    );
   }
 }

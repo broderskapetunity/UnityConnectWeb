@@ -4,6 +4,9 @@ import RootLayoutClient from "@components/RootLayoutClient";
 export const metadata = {
   title: "Unity",
   description: "Unity main site",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export const viewport = {
