@@ -7,7 +7,7 @@ export const metadata = {
     template: "%s | Unity",
   },
   description: "Broderskapet Unity – Samhold, Akademia og Veldedighet ved NMBU",
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/favicon.png" },
 };
 
 export const viewport = {
