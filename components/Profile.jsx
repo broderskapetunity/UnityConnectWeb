@@ -36,8 +36,8 @@ const Profile = ({ id }) => {
   const fetchData = useCallback(async () => {
     try {
       const response = await fetch(`/api/profile?id=${id}`);
-      if (!response.ok) throw new Error("Kunne ikke hente data fra API");
       const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Kunne ikke hente data fra API");
       if (result.error) throw new Error(result.error);
 
       const processData = (value) =>
