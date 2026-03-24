@@ -1,21 +1,16 @@
 import Image from "next/image";
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedSiteContent } from "@utils/cache";
 
 export const dynamic = 'force-dynamic';
 
 async function getFrontpageContent() {
   try {
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("siteContent").doc("frontpage").get();
-    if (docSnap.exists) {
-      return docSnap.data();
-    }
+    const data = await getCachedSiteContent("frontpage");
+    if (data) return data;
   } catch (error) {
     console.error("Feil ved henting av forsideinnhold:", error);
   }
-  return {
-    heroSubtitle: "Samhold \u2022 Akademia \u2022 Veldedighet",
-  };
+  return { heroSubtitle: "Samhold \u2022 Akademia \u2022 Veldedighet" };
 }
 
 const Home = async () => {

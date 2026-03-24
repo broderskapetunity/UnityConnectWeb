@@ -1,4 +1,5 @@
 import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
+import { revalidateMembers } from "@utils/cache";
 
 async function removeFromWhitelist(adminDb, email) {
   if (!email) return;
@@ -80,6 +81,7 @@ export async function DELETE(request) {
     await deleteAuthUser({ uid: memberUid, email: email || memberEmail });
     await memberRef.delete();
     await removeFromWhitelist(adminDb, email || memberEmail);
+    revalidateMembers();
 
     return new Response(
       JSON.stringify({ message: "Medlem slettet." }),

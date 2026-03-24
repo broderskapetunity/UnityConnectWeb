@@ -1,4 +1,5 @@
 import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
+import { revalidateMembers } from "@utils/cache";
 import sharp from "sharp";
 
 export async function POST(request) {
@@ -198,6 +199,7 @@ export async function POST(request) {
     updatedData.updatedBy = editedBySelf ? "self" : "admin";
 
     await memberRef.update(updatedData);
+    revalidateMembers();
 
     return new Response(
       JSON.stringify({ message: "Profil oppdatert." }),

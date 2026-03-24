@@ -1,4 +1,5 @@
 import { getAdminDb } from "@utils/firebaseAdmin";
+import { revalidateMembers } from "@utils/cache";
 
 export async function POST(req) {
   try {
@@ -88,6 +89,8 @@ export async function POST(req) {
       profilePicture: "",
       createdAt: new Date().toISOString(),
     });
+
+    revalidateMembers();
 
     return new Response(
       JSON.stringify({ message: "Medlem lagt til" }),

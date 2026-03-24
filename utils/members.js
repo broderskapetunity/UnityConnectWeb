@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedAllMembers } from "@utils/cache";
 
 function parseAdmissionNumeric(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;
@@ -9,32 +9,16 @@ function parseAdmissionNumeric(admissionDate) {
   return Infinity;
 }
 
-async function fetchAllMembers() {
-  const adminDb = getAdminDb();
-  const snapshot = await adminDb.collection("members").get();
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-}
-
 export async function getActiveMembers() {
-  const members = await fetchAllMembers();
-  const filtered = members.filter(
-    (m) => m.status && m.status.toLowerCase() === "medlem"
-  );
-  return filtered.sort(
-    (a, b) =>
-      parseAdmissionNumeric(a.admissionDate) -
-      parseAdmissionNumeric(b.admissionDate)
-  );
+  const members = await getCachedAllMembers();
+  return members
+    .filter((m) => m.status && m.status.toLowerCase() === "medlem")
+    .sort((a, b) => parseAdmissionNumeric(a.admissionDate) - parseAdmissionNumeric(b.admissionDate));
 }
 
 export async function getAlumniMembers() {
-  const members = await fetchAllMembers();
-  const filtered = members.filter(
-    (m) => m.status && m.status.toLowerCase() === "alumni"
-  );
-  return filtered.sort(
-    (a, b) =>
-      parseAdmissionNumeric(b.admissionDate) -
-      parseAdmissionNumeric(a.admissionDate)
-  );
+  const members = await getCachedAllMembers();
+  return members
+    .filter((m) => m.status && m.status.toLowerCase() === "alumni")
+    .sort((a, b) => parseAdmissionNumeric(b.admissionDate) - parseAdmissionNumeric(a.admissionDate));
 }

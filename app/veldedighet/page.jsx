@@ -1,6 +1,6 @@
 import Image from "next/image";
 import "@styles/aid.css";
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedSiteContent } from "@utils/cache";
 
 export const dynamic = 'force-dynamic';
 
@@ -13,11 +13,8 @@ const DEFAULTS = {
 
 async function getVeldedighetContent() {
   try {
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("siteContent").doc("veldedighet").get();
-    if (docSnap.exists) {
-      return docSnap.data();
-    }
+    const data = await getCachedSiteContent("veldedighet");
+    if (data) return data;
   } catch (error) {
     console.error("Feil ved henting av veldedighetsinnhold:", error);
   }

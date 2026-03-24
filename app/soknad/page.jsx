@@ -1,15 +1,12 @@
 import "@styles/soknad.css";
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedSiteContent } from "@utils/cache";
 
 export const dynamic = 'force-dynamic';
 
 async function getSoknadContent() {
   try {
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("siteContent").doc("soknad").get();
-    if (docSnap.exists) {
-      return docSnap.data();
-    }
+    const data = await getCachedSiteContent("soknad");
+    if (data) return data;
   } catch (error) {
     console.error("Feil ved henting av søknadsinnhold:", error);
   }

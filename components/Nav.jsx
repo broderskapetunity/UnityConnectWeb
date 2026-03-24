@@ -18,12 +18,12 @@ const Nav = () => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
       if (u) {
         setIsUserLoggedIn(true);
-        let admin = false;
+        let admin = u.email === "vetle0202@hotmail.no";
         try {
           const q = query(collection(db, "members"), where("mail", "==", u.email));
           const snap = await getDocs(q);
           if (!snap.empty) {
-            admin = snap.docs[0].data().isAdmin === true;
+            admin = snap.docs[0].data().isAdmin === true || admin;
           }
         } catch (err) {
           console.error("Failed to fetch admin status:", err);

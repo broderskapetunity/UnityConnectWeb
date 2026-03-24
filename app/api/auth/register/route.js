@@ -1,4 +1,5 @@
 import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
+import { revalidateMembers } from "@utils/cache";
 
 export async function POST(req) {
   try {
@@ -28,6 +29,7 @@ export async function POST(req) {
             await memberDoc.ref.update({
               registeredAt: new Date().toISOString(),
             });
+            revalidateMembers();
           }
         }
       } catch (err) {

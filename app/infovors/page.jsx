@@ -1,15 +1,12 @@
 import "@styles/infovors.css";
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedSiteContent } from "@utils/cache";
 
 export const dynamic = 'force-dynamic';
 
 async function getInfovorsContent() {
   try {
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("siteContent").doc("infovors").get();
-    if (docSnap.exists) {
-      return docSnap.data();
-    }
+    const data = await getCachedSiteContent("infovors");
+    if (data) return data;
   } catch (error) {
     console.error("Feil ved henting av infovors-innhold:", error);
   }

@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedMemberById } from "@utils/cache";
 
 export async function GET(req) {
   try {
@@ -9,20 +9,15 @@ export async function GET(req) {
       throw new Error("ID parameter er påkrevd.");
     }
 
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("members").doc(id).get();
+    const member = await getCachedMemberById(id);
 
-    if (!docSnap.exists) {
+    if (!member) {
       throw new Error(`Ingen data funnet for ID: ${id}`);
     }
-
-    const member = { id: docSnap.id, ...docSnap.data() };
 
     return new Response(JSON.stringify({ member }), { status: 200 });
   } catch (error) {
     console.error("Feil ved henting av profil:", error.message);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-    });
+    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 }

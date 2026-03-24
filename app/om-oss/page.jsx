@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getCachedSiteContent } from "@utils/cache";
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +20,8 @@ function TextWithBreaks({ text }) {
 
 async function getOmOssContent() {
   try {
-    const adminDb = getAdminDb();
-    const docSnap = await adminDb.collection("siteContent").doc("om-oss").get();
-    if (docSnap.exists) {
-      return docSnap.data();
-    }
+    const data = await getCachedSiteContent("om-oss");
+    if (data) return data;
   } catch (error) {
     console.error("Feil ved henting av om-oss-innhold:", error);
   }
