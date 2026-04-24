@@ -19,12 +19,17 @@ const DEFAULTS = {
     "Gevinsten av det arbeidet som har blitt lagt ned og resultatene som er oppnådd gjennom Unity har bidratt til at vi har fått bedre faglige resultater. Samtidig er det utrolig gledelig å se hvordan samholdet har hjulpet mange av våre foreningsmedlemmer til å nå gode jobber i næringslivet etter endt studie. I dag representerer vi flere globale selskaper og organisasjoner som er på toppen av ønskelisten til Norges studenter.\n\nSamholdet mellom tidligere medlemmer (Alumni) gir oss en unik mulighet til å dra nytte av deres erfaringer. Resultatet er at vi blir bedre forberedt på å møte morgendagens utfordringer når vi skal ta en fot utenfor komfortsonen på Ås og inn i realiteten, noe enhver student venter etter endt utdannelse.\n\nDet som gjør oss unike er samholdets synergier av å bygge hverandre opp. Ønsket om å bli bedre på de fagområdene som driver det spesifikke foreningsmedlemmet er essensielt. Hvorvidt det er å bli bedre forberedt på å drive sin gård, starte sin egen virksomhet, eller klatre karrierestigen i næringslivet er irrelevant. Vi mener det er samholdets styrke som er den viktigste driveren for at medlemmene våre ønsker å lykkes med sin lidenskap, og byggesteinen for nettopp det er at kjemien klaffer i gruppa.\n\nI årene som har gått har Broderskapet Unity hatt en stor tilstedeværelse i agrarmetropolen, gjennom UKA barer, revyer, motivasjonsforedrag og andre innslag. Broderskapet Unity har blant annet hatt revyer som, «300», «Glorious Basterds», «Paradise Unity» og «Jubileumsrevy: ALLE HATER UNITY». Samtidig er det lagt ned enorme arbeidsmengder for å gi deltakerne på UKA i Ås en fullverdig utestedsopplevelse med barer som «Sensation White», «The Bank», «Børsen» og «The Jungle». Foreningen arrangerer hvert år en utenlandsreise på høsten og en hyttetur til Filejell i vårsemesteret. I tillegg er vi utrolig stolte over vårt samarbeidsprosjekt med Feminin & Fornem, United Aid som er en veldedighetsorganisasjon stiftet i 2011.",
 };
 
-function TextWithBreaks({ text }) {
-  return text.split("\n").map((line, i, arr) => (
-    <span key={i}>
-      {line}
-      {i < arr.length - 1 && <br />}
-    </span>
+function Paragraphs({ text, dropCap = false }) {
+  const paragraphs = text.split("\n\n");
+  return paragraphs.map((para, i) => (
+    <p key={i} className={dropCap && i === 0 ? "first-paragraph" : ""}>
+      {para.split("\n").map((line, j, arr) => (
+        <span key={j}>
+          {line}
+          {j < arr.length - 1 && <br />}
+        </span>
+      ))}
+    </p>
   ));
 }
 
@@ -43,34 +48,97 @@ const Page = async () => {
   const content = { ...DEFAULTS, ...saved };
 
   return (
-    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden text-white">
+    <>
+      {/* Fixed background image with dark gradient */}
       <div className="fixed inset-0 -z-20">
         <img
           src="/assets/images/backgroundimg_frontpage.avif"
-          alt="Broderskapet Unity samlet utendørs ved NMBU"
+          alt=""
+          aria-hidden="true"
           className="h-full w-full object-cover"
         />
       </div>
-      <div className="absolute inset-0 -z-10 bg-black/40" />
-      <div className="grid max-w-5xl grid-cols-1 gap-10 px-10 md:grid-cols-2 md:gap-24 pt-20 pb-20 mt-20">
-        <article className="mx-auto max-w-xl">
-          <h1 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">
-            Vår historie
+      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/80 via-black/70 to-black/90" />
+      <div className="fixed inset-0 -z-10 bg-[radial-gradient(900px_500px_at_50%_0%,rgba(74,125,198,0.22),transparent_70%)] pointer-events-none" />
+
+      <section className="relative w-full text-white pt-36 pb-24 px-6">
+        {/* Hero headline */}
+        <div className="max-w-5xl mx-auto text-center mb-20 animate-fade-up">
+          <span className="eyebrow">Siden 2005 · NMBU · Ås</span>
+          <span className="divider-gold" />
+          <h1 className="italic-serif text-5xl sm:text-6xl md:text-7xl leading-[1.05]">
+            Vår <span className="gold-text">historie</span>
           </h1>
-          <p className="font-inter font-light leading-loose text-gray-100">
-            <TextWithBreaks text={content.historieText} />
+          <p className="mt-6 text-white/70 text-lg max-w-2xl mx-auto leading-relaxed">
+            En forening født av ambisjonen om noe eget – og av ønsket om å bygge
+            et fellesskap som varer langt forbi studietiden.
           </p>
-        </article>
-        <article className="mx-auto max-w-xl">
-          <h2 className="mb-5 font-serif text-2xl font-normal italic text-gray-300">
-            Resultatet
-          </h2>
-          <p className="font-inter font-light leading-loose text-gray-100">
-            <TextWithBreaks text={content.resultatText} />
+        </div>
+
+        {/* Two-column magazine layout */}
+        <div className="relative max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 animate-fade-up delay-2">
+          <article className="glass-card p-8 sm:p-10 md:p-12 om-article">
+            <span className="eyebrow">Kapittel I</span>
+            <h2 className="italic-serif text-3xl md:text-4xl mt-2 mb-6">
+              Grunnleggelsen
+            </h2>
+            <span className="block h-px w-12 bg-gradient-to-r from-[#6a95d6] to-transparent mb-8" />
+            <div className="om-prose">
+              <Paragraphs text={content.historieText} dropCap />
+            </div>
+          </article>
+
+          <article className="glass-card p-8 sm:p-10 md:p-12 om-article lg:mt-20">
+            <span className="eyebrow">Kapittel II</span>
+            <h2 className="italic-serif text-3xl md:text-4xl mt-2 mb-6">
+              Resultatet
+            </h2>
+            <span className="block h-px w-12 bg-gradient-to-r from-[#6a95d6] to-transparent mb-8" />
+            <div className="om-prose">
+              <Paragraphs text={content.resultatText} />
+            </div>
+          </article>
+        </div>
+
+        {/* Quote / pillar reinforcement */}
+        <div className="relative max-w-3xl mx-auto mt-28 text-center animate-fade-up">
+          <p className="italic-serif text-2xl md:text-3xl leading-snug text-white/90">
+            «Samhold, akademia og veldedighet – våre tre grunnpilarer.»
           </p>
-        </article>
-      </div>
-    </section>
+          <span className="divider-gold mt-6" />
+          <p className="eyebrow text-white/50 mt-2">Broderskapet Unity</p>
+        </div>
+      </section>
+
+      <style>{`
+        .om-prose {
+          font-family: "Inter", sans-serif;
+          color: rgba(255, 255, 255, 0.82);
+          line-height: 1.9;
+          font-weight: 300;
+          font-size: 1rem;
+        }
+        .om-prose p {
+          margin-bottom: 1.2rem;
+        }
+        .om-prose p:last-child {
+          margin-bottom: 0;
+        }
+        .om-prose .first-paragraph::first-letter {
+          font-family: 'Playfair Display', serif;
+          font-style: italic;
+          font-weight: 500;
+          float: left;
+          font-size: 3.8rem;
+          line-height: 0.9;
+          padding: 0.25rem 0.6rem 0 0;
+          background: linear-gradient(135deg, #e4eeff, #6a95d6);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+      `}</style>
+    </>
   );
 };
 

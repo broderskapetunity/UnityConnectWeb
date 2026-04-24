@@ -35,10 +35,20 @@ const InfovorsPage = async () => {
   return (
     <div className="infovors-page">
       <article className="infovors-content">
-        <h1>{content.title}</h1>
+        <span className="infovors-eyebrow">Uforpliktende · Åpent for alle</span>
+        <span className="infovors-divider" />
+        <h1>
+          Broderskapet Unity <span className="gold">inviterer til infovors</span>
+        </h1>
         <p>{content.description}</p>
-        <p>{content.details}</p>
-        <p>Interessert i å søke?</p>
+
+        {content.details && (
+          <div className="info-details">{content.details}</div>
+        )}
+
+        <p style={{ marginTop: "1.5rem", marginBottom: "0.5rem", opacity: 0.85 }}>
+          Interessert i å søke?
+        </p>
         <a className="info-button" href="/soknad">
           Les om søknadsprosessen
         </a>

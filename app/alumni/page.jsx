@@ -25,7 +25,13 @@ const Page = async () => {
   return (
     <section className="members-page">
       <header className="members-header">
+        <span className="eyebrow">Et nettverk for livet</span>
+        <span className="divider-gold" />
         <h1>Alumni</h1>
+        <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
+          Tidligere medlemmer som fortsetter å være en del av broderskapet –
+          gjennom nettverk, mentorskap og fellesskap.
+        </p>
       </header>
       <AlumniList members={members} />
     </section>

@@ -24,7 +24,7 @@ async function getSoknadContent() {
 }
 
 const DEFAULTS = {
-  deadline: "Søndag 07.09.25 kl\u00A023:59",
+  deadline: "Søndag 07.09.25 kl 23:59",
   semester: "HØSTOPPTAK 2025",
   introText:
     "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting som ellers du aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen og sammen oppnår vi bedre resultater! Hvert halvår har vi opptak hvor vi arrangerer uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat DEG!",
@@ -40,36 +40,50 @@ const Page = async () => {
 
   return (
     <div className="soknad-page">
-      <div className="soknad-content">
-        <h1>Ønsker du den ultimate studenttilværelsen?</h1>
-        <p>{content.introText}</p>
-        <p>{content.aboutText}</p>
-        <p>{content.opptakInfo}</p>
-        <h2>Søknad</h2>
-        <ol className="soknad-list">
-          <li>Navn</li>
-          <li>Bilde</li>
-          <li>Alder og fødselsår</li>
-          <li>Studieretning</li>
-          <li>Telefonnummer</li>
-          <li>Hjemsted</li>
-        </ol>
-        <p>Nedenfor er tre veiledende spørsmål som bør besvares i søknaden:</p>
-        <ul className="soknad-questions">
-          <li>Fortell om deg selv og hva dine interesser er.</li>
-          <li>Hvorfor søker du Broderskapet Unity?</li>
-          <li>Hva kommer du til å bidra med som eventuelt medlem av vår forening?</li>
-        </ul>
-        <p>
-          Søknaden din sendes som PDF til
-          <a href="mailto:styret@broderskapetunity.no">
-            {" "}
-            <b>styret@broderskapetunity.no</b>
-          </a>
-        </p>
-        <p>
-          Søknadsfristen for {content.semester} er {content.deadline}!
-        </p>
+      <div className="soknad-wrapper">
+        <header className="soknad-hero">
+          <span className="eyebrow">Opptak · NMBU · {content.semester}</span>
+          <span className="divider-gold" />
+          <h1>
+            Ønsker du den <span className="gold">ultimate studietiden?</span>
+          </h1>
+        </header>
+
+        <div className="soknad-content">
+          <p>{content.introText}</p>
+          <p>{content.aboutText}</p>
+          <p>{content.opptakInfo}</p>
+
+          <h2>Søknaden</h2>
+          <h3>Inkluder følgende informasjon</h3>
+          <ol className="soknad-list">
+            <li>Navn</li>
+            <li>Bilde</li>
+            <li>Alder og fødselsår</li>
+            <li>Studieretning</li>
+            <li>Telefonnummer</li>
+            <li>Hjemsted</li>
+          </ol>
+
+          <h3>Veiledende spørsmål</h3>
+          <ul className="soknad-questions">
+            <li>Fortell om deg selv og hva dine interesser er.</li>
+            <li>Hvorfor søker du Broderskapet Unity?</li>
+            <li>Hva kommer du til å bidra med som eventuelt medlem av vår forening?</li>
+          </ul>
+
+          <p>
+            Søknaden din sendes som PDF til{" "}
+            <a href="mailto:styret@broderskapetunity.no">
+              <b>styret@broderskapetunity.no</b>
+            </a>
+          </p>
+
+          <p className="soknad-deadline">
+            Søknadsfristen for <strong>{content.semester}</strong> er{" "}
+            <strong>{content.deadline}</strong>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -26,18 +26,15 @@ const InstagramEmbed = () => {
   }, []);
 
   return (
-    <section className="w-full bg-neutral-950 py-16 px-6 text-white">
-      <div className="max-w-3xl mx-auto flex flex-col items-center gap-8">
-        <div className="flex items-center gap-3">
-          <Image
-            src="/assets/icons/instagram.svg"
-            alt=""
-            width={28}
-            height={28}
-            className="object-contain invert"
-          />
-          <h2 className="text-xl font-semibold tracking-wide">
-            Siste fra Instagram
+    <section className="relative w-full py-24 px-6 text-white overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(800px_450px_at_50%_20%,rgba(74,125,198,0.14),transparent_70%)] pointer-events-none" />
+
+      <div className="relative max-w-3xl mx-auto flex flex-col items-center gap-10">
+        <div className="text-center">
+          <span className="eyebrow">@broderskapetunity</span>
+          <span className="divider-gold" />
+          <h2 className="italic-serif text-3xl sm:text-4xl md:text-5xl leading-tight">
+            Siste fra <span className="gold-text">Instagram</span>
           </h2>
         </div>
 
@@ -46,15 +43,15 @@ const InstagramEmbed = () => {
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative block w-full rounded-xl border border-white/10 hover:border-white/30 transition-colors bg-neutral-900"
+          className="relative block w-full rounded-2xl border border-white/10 hover:border-[#6a95d6]/50 transition-all duration-500 bg-neutral-950 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] hover:shadow-[0_30px_70px_-15px_rgba(74,125,198,0.35)]"
           style={{
             height: `${(520 * scale)}px`,
             overflow: "hidden",
           }}
         >
           {!loaded && (
-            <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-900">
-              <div className="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950">
+              <div className="w-8 h-8 border-2 border-[#6a95d6]/30 border-t-[#a9c4f2] rounded-full animate-spin" />
             </div>
           )}
           <iframe
@@ -75,21 +72,21 @@ const InstagramEmbed = () => {
             title="Siste Instagram-innlegg fra Broderskapet Unity"
             onLoad={() => setLoaded(true)}
           />
-          <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-neutral-950 to-transparent z-10" />
+          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-neutral-950 to-transparent z-10" />
         </Link>
 
         <Link
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 transition-colors px-6 py-3 rounded-full text-sm font-medium"
+          className="gold-btn"
         >
           <Image
-            src="/assets/icons/instagram.svg"
+            src="/assets/icons/instagram-white.svg"
             alt=""
             width={18}
             height={18}
-            className="object-contain invert"
+            className="object-contain"
           />
           Følg @broderskapetunity
         </Link>

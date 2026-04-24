@@ -1,13 +1,14 @@
 'use client';
 import MainNav from '@components/MainNav';
+import SiteFooter from '@components/SiteFooter';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 const RootLayoutClient = ({ children }) => {
   const pathname = usePathname();
   const isConnect = pathname.startsWith('/connect');
-  const isWidePage = pathname === '/' || pathname === '/om-oss';
   const showNav = !isConnect;
+  const showFooter = !isConnect;
 
   useEffect(() => {
     document.body.classList.toggle('connect-body', isConnect);
@@ -16,7 +17,8 @@ const RootLayoutClient = ({ children }) => {
   return (
     <>
       {showNav && <MainNav />}
-      <main className={`app ${isWidePage ? 'home-app' : ''}`}>{children}</main>
+      <main className={isConnect ? 'app' : 'home-app'}>{children}</main>
+      {showFooter && <SiteFooter />}
     </>
   );
 };

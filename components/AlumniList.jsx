@@ -11,7 +11,7 @@ const AlumniList = ({ members = [] }) => {
         {displayedMembers.map((m) => {
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
           const socialLink = m.instagram || m.facebook;
-          const socialIcon = m.instagram ? "/assets/icons/instagram.svg" : "/assets/icons/facebook.svg";
+          const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
           return (
             <div key={m.id} className="member-card">
               <img

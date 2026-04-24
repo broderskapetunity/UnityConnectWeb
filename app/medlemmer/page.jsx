@@ -41,8 +41,14 @@ const Page = async () => {
   return (
     <section className="members-page">
       <header className="members-header">
-        <h1>Styret og medlemmer</h1>
+        <span className="eyebrow">Ansiktene bak Unity</span>
+        <span className="divider-gold" />
+        <h1>Styret</h1>
+        <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
+          Det operative teamet som driver foreningen fremover dette semesteret.
+        </p>
       </header>
+
       <div className="board-container" role="list" aria-label="Styremedlemmer i Broderskapet Unity">
         {boardRoles.map(({ role, className }) => {
           const m = getMemberByRole(role);
@@ -50,7 +56,7 @@ const Page = async () => {
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
           const socialLink = m.instagram || m.facebook;
           const socialLabel = m.instagram ? "Instagram" : "Facebook";
-          const socialIcon = m.instagram ? "/assets/icons/instagram.svg" : "/assets/icons/facebook.svg";
+          const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
           return (
             <div key={role} className={`member-card ${className}`} role="listitem">
               <img
@@ -62,29 +68,32 @@ const Page = async () => {
                 decoding="async"
               />
               <div className="name">{m.firstName} {m.lastName}</div>
+              {m.boardRole && <div className="role">{m.boardRole}</div>}
+              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {m.study && <div className="info">Studerer: {m.study}</div>}
+              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
               {socialLink && (
                 <a className="social-link" href={socialLink} target="_blank" rel="noopener noreferrer" aria-label={`${m.firstName} på ${socialLabel}`}>
                   <img src={socialIcon} alt="" aria-hidden="true" />
                 </a>
               )}
-              {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Årskull: {birthYear}</div>}
-              {m.study && <div className="info">Studerer: {m.study}</div>}
-              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
             </div>
           );
         })}
       </div>
 
-      <h2 className="members-header" style={{ marginTop: 0 }}>
-        <span style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontWeight: 400, fontSize: "4rem" }}>Medlemmer</span>
-      </h2>
+      <header className="members-section-title">
+        <span className="eyebrow">Medlemmer</span>
+        <span className="divider-gold" />
+        <h2>Medlemmer</h2>
+      </header>
+
       <div className="members-container" role="list" aria-label="Medlemmer i Broderskapet Unity">
         {otherMembers.map((m) => {
           const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
           const socialLink = m.instagram || m.facebook;
           const socialLabel = m.instagram ? "Instagram" : "Facebook";
-          const socialIcon = m.instagram ? "/assets/icons/instagram.svg" : "/assets/icons/facebook.svg";
+          const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
           return (
             <div key={m.id} className="member-card" role="listitem">
               <img
@@ -96,15 +105,15 @@ const Page = async () => {
                 decoding="async"
               />
               <div className="name">{m.firstName} {m.lastName}</div>
+              {m.boardRole && <div className="role">{m.boardRole}</div>}
+              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {m.study && <div className="info">Studerer: {m.study}</div>}
+              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
               {socialLink && (
                 <a className="social-link" href={socialLink} target="_blank" rel="noopener noreferrer" aria-label={`${m.firstName} på ${socialLabel}`}>
                   <img src={socialIcon} alt="" width={24} height={24} loading="lazy" decoding="async" aria-hidden="true" />
                 </a>
               )}
-              {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Årskull: {birthYear}</div>}
-              {m.study && <div className="info">Studerer: {m.study}</div>}
-              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
             </div>
           );
         })}

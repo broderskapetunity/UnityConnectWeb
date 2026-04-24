@@ -43,8 +43,8 @@ const Page = async () => {
     <section className="aid-page">
       <header className="aid-header">
         <Image
-          src="/assets/images/logo_black.svg"
-          alt="Broderskapet Unity logo i svart"
+          src="/assets/images/logo_white.png"
+          alt="Broderskapet Unity logo"
           width={120}
           height={120}
           className="aid-logo"
@@ -58,9 +58,16 @@ const Page = async () => {
           className="aid-logo aid-logo-ff"
         />
       </header>
+
+      <div className="aid-eyebrow-wrap">
+        <span className="eyebrow">Studentdrevet veldedighet · NMBU · Over 130 000 kr årlig</span>
+        <span className="divider-gold" />
+      </div>
+
       <article className="aid-content">
-        <h2 className="aid-eyebrow">
-          UnitedAid – Studentdrevet veldedighet med stor gjennomslagskraft
+        <span className="aid-eyebrow">Hvem er vi</span>
+        <h2 className="aid-subtitle" style={{ marginTop: 0 }}>
+          Studentdrevet veldedighet med stor gjennomslagskraft
         </h2>
         <div className="aid-text">
           <Paragraphs text={content.mainText} />
@@ -77,29 +84,26 @@ const Page = async () => {
           </ul>
           <p>
             Følg oss gjerne på{" "}
-            <b>
-              <a
-                href="https://www.facebook.com/UnitedAid.NMBU"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Facebook↗
-              </a>
-            </b>{" "}
+            <a
+              href="https://www.facebook.com/UnitedAid.NMBU"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Facebook ↗
+            </a>{" "}
             og{" "}
-            <b>
-              <a
-                href="https://www.instagram.com/unitedaid_nmbu/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Instagram↗
-              </a>
-            </b>{" "}
-            for å se hva vi jobber med!
+            <a
+              href="https://www.instagram.com/unitedaid_nmbu/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Instagram ↗
+            </a>{" "}
+            for å se hva vi jobber med.
           </p>
         </div>
       </article>
+
       <div className="aid-logos">
         <Image
           src="/assets/images/UnitedAid_logo.avif"
@@ -114,13 +118,14 @@ const Page = async () => {
           height={80}
         />
       </div>
+
       <div className="aid-cta">
         <h2>Bli med og støtt vårt arbeid</h2>
         <a
           href="https://gieffektivt.no"
           target="_blank"
           rel="noopener noreferrer"
-          className="black_btn mt-2"
+          className="gold-btn"
         >
           Gi ditt bidrag
         </a>
