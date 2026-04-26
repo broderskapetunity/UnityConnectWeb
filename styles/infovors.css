@@ -18,7 +18,7 @@
   content: "";
   position: fixed;
   inset: 0;
-  background-image: url("/assets/images/backgroundimg_infovars.avif");
+  background-image: var(--page-bg, url("/assets/images/backgroundimg_infovars.avif"));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

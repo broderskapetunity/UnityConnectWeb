@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
@@ -89,6 +90,9 @@ export async function DELETE(request) {
     }
 
     revalidateMembers();
+    revalidatePath("/medlemmer");
+    revalidatePath("/alumni");
+    revalidatePath("/connect");
 
     return new Response(
       JSON.stringify({ message: "Medlem slettet." }),

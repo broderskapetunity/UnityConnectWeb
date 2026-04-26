@@ -1,5 +1,14 @@
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { getCachedSiteContent, revalidateSiteContent } from "@utils/cache";
+
+const PAGE_TO_PATH = {
+  frontpage: "/",
+  "om-oss": "/om-oss",
+  veldedighet: "/veldedighet",
+  infovors: "/infovors",
+  soknad: "/soknad",
+};
 
 // GET - Hent innhold for en bestemt side
 export async function GET(request) {
@@ -58,6 +67,8 @@ export async function POST(request) {
     if (error) throw new Error(error.message);
 
     revalidateSiteContent();
+    const path = PAGE_TO_PATH[page];
+    if (path) revalidatePath(path);
 
     return new Response(
       JSON.stringify({ message: "Innhold oppdatert" }),

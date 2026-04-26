@@ -43,16 +43,20 @@ async function getOmOssContent() {
   return {};
 }
 
+const DEFAULT_BG = "/assets/images/backgroundimg_frontpage.avif";
+
 const Page = async () => {
   const saved = await getOmOssContent();
   const content = { ...DEFAULTS, ...saved };
+  const bgImage = content.bgImage || DEFAULT_BG;
 
   return (
     <>
       {/* Fixed background image with dark gradient */}
       <div className="fixed inset-0 -z-20">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/images/backgroundimg_frontpage.avif"
+          src={bgImage}
           alt=""
           aria-hidden="true"
           className="h-full w-full object-cover"

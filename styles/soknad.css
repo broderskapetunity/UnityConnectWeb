@@ -17,7 +17,7 @@
   content: "";
   position: fixed;
   inset: 0;
-  background-image: url("/assets/images/image_soknad.avif");
+  background-image: var(--page-bg, url("/assets/images/image_soknad.avif"));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

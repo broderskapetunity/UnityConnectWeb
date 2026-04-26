@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const DEFAULTS = {
   infovors: {
@@ -11,7 +11,7 @@ const DEFAULTS = {
   },
   soknad: {
     semester: "HØSTOPPTAK 2025",
-    deadline: "Søndag 07.09.25 kl 23:59",
+    deadline: "Søndag 07.09.25 kl 23:59",
     introText:
       "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting du ellers aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen, og sammen oppnår vi bedre resultater. Hver høst arrangerer vi uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat deg.",
     aboutText:
@@ -21,6 +21,8 @@ const DEFAULTS = {
   },
   frontpage: {
     heroSubtitle: "Samhold • Akademia • Veldedighet",
+    heroImage: "",
+    heroImagePath: "",
   },
   "om-oss": {
     historieText:
@@ -36,11 +38,56 @@ const DEFAULTS = {
   },
 };
 
+const bgField = (defaultPreview, helpExtra = "") => ({
+  name: "bgImage",
+  label: "Bakgrunnsbilde",
+  type: "image",
+  preset: "hero",
+  pathField: "bgImagePath",
+  defaultPreview,
+  help: `Vises som bakgrunn på siden. ${helpExtra}Anbefalt 2400×1600 eller større. Maks 8 MB.`,
+});
+
 const PAGES = [
+  {
+    key: "frontpage",
+    label: "Forsiden",
+    fields: [
+      {
+        name: "heroImage",
+        label: "Bakgrunnsbilde (hero)",
+        type: "image",
+        preset: "hero",
+        pathField: "heroImagePath",
+        defaultPreview: "/assets/images/backgroundimg_frontpage.avif",
+        help: "Vises bak hovedteksten på forsiden. Anbefalt 2400×1600 eller større. Maks 8 MB.",
+      },
+      { name: "heroSubtitle", label: "Hero undertekst", type: "text" },
+    ],
+  },
+  {
+    key: "om-oss",
+    label: "Om oss",
+    fields: [
+      bgField("/assets/images/backgroundimg_frontpage.avif"),
+      { name: "historieText", label: "Vår historie", type: "textarea" },
+      { name: "resultatText", label: "Resultatet", type: "textarea" },
+    ],
+  },
+  {
+    key: "veldedighet",
+    label: "Veldedighet",
+    fields: [
+      bgField("/assets/images/UnitedAid_background_img.avif"),
+      { name: "mainText", label: "Hovedtekst (UnitedAid)", type: "textarea" },
+      { name: "partnerText", label: "Samarbeidspartner (Gi Effektivt)", type: "textarea" },
+    ],
+  },
   {
     key: "infovors",
     label: "Infovors",
     fields: [
+      bgField("/assets/images/backgroundimg_infovars.avif"),
       { name: "title", label: "Tittel", type: "text" },
       { name: "description", label: "Beskrivelse", type: "textarea" },
       { name: "details", label: "Detaljer (dato, sted, klokkeslett)", type: "textarea" },
@@ -50,6 +97,7 @@ const PAGES = [
     key: "soknad",
     label: "Søknad",
     fields: [
+      bgField("/assets/images/image_soknad.avif"),
       { name: "semester", label: "Semester (f.eks. HØSTOPPTAK 2025)", type: "text" },
       { name: "deadline", label: "Søknadsfrist", type: "text" },
       { name: "introText", label: "Introduksjonstekst", type: "textarea" },
@@ -57,28 +105,334 @@ const PAGES = [
       { name: "opptakInfo", label: "Opptaksinformasjon", type: "textarea" },
     ],
   },
-  {
-    key: "om-oss",
-    label: "Om oss",
-    fields: [
-      { name: "historieText", label: "Vår historie", type: "textarea" },
-      { name: "resultatText", label: "Resultatet", type: "textarea" },
-    ],
-  },
-  {
-    key: "veldedighet",
-    label: "Veldedighet",
-    fields: [
-      { name: "mainText", label: "Hovedtekst (UnitedAid)", type: "textarea" },
-      { name: "partnerText", label: "Samarbeidspartner (Gi Effektivt)", type: "textarea" },
-    ],
-  },
-  {
-    key: "frontpage",
-    label: "Forsiden",
-    fields: [{ name: "heroSubtitle", label: "Hero undertekst", type: "text" }],
-  },
 ];
+
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+
+const ImageField = ({ field, value, previousPath, onChange }) => {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const dragCounter = useRef(0);
+  const inputRef = useRef(null);
+
+  const handleFile = async (file) => {
+    if (!file) return;
+    setError("");
+
+    if (!file.type.startsWith("image/")) {
+      setError("Filen må være et bilde.");
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setError("Bildet er for stort. Maks 8 MB.");
+      return;
+    }
+
+    setUploading(true);
+    try {
+      // Komprimer på klientsiden hvis bildet er stort, så vi ikke smeller mot
+      // serverless-grensen på Vercel (~4.5 MB).
+      const dataUrl = await readAndMaybeResize(file);
+
+      const resp = await fetch("/api/admin/upload-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataUrl,
+          filename: file.name,
+          preset: field.preset || "default",
+          previousPath: previousPath || null,
+        }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) {
+        throw new Error(json.error || "Opplasting feilet.");
+      }
+      onChange({ url: json.url, path: json.path });
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "Opplasting feilet.");
+    } finally {
+      setUploading(false);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  };
+
+  const onDragEnter = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (uploading) return;
+    dragCounter.current += 1;
+    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
+      setIsDraggingOver(true);
+    }
+  };
+
+  const onDragLeave = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounter.current -= 1;
+    if (dragCounter.current <= 0) {
+      dragCounter.current = 0;
+      setIsDraggingOver(false);
+    }
+  };
+
+  const onDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const onDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounter.current = 0;
+    setIsDraggingOver(false);
+    if (uploading) return;
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleFile(file);
+  };
+
+  const previewSrc = value || field.defaultPreview || "";
+
+  return (
+    <div>
+      <div
+        onDragEnter={onDragEnter}
+        onDragLeave={onDragLeave}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        onClick={() => !uploading && inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !uploading) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        style={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: "16 / 9",
+          borderRadius: 14,
+          overflow: "hidden",
+          border: isDraggingOver
+            ? "2px dashed rgba(169, 196, 242, 0.85)"
+            : "1px dashed rgba(255, 255, 255, 0.18)",
+          marginBottom: 12,
+          background: "#000",
+          cursor: uploading ? "wait" : "pointer",
+          transition: "border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease",
+          transform: isDraggingOver ? "scale(1.005)" : "scale(1)",
+          boxShadow: isDraggingOver
+            ? "0 0 0 6px rgba(74, 125, 198, 0.18), 0 25px 50px -15px rgba(0,0,0,0.55)"
+            : "0 10px 30px -15px rgba(0,0,0,0.5)",
+        }}
+      >
+        {previewSrc && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={previewSrc}
+            alt={field.label}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+              opacity: isDraggingOver ? 0.35 : 1,
+              transition: "opacity 0.25s ease",
+            }}
+          />
+        )}
+
+        {/* Drag-overlay / klikk-for-å-velge */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+            color: "#d6e4ff",
+            background: isDraggingOver
+              ? "rgba(15, 27, 56, 0.55)"
+              : "linear-gradient(180deg, rgba(15,27,56,0) 0%, rgba(15,27,56,0.55) 100%)",
+            transition: "background 0.25s ease, opacity 0.25s ease",
+            opacity: isDraggingOver ? 1 : previewSrc ? 0 : 1,
+            pointerEvents: "none",
+          }}
+        >
+          <svg
+            width="38"
+            height="38"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span
+            style={{
+              fontSize: 12,
+              letterSpacing: "0.22em",
+              textTransform: "uppercase",
+              fontWeight: 500,
+            }}
+          >
+            {isDraggingOver ? "Slipp for å laste opp" : "Klikk eller dra inn et bilde"}
+          </span>
+        </div>
+
+        {!value && previewSrc && !isDraggingOver && (
+          <span
+            style={{
+              position: "absolute",
+              top: 8,
+              left: 8,
+              padding: "4px 10px",
+              background: "rgba(11,16,29,0.75)",
+              border: "1px solid rgba(169,196,242,0.25)",
+              borderRadius: 999,
+              fontSize: 11,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "#a9c4f2",
+              pointerEvents: "none",
+            }}
+          >
+            Standardbilde
+          </span>
+        )}
+
+        {uploading && (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "rgba(11,16,29,0.7)",
+              backdropFilter: "blur(2px)",
+              gap: 12,
+              color: "#d6e4ff",
+            }}
+          >
+            <span className="inline-block w-7 h-7 border-2 border-white/30 border-t-white/90 rounded-full animate-spin" />
+            <span style={{ fontSize: 13, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+              Laster opp...
+            </span>
+          </div>
+        )}
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept="image/*"
+          style={{ display: "none" }}
+          disabled={uploading}
+          onChange={(e) => handleFile(e.target.files?.[0])}
+        />
+      </div>
+
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <button
+          type="button"
+          className="edit-pick-btn"
+          disabled={uploading}
+          onClick={() => inputRef.current?.click()}
+        >
+          {uploading ? "Laster opp..." : value ? "Bytt bilde" : "Velg bilde"}
+        </button>
+        {value && !uploading && (
+          <button
+            type="button"
+            className="btn-ghost"
+            style={{ padding: "8px 16px", fontSize: "0.7rem" }}
+            onClick={() => onChange({ url: "", path: "" })}
+          >
+            Bruk standardbilde
+          </button>
+        )}
+      </div>
+
+      {field.help && (
+        <p
+          style={{
+            marginTop: 10,
+            fontSize: 12,
+            color: "rgba(255,255,255,0.45)",
+            lineHeight: 1.5,
+          }}
+        >
+          {field.help}
+        </p>
+      )}
+      {error && (
+        <p className="admin-callout" style={{ marginTop: 10 }}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
+
+// Klient-side resize hvis bildet er over ~3 MB. Returnerer en data-URL.
+async function readAndMaybeResize(file) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  // Hvis bildet er lite nok, send som det er
+  if (file.size < 3 * 1024 * 1024) return dataUrl;
+
+  // Komprimer ved å skalere ned til maks 3000 px på lengste side
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 3000;
+      let { width, height } = img;
+      if (width > max || height > max) {
+        const scale = Math.min(max / width, max / height);
+        width = Math.round(width * scale);
+        height = Math.round(height * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(dataUrl);
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        },
+        "image/jpeg",
+        0.9
+      );
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
 const AdminContentEditor = () => {
   const [activePage, setActivePage] = useState("infovors");
@@ -133,7 +487,7 @@ const AdminContentEditor = () => {
         const data = await res.json();
         throw new Error(data.error || "Feil ved lagring");
       }
-      setMessage("Innholdet er lagret. Endringer vises innen 5 minutter.");
+      setMessage("Innholdet er lagret. Endringer er live umiddelbart.");
       setMessageType("success");
     } catch (err) {
       setMessage(`Feil: ${err.message}`);
@@ -159,8 +513,8 @@ const AdminContentEditor = () => {
           lineHeight: 1.6,
         }}
       >
-        Endre teksten som vises på de offentlige sidene. Endringene blir synlige
-        innen 5 minutter.
+        Endre innholdet som vises på de offentlige sidene. Endringer blir
+        synlige med en gang du lagrer.
       </div>
 
       <div className="admin-chip-row" style={{ marginBottom: 18 }}>
@@ -199,6 +553,19 @@ const AdminContentEditor = () => {
                   className="edit-input"
                   rows={7}
                   style={{ minHeight: 140, fontFamily: "inherit", lineHeight: 1.6 }}
+                />
+              ) : field.type === "image" ? (
+                <ImageField
+                  field={field}
+                  value={formData[field.name] || ""}
+                  previousPath={field.pathField ? formData[field.pathField] : null}
+                  onChange={({ url, path }) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      [field.name]: url,
+                      ...(field.pathField ? { [field.pathField]: path } : {}),
+                    }))
+                  }
                 />
               ) : (
                 <input

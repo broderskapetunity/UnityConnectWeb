@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
@@ -50,6 +51,9 @@ export async function POST(req) {
             .update(updates)
             .eq("id", member.id);
           revalidateMembers();
+          revalidatePath("/medlemmer");
+          revalidatePath("/alumni");
+          revalidatePath("/connect");
         }
       } catch (err) {
         console.error("Kunne ikke sette registeredAt:", err);

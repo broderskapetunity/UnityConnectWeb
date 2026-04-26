@@ -19,7 +19,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url("/assets/images/UnitedAid_background_img.avif");
+  background-image: var(--page-bg, url("/assets/images/UnitedAid_background_img.avif"));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
@@ -67,6 +68,9 @@ export async function POST(req) {
     if (memberError) throw new Error(memberError.message);
 
     revalidateMembers();
+    revalidatePath("/medlemmer");
+    revalidatePath("/alumni");
+    revalidatePath("/connect");
 
     return new Response(
       JSON.stringify({ message: "Medlem lagt til" }),

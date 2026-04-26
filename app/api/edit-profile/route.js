@@ -1,6 +1,15 @@
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 import sharp from "sharp";
+
+function revalidateMemberRelatedPaths(memberId) {
+  revalidateMembers();
+  revalidatePath("/medlemmer");
+  revalidatePath("/alumni");
+  revalidatePath("/connect");
+  if (memberId) revalidatePath(`/connect/profile/${memberId}`);
+}
 
 const PROFILE_FIELDS = [
   "firstName",
@@ -205,7 +214,7 @@ export async function POST(request) {
       );
     }
 
-    revalidateMembers();
+    revalidateMemberRelatedPaths(userId);
 
     return new Response(
       JSON.stringify({ message: "Profil oppdatert." }),

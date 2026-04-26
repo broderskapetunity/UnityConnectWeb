@@ -5,6 +5,8 @@ import InstagramEmbed from "@components/InstagramEmbed";
 
 export const dynamic = "force-dynamic";
 
+const DEFAULT_HERO_IMAGE = "/assets/images/backgroundimg_frontpage.avif";
+
 async function getFrontpageContent() {
   try {
     const data = await getCachedSiteContent("frontpage");
@@ -17,6 +19,7 @@ async function getFrontpageContent() {
 
 const Home = async () => {
   const content = await getFrontpageContent();
+  const heroImage = content.heroImage || DEFAULT_HERO_IMAGE;
 
   const pillars = [
     {
@@ -41,7 +44,7 @@ const Home = async () => {
       {/* === Hero === */}
       <section className="relative mt-0 flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-white">
         <Image
-          src="/assets/images/backgroundimg_frontpage.avif"
+          src={heroImage}
           alt="Broderskapet Unity-medlemmer samlet på fellesarrangement"
           fill
           className="object-cover animate-zoom-in"

@@ -37,9 +37,12 @@ const DEFAULTS = {
 const Page = async () => {
   const saved = await getSoknadContent();
   const content = { ...DEFAULTS, ...saved };
+  const bgStyle = content.bgImage
+    ? { "--page-bg": `url("${content.bgImage}")` }
+    : undefined;
 
   return (
-    <div className="soknad-page">
+    <div className="soknad-page" style={bgStyle}>
       <div className="soknad-wrapper">
         <header className="soknad-hero">
           <span className="eyebrow">Opptak · NMBU · {content.semester}</span>

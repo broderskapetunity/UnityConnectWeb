@@ -38,9 +38,12 @@ function Paragraphs({ text }) {
 const Page = async () => {
   const saved = await getVeldedighetContent();
   const content = { ...DEFAULTS, ...saved };
+  const bgStyle = content.bgImage
+    ? { "--page-bg": `url("${content.bgImage}")` }
+    : undefined;
 
   return (
-    <section className="aid-page">
+    <section className="aid-page" style={bgStyle}>
       <header className="aid-header">
         <h1 className="aid-title">United Aid</h1>
         <div className="aid-header-logos">

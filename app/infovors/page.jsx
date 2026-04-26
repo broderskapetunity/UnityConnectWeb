@@ -31,9 +31,12 @@ async function getInfovorsContent() {
 
 const InfovorsPage = async () => {
   const content = await getInfovorsContent();
+  const bgStyle = content.bgImage
+    ? { "--page-bg": `url("${content.bgImage}")` }
+    : undefined;
 
   return (
-    <div className="infovors-page">
+    <div className="infovors-page" style={bgStyle}>
       <article className="infovors-content">
         <span className="infovors-eyebrow">Uforpliktende · Åpent for alle</span>
         <span className="infovors-divider" />
