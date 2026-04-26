@@ -52,17 +52,13 @@ const Page = async () => {
 
   return (
     <>
-      {/* Fixed background image with dark gradient */}
-      <div className="fixed inset-0 -z-20">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={bgImage}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full object-cover"
-        />
-      </div>
-      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/80 via-black/70 to-black/90" />
+      {/* Fast bakgrunnsbilde med subtilt fargefilter */}
+      <div
+        className="om-bg"
+        style={{ "--page-bg": `url("${bgImage}")` }}
+        aria-hidden="true"
+      />
+      <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/55 to-black/85" />
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(900px_500px_at_50%_0%,rgba(74,125,198,0.22),transparent_70%)] pointer-events-none" />
 
       <section className="relative w-full text-white pt-36 pb-24 px-6">
@@ -104,6 +100,22 @@ const Page = async () => {
       </section>
 
       <style>{`
+        .om-bg {
+          position: fixed;
+          inset: 0;
+          z-index: -2;
+          background-image: var(--page-bg);
+          background-size: cover;
+          background-position: center;
+          background-repeat: no-repeat;
+          background-attachment: fixed;
+          filter: brightness(0.55) blur(2px);
+        }
+        @media (max-width: 640px) {
+          .om-bg {
+            background-attachment: scroll;
+          }
+        }
         .om-prose {
           font-family: "Inter", sans-serif;
           color: rgba(255, 255, 255, 0.82);
