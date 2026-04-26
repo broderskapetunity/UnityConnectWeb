@@ -42,25 +42,27 @@ const Page = async () => {
   return (
     <section className="aid-page">
       <header className="aid-header">
-        <Image
-          src="/assets/images/logo_white.png"
-          alt="Broderskapet Unity logo"
-          width={120}
-          height={120}
-          className="aid-logo"
-        />
         <h1 className="aid-title">United Aid</h1>
-        <Image
-          src="/assets/images/feminin_forenem_logo.png"
-          alt="Feminin og Fornem studentforening logo"
-          width={120}
-          height={120}
-          className="aid-logo aid-logo-ff"
-        />
+        <div className="aid-header-logos">
+          <Image
+            src="/assets/images/logo_white.png"
+            alt="Broderskapet Unity logo"
+            width={120}
+            height={120}
+            className="aid-logo"
+          />
+          <Image
+            src="/assets/images/feminin_forenem_logo.png"
+            alt="Feminin og Fornem studentforening logo"
+            width={120}
+            height={120}
+            className="aid-logo aid-logo-ff"
+          />
+        </div>
       </header>
 
       <div className="aid-eyebrow-wrap">
-        <span className="eyebrow">Studentdrevet veldedighet · NMBU · Over 130 000 kr årlig</span>
+        <span className="eyebrow">Studentdrevet veldedighet · NMBU</span>
         <span className="divider-gold" />
       </div>
 

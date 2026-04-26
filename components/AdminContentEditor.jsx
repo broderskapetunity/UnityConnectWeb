@@ -11,16 +11,16 @@ const DEFAULTS = {
   },
   soknad: {
     semester: "HØSTOPPTAK 2025",
-    deadline: "Søndag 07.09.25 kl\u00A023:59",
+    deadline: "Søndag 07.09.25 kl 23:59",
     introText:
-      "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting som ellers du aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen og sammen oppnår vi bedre resultater! Hvert halvår har vi opptak hvor vi arrangerer uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat DEG!",
+      "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting du ellers aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen, og sammen oppnår vi bedre resultater. Hver høst arrangerer vi uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat deg.",
     aboutText:
       "Broderskapet Unity er studentforeningen for deg som vil oppleve den ultimate studietilværelsen. Gjennom våre tre grunnpilarer – samhold, akademia og veldedighet – kan vi garantere at dine år ved Norges miljø- og biovitenskapelige universitet ikke bare blir et minne for livet, men også at du blir bedre rustet for tiden etter studiet. Som medlem vil du knytte nære relasjoner til arbeidslivet og være en del av et fantastisk felleskap som gjør mye gøy sammen.",
     opptakInfo:
-      "Broderskapet Unity har opptak to ganger i året, et ved høstsemesteret og et ved vårsemesteret. Følg vår Instagram for mer informasjon.",
+      "Broderskapet Unity har opptak én gang i året, ved oppstart av høstsemesteret. Følg oss på Instagram for mer informasjon.",
   },
   frontpage: {
-    heroSubtitle: "Samhold \u2022 Akademia \u2022 Veldedighet",
+    heroSubtitle: "Samhold • Akademia • Veldedighet",
   },
   "om-oss": {
     historieText:
@@ -51,7 +51,7 @@ const PAGES = [
     label: "Søknad",
     fields: [
       { name: "semester", label: "Semester (f.eks. HØSTOPPTAK 2025)", type: "text" },
-      { name: "deadline", label: "Søknadsfrist (f.eks. Søndag 07.09.25 kl 23:59)", type: "text" },
+      { name: "deadline", label: "Søknadsfrist", type: "text" },
       { name: "introText", label: "Introduksjonstekst", type: "textarea" },
       { name: "aboutText", label: "Om foreningen", type: "textarea" },
       { name: "opptakInfo", label: "Opptaksinformasjon", type: "textarea" },
@@ -76,9 +76,7 @@ const PAGES = [
   {
     key: "frontpage",
     label: "Forsiden",
-    fields: [
-      { name: "heroSubtitle", label: "Hero undertekst", type: "text" },
-    ],
+    fields: [{ name: "heroSubtitle", label: "Hero undertekst", type: "text" }],
   },
 ];
 
@@ -88,6 +86,7 @@ const AdminContentEditor = () => {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
 
   useEffect(() => {
     const fetchContent = async () => {
@@ -112,7 +111,8 @@ const AdminContentEditor = () => {
         setFormData(merged);
       } catch {
         setFormData(DEFAULTS[activePage] || {});
-        setMessage("Kunne ikke hente innhold, viser standardverdier.");
+        setMessage("Kunne ikke hente innhold. Viser standardverdier.");
+        setMessageType("error");
       } finally {
         setLoading(false);
       }
@@ -133,9 +133,11 @@ const AdminContentEditor = () => {
         const data = await res.json();
         throw new Error(data.error || "Feil ved lagring");
       }
-      setMessage("Innhold lagret!");
+      setMessage("Innholdet er lagret. Endringer vises innen 5 minutter.");
+      setMessageType("success");
     } catch (err) {
       setMessage(`Feil: ${err.message}`);
+      setMessageType("error");
     } finally {
       setSaving(false);
     }
@@ -145,17 +147,29 @@ const AdminContentEditor = () => {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-black mb-4">Rediger sideinnhold</h2>
-      <p className="text-sm text-gray-500 mb-4">
-        Endre teksten som vises på de offentlige sidene. Endringene blir synlige innen 5 minutter.
-      </p>
-      <div className="flex gap-2 mb-4 flex-wrap">
+      <div
+        style={{
+          marginBottom: 18,
+          padding: 14,
+          background: "rgba(74, 125, 198, 0.06)",
+          border: "1px solid rgba(169, 196, 242, 0.18)",
+          borderRadius: 12,
+          color: "rgba(214, 228, 255, 0.85)",
+          fontSize: 13,
+          lineHeight: 1.6,
+        }}
+      >
+        Endre teksten som vises på de offentlige sidene. Endringene blir synlige
+        innen 5 minutter.
+      </div>
+
+      <div className="admin-chip-row" style={{ marginBottom: 18 }}>
         {PAGES.map((p) => (
           <button
             key={p.key}
             type="button"
             onClick={() => setActivePage(p.key)}
-            className={activePage === p.key ? "black_btn" : "outline_btn"}
+            className={`admin-chip ${activePage === p.key ? "active" : ""}`}
           >
             {p.label}
           </button>
@@ -163,16 +177,18 @@ const AdminContentEditor = () => {
       </div>
 
       {loading ? (
-        <p className="text-gray-500">Laster innhold...</p>
+        <div className="connect-empty">
+          <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+        </div>
       ) : (
-        <div className="border rounded-lg p-6 bg-white space-y-5">
+        <div className="admin-panel">
+          <h3>{currentPage.label}</h3>
           {currentPage.fields.map((field) => (
-            <div key={field.name} className="flex flex-col">
-              <label className="font-medium text-gray-900 mb-1">
-                {field.label}
-              </label>
+            <div key={field.name} className="edit-field">
+              <label htmlFor={`cf-${field.name}`}>{field.label}</label>
               {field.type === "textarea" ? (
                 <textarea
+                  id={`cf-${field.name}`}
                   value={formData[field.name] || ""}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -180,11 +196,13 @@ const AdminContentEditor = () => {
                       [field.name]: e.target.value,
                     }))
                   }
-                  className="custom-input min-h-[120px]"
-                  rows={6}
+                  className="edit-input"
+                  rows={7}
+                  style={{ minHeight: 140, fontFamily: "inherit", lineHeight: 1.6 }}
                 />
               ) : (
                 <input
+                  id={`cf-${field.name}`}
                   type="text"
                   value={formData[field.name] || ""}
                   onChange={(e) =>
@@ -193,24 +211,25 @@ const AdminContentEditor = () => {
                       [field.name]: e.target.value,
                     }))
                   }
-                  className="custom-input"
+                  className="edit-input"
                 />
               )}
             </div>
           ))}
-          <button
-            type="button"
-            onClick={handleSave}
-            className="black_btn"
-            disabled={saving}
-          >
-            {saving ? "Lagrer..." : "Lagre endringer"}
-          </button>
+          <div className="edit-actions">
+            <button
+              type="button"
+              onClick={handleSave}
+              className="btn-primary"
+              disabled={saving}
+            >
+              {saving ? "Lagrer..." : "Lagre endringer"}
+            </button>
+          </div>
           {message && (
             <p
-              className={`text-sm mt-2 ${
-                message.startsWith("Feil") ? "text-red-600" : "text-green-600"
-              }`}
+              className={`admin-callout ${messageType === "error" ? "" : "success"}`}
+              style={{ marginTop: 14 }}
             >
               {message}
             </p>

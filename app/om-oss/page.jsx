@@ -78,8 +78,7 @@ const Page = async () => {
         {/* Two-column magazine layout */}
         <div className="relative max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 animate-fade-up delay-2">
           <article className="glass-card p-8 sm:p-10 md:p-12 om-article">
-            <span className="eyebrow">Kapittel I</span>
-            <h2 className="italic-serif text-3xl md:text-4xl mt-2 mb-6">
+            <h2 className="italic-serif text-3xl md:text-4xl mb-6">
               Grunnleggelsen
             </h2>
             <span className="block h-px w-12 bg-gradient-to-r from-[#6a95d6] to-transparent mb-8" />
@@ -89,8 +88,7 @@ const Page = async () => {
           </article>
 
           <article className="glass-card p-8 sm:p-10 md:p-12 om-article lg:mt-20">
-            <span className="eyebrow">Kapittel II</span>
-            <h2 className="italic-serif text-3xl md:text-4xl mt-2 mb-6">
+            <h2 className="italic-serif text-3xl md:text-4xl mb-6">
               Resultatet
             </h2>
             <span className="block h-px w-12 bg-gradient-to-r from-[#6a95d6] to-transparent mb-8" />
@@ -98,15 +96,6 @@ const Page = async () => {
               <Paragraphs text={content.resultatText} />
             </div>
           </article>
-        </div>
-
-        {/* Quote / pillar reinforcement */}
-        <div className="relative max-w-3xl mx-auto mt-28 text-center animate-fade-up">
-          <p className="italic-serif text-2xl md:text-3xl leading-snug text-white/90">
-            «Samhold, akademia og veldedighet – våre tre grunnpilarer.»
-          </p>
-          <span className="divider-gold mt-6" />
-          <p className="eyebrow text-white/50 mt-2">Broderskapet Unity</p>
         </div>
       </section>
 

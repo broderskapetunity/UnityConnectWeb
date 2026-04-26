@@ -7,13 +7,18 @@ const MemberCardList = ({ members, handleTagClick }) => {
   });
 
   if (filteredMembers.length === 0) {
-    return <p className="text-center">Ingen medlemmer funnet.</p>;
+    return <p className="connect-empty">Ingen medlemmer funnet.</p>;
   }
 
   return (
-    <div className="mt-16 prompt_layout">
+    <div className="connect-grid">
       {filteredMembers.map((item) => (
-        <MemberCard key={item.id} id={item.id} data={item} handleTagClick={handleTagClick} />
+        <MemberCard
+          key={item.id}
+          id={item.id}
+          data={item}
+          handleTagClick={handleTagClick}
+        />
       ))}
     </div>
   );

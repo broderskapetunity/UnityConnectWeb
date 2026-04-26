@@ -85,12 +85,6 @@ const Home = async () => {
             </Link>
           </div>
         </div>
-
-        {/* Subtle scroll hint */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/50 text-xs tracking-[0.35em] uppercase animate-fade-in delay-4">
-          <span>Bla ned</span>
-          <span className="block h-10 w-px bg-gradient-to-b from-white/60 to-transparent" />
-        </div>
       </section>
 
       {/* === Pillars === */}
@@ -154,8 +148,8 @@ const Home = async () => {
               Et nettverk bygget for <span className="gold-text">livet etter studiet.</span>
             </h2>
             <p className="text-white/70 leading-relaxed mb-6">
-              Opptak skjer to ganger i året. Kom innom en uforpliktende infovors,
-              møt medlemmene, og opplev fellesskapet før du søker.
+              Opptak skjer hver høst. Kom innom en uforpliktende infovors,
+              møt medlemmene og opplev fellesskapet før du søker.
             </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/infovors" className="gold-btn">Kommende infovors</Link>

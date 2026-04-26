@@ -85,7 +85,7 @@ const Page = async () => {
       <header className="members-section-title">
         <span className="eyebrow">Medlemmer</span>
         <span className="divider-gold" />
-        <h2>Medlemmer</h2>
+
       </header>
 
       <div className="members-container" role="list" aria-label="Medlemmer i Broderskapet Unity">

@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { signOut as firebaseSignOut, onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "@utils/database";
 import { collection, query, where, getDocs } from "firebase/firestore";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const Nav = () => {
   const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const pathname = usePathname();
-  const [toggleDropdown, setToggleDropdown] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -37,106 +39,124 @@ const Nav = () => {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    if (menuOpen) document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [menuOpen]);
+
   const handleSignOut = async () => {
     try {
       await firebaseSignOut(auth);
+      router.push("/connect/sign-in");
     } catch (error) {
       console.error("Sign out failed:", error);
     }
   };
 
+  const navLink = (href, label) => (
+    <Link
+      key={href}
+      href={href}
+      className={`connect-nav__link ${pathname === href ? "active" : ""}`}
+      onClick={() => setMenuOpen(false)}
+    >
+      {label}
+    </Link>
+  );
+
   return (
-    <nav className="w-full fixed top-0 left-0 right-0 bg-white border-b py-3 px-5 flex justify-between items-center z-50">
-      <Link href="/" className="flex gap-2 flex-center">
+    <nav className="connect-nav">
+      <Link href={isUserLoggedIn ? "/connect" : "/"} className="connect-nav__brand">
         <Image
-          src="/assets/images/logo_black.svg"
-          alt="Unity Logo"
-          width={30}
-          height={30}
-          className="object-contain"
+          src="/assets/images/logo_white.png"
+          alt="Unity Connect"
+          width={40}
+          height={40}
         />
-        <p className="logo_text">Unity Connect</p>
+        <span className="connect-nav__brand-text">
+          Unity Connect
+          <small>Medlemsportal</small>
+        </span>
       </Link>
 
-      {/* Desktop */}
-      <div className="xxl:flex hidden">
-        {isUserLoggedIn ? (
-          <div className="flex gap-3 md:gap-5">
-            <Link href="/connect" className="outline_btn">Connect</Link>
-            {isAdmin && (
-              <Link href="/connect/admin" className="outline_btn">Admin</Link>
-            )}
-            <button type="button" onClick={handleSignOut} className="outline_btn">
-              Logg ut
-            </button>
-            <Link href="/connect/profile">
-              <Image
-                src="/assets/icons/account.png"
-                width={37}
-                height={37}
-                className="rounded-full"
-                alt="Profil"
-              />
+      {isUserLoggedIn ? (
+        <div className="connect-nav__links" ref={dropdownRef}>
+          <div className="connect-nav__links" style={{ position: "relative" }}>
+            <Link
+              href="/"
+              className="connect-nav__link connect-nav__link--home"
+            >
+              ← Forsiden
             </Link>
+            {navLink("/connect", "Medlemmer")}
+            {navLink("/connect/profile", "Min profil")}
+            {isAdmin && navLink("/connect/admin", "Admin")}
           </div>
-        ) : (
-          <div className="flex gap-3">
-            {pathname !== "/connect/sign-in" && (
-              <Link href="/connect/sign-in" className="outline_btn">Logg inn</Link>
-            )}
-            {pathname !== "/connect/sign-up" && (
-              <Link href="/connect/sign-up" className="outline_btn">Registrer Bruker</Link>
-            )}
-          </div>
-        )}
-      </div>
 
-      {/* Mobile */}
-      <div className="xxl:hidden flex relative">
-        {isUserLoggedIn ? (
-          <div className="flex">
+          <button
+            type="button"
+            aria-label="Brukerprofil"
+            className="connect-nav__avatar"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
             <Image
               src="/assets/icons/account.png"
-              width={37}
-              height={37}
-              className="rounded-full cursor-pointer"
-              alt="Profil"
-              onClick={() => setToggleDropdown((prev) => !prev)}
+              alt=""
+              aria-hidden="true"
+              width={38}
+              height={38}
             />
-            {toggleDropdown && (
-              <div className="dropdown">
-                <Link href="/connect" className="mt-2 w-full black_btn" onClick={() => setToggleDropdown(false)}>
-                  Connect
-                </Link>
-                {isAdmin && (
-                  <Link href="/connect/admin" className="mt-5 w-full black_btn" onClick={() => setToggleDropdown(false)}>
-                    Admin
-                  </Link>
-                )}
-                <Link href="/connect/profile" className="mt-5 w-full black_btn" onClick={() => setToggleDropdown(false)}>
-                  Profil
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => { setToggleDropdown(false); handleSignOut(); }}
-                  className="mt-5 w-full black_btn"
-                >
-                  Logg ut
-                </button>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="flex gap-3">
-            {pathname !== "/connect/sign-in" && (
-              <Link href="/connect/sign-in" className="outline_btn text-white border-white">Logg inn</Link>
-            )}
-            {pathname !== "/connect/sign-up" && (
-              <Link href="/connect/sign-up" className="outline_btn text-white border-white">Registrer Bruker</Link>
-            )}
-          </div>
-        )}
-      </div>
+          </button>
+
+          <button
+            type="button"
+            aria-label="Åpne meny"
+            className="connect-nav__menu-btn"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <Image
+              src={menuOpen ? "/assets/icons/X-white.svg" : "/assets/icons/menu-white.svg"}
+              alt=""
+              aria-hidden="true"
+              width={20}
+              height={20}
+            />
+          </button>
+
+          {menuOpen && (
+            <div className="connect-nav__dropdown">
+              <Link href="/connect" onClick={() => setMenuOpen(false)}>Medlemmer</Link>
+              <Link href="/connect/profile" onClick={() => setMenuOpen(false)}>Min profil</Link>
+              <Link href="/connect/edit-profile" onClick={() => setMenuOpen(false)}>Rediger profil</Link>
+              {isAdmin && <Link href="/connect/admin" onClick={() => setMenuOpen(false)}>Admin</Link>}
+              <hr />
+              <Link href="/" onClick={() => setMenuOpen(false)}>Tilbake til nettsiden</Link>
+              <button type="button" onClick={handleSignOut}>Logg ut</button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="connect-nav__links">
+          <Link href="/" className="connect-nav__link connect-nav__link--home">
+            ← Forsiden
+          </Link>
+          {pathname !== "/connect/sign-in" && (
+            <Link href="/connect/sign-in" className="connect-nav__link">
+              Logg inn
+            </Link>
+          )}
+          {pathname !== "/connect/sign-up" && (
+            <Link href="/connect/sign-up" className="connect-nav__link">
+              Registrer
+            </Link>
+          )}
+        </div>
+      )}
     </nav>
   );
 };

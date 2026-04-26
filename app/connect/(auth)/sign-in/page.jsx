@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "@utils/database";
-import Image from "next/image";
 
 const ERROR_MESSAGES = {
   "auth/invalid-email": "Ugyldig e-postadresse.",
@@ -36,13 +36,14 @@ const SignIn = () => {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       router.push("/connect");
     } catch (error) {
-      setErrorMessage(ERROR_MESSAGES[error.code] || "Noe gikk galt ved innlogging. Prøv igjen.");
+      setErrorMessage(
+        ERROR_MESSAGES[error.code] || "Noe gikk galt ved innlogging. Prøv igjen."
+      );
     }
     setLoading(false);
   };
 
-  const handleForgotPassword = async (e) => {
-    e.preventDefault();
+  const handleForgotPassword = async () => {
     setErrorMessage("");
     setResetMessage("");
 
@@ -55,14 +56,18 @@ const SignIn = () => {
     setResetLoading(true);
     try {
       await sendPasswordResetEmail(auth, trimmedEmail);
-      setResetMessage(`En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`);
+      setResetMessage(
+        `En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`
+      );
     } catch (err) {
       if (err.code === "auth/invalid-email") {
         setErrorMessage("Ugyldig e-postadresse.");
       } else if (err.code === "auth/too-many-requests") {
         setErrorMessage("For mange forsøk. Vent litt.");
       } else {
-        setResetMessage("Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt.");
+        setResetMessage(
+          "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt."
+        );
       }
     } finally {
       setResetLoading(false);
@@ -70,61 +75,84 @@ const SignIn = () => {
   };
 
   return (
-    <div className="login">
-      <Image src="/assets/images/logo_black.png" alt="Unity" className="login__img" width={1920} height={1080} />
-      <form onSubmit={handleSignIn} className="login__form">
-        <h1 className="login__title">Logg inn</h1>
-        <div className="login__content">
-          <div className="login__box">
-            <div className="login__box-input">
-              <input
-                type="email"
-                className="login__input"
-                placeholder="E-post"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-          </div>
-          <div className="login__box">
-            <div className="login__box-input">
-              <input
-                type={passwordVisible ? "text" : "password"}
-                className="login__input"
-                placeholder="Passord"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                className="login__eye"
-                onClick={() => setPasswordVisible((v) => !v)}
-                tabIndex={-1}
-              >
-                {passwordVisible ? "Skjul" : "Vis"}
-              </button>
-            </div>
-          </div>
+    <div className="auth-shell">
+      <form onSubmit={handleSignIn} className="auth-card">
+        <div className="auth-card__brand">
+          <Image
+            src="/assets/images/logo_white.png"
+            alt="Broderskapet Unity"
+            width={64}
+            height={64}
+          />
+          <span className="auth-card__eyebrow">Medlemsportal</span>
         </div>
 
-        {errorMessage && <p style={{ color: "#fca5a5", textAlign: "center", fontSize: "0.9rem" }}>{errorMessage}</p>}
-        {resetMessage && <p className="login__notice">{resetMessage}</p>}
+        <h1>Logg inn</h1>
+        <p className="auth-card__sub">
+          Velkommen tilbake. Logg inn for å se medlemslisten og oppdatere profilen
+          din.
+        </p>
 
-        <div className="login__check">
-          <div />
-          <button type="button" onClick={handleForgotPassword} className="login__forgot" disabled={resetLoading}>
-            {resetLoading ? "Sender..." : "Glemt passord?"}
+        <div className="auth-form">
+          <div className="auth-field">
+            <label htmlFor="email">E-post</label>
+            <input
+              id="email"
+              type="email"
+              className="auth-input"
+              placeholder="navn@example.no"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="password">Passord</label>
+            <input
+              id="password"
+              type={passwordVisible ? "text" : "password"}
+              className="auth-input"
+              placeholder="Passord"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              className="auth-eye"
+              onClick={() => setPasswordVisible((v) => !v)}
+              tabIndex={-1}
+              aria-label={passwordVisible ? "Skjul passord" : "Vis passord"}
+            >
+              {passwordVisible ? "Skjul" : "Vis"}
+            </button>
+          </div>
+
+          <div className="auth-actions">
+            <button
+              type="button"
+              className="auth-link-btn"
+              onClick={handleForgotPassword}
+              disabled={resetLoading}
+            >
+              {resetLoading ? "Sender..." : "Glemt passord?"}
+            </button>
+          </div>
+
+          {errorMessage && <p className="auth-message error">{errorMessage}</p>}
+          {resetMessage && <p className="auth-message success">{resetMessage}</p>}
+
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Logger inn..." : "Logg inn"}
           </button>
         </div>
 
-        <button type="submit" className="login__button" disabled={loading}>
-          {loading ? "Logger inn..." : "Logg inn"}
-        </button>
-
-        <p className="login__register">
-          Har du ikke en konto? <Link href="/connect/sign-up">Registrer deg</Link>
+        <p className="auth-card__alt">
+          Har du ikke en konto?{" "}
+          <Link href="/connect/sign-up">Registrer deg</Link>
         </p>
       </form>
     </div>

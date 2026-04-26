@@ -7,15 +7,33 @@ import { collection, getDocs, updateDoc, doc, query, where } from "firebase/fire
 import AdminContentEditor from "@components/AdminContentEditor";
 import { onAuthStateChanged } from "firebase/auth";
 
-// Parse admission date strings like "2020H" or "2021V" for sorting
 function parseAdmissionDate(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;
   const year = parseInt(admissionDate.slice(0, 4));
   const season = admissionDate.slice(4).toUpperCase();
-  if (season === "V") return year; // vår (spring)
-  if (season === "H") return year + 0.5; // høst (autumn)
+  if (season === "V") return year;
+  if (season === "H") return year + 0.5;
   return Infinity;
 }
+
+const STATUS_FILTERS = [
+  { value: "alle", label: "Alle" },
+  { value: "medlem", label: "Medlem" },
+  { value: "alumni", label: "Alumni" },
+  { value: "ekskludert", label: "Ekskludert" },
+];
+
+const ADMIN_FILTERS = [
+  { value: "all", label: "Alle roller" },
+  { value: "admin", label: "Admin" },
+  { value: "non-admin", label: "Ikke admin" },
+];
+
+const TABS = [
+  { key: "medlemmer", label: "Medlemmer" },
+  { key: "innhold", label: "Sideinnhold" },
+  { key: "statistikk", label: "Statistikk" },
+];
 
 const AdminPage = () => {
   const [members, setMembers] = useState([]);
@@ -49,7 +67,6 @@ const AdminPage = () => {
         return;
       }
       setCurrentUserEmail(user.email);
-      // Sjekk admin-tilgang via isAdmin-feltet eller hardkodet e-post
       let isAdmin = user.email === "vetle0202@hotmail.no";
       try {
         const q = query(collection(db, "members"), where("mail", "==", user.email));
@@ -74,9 +91,7 @@ const AdminPage = () => {
       const snapshot = await getDocs(collection(db, "members"));
       const data = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       const sorted = data.sort((a, b) => {
-        const dateA = parseAdmissionDate(a.admissionDate);
-        const dateB = parseAdmissionDate(b.admissionDate);
-        return dateB - dateA;
+        return parseAdmissionDate(b.admissionDate) - parseAdmissionDate(a.admissionDate);
       });
       setMembers(sorted);
     } catch (err) {
@@ -104,9 +119,7 @@ const AdminPage = () => {
     try {
       const res = await fetch("/api/admin/add-member", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           firstName: newMember.firstName,
           lastName: newMember.lastName,
@@ -131,7 +144,6 @@ const AdminPage = () => {
   const normalizeStatus = (s) => {
     if (!s) return "";
     const lower = s.toLowerCase();
-    // tolerate common misspellings
     if (lower === "exkludert") return "ekskludert";
     return lower;
   };
@@ -146,13 +158,10 @@ const AdminPage = () => {
       email.includes(searchText) ||
       admission.includes(searchText);
     const status = normalizeStatus(member.status);
-    const matchesStatus =
-      statusFilter === "alle" ? true : status === statusFilter;
+    const matchesStatus = statusFilter === "alle" ? true : status === statusFilter;
     const matchesAdmin =
       adminFilter === "all" ||
-      (adminFilter === "admin"
-        ? member.isAdmin === true
-        : !member.isAdmin);
+      (adminFilter === "admin" ? member.isAdmin === true : !member.isAdmin);
     return matchesSearch && matchesStatus && matchesAdmin;
   });
 
@@ -171,7 +180,6 @@ const AdminPage = () => {
     }
   };
 
-  // Sorteringshjelper
   const toggleSort = (setter, current, key) => {
     setter({
       key,
@@ -210,21 +218,28 @@ const AdminPage = () => {
   const SortHeader = ({ label, sortKey, current, onToggle }) => {
     const active = current.key === sortKey;
     return (
-      <th
-        className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none hover:text-gray-900 transition-colors"
-        onClick={() => onToggle(sortKey)}
-      >
-        <span className="inline-flex items-center gap-1">
+      <th onClick={() => onToggle(sortKey)}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           {label}
-          <span className={`text-[10px] ${active ? "text-gray-900" : "text-gray-300"}`}>
-            {active && current.dir === "asc" ? "\u25B2" : active && current.dir === "desc" ? "\u25BC" : "\u25B2\u25BC"}
+          <span style={{ opacity: active ? 1 : 0.3, fontSize: 9 }}>
+            {active && current.dir === "asc"
+              ? "▲"
+              : active && current.dir === "desc"
+              ? "▼"
+              : "▲▼"}
           </span>
         </span>
       </th>
     );
   };
 
-  if (loading) return <p>Laster data...</p>;
+  if (loading) {
+    return (
+      <div className="connect-empty">
+        <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   const handleExport = async () => {
     setExporting(true);
@@ -251,269 +266,236 @@ const AdminPage = () => {
     }
   };
 
-  return (
-    <div className="w-full max-w-screen-2xl mx-auto p-4">
-      <h1 className="head_text text-center">Admin Panel</h1>
+  const renderStatusPill = (status) => {
+    const s = normalizeStatus(status);
+    const klass =
+      s === "medlem"
+        ? "medlem"
+        : s === "alumni"
+        ? "alumni"
+        : s === "ekskludert"
+        ? "ekskludert"
+        : "neutral";
+    return <span className={`admin-pill ${klass}`}>{status || "—"}</span>;
+  };
 
-      {/* Faner */}
-      <div className="flex gap-3 mt-6 border-b border-gray-300 pb-0">
-        <button
-          type="button"
-          onClick={() => setActiveTab("medlemmer")}
-          className={`px-5 py-2 font-medium text-sm rounded-t-lg transition-colors ${
-            activeTab === "medlemmer"
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
-        >
-          Medlemmer
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("innhold")}
-          className={`px-5 py-2 font-medium text-sm rounded-t-lg transition-colors ${
-            activeTab === "innhold"
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
-        >
-          Rediger sideinnhold
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab("statistikk");
-            if (!statsData && !statsLoading) fetchStats();
-          }}
-          className={`px-5 py-2 font-medium text-sm rounded-t-lg transition-colors ${
-            activeTab === "statistikk"
-              ? "bg-black text-white"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-          }`}
-        >
-          Statistikk
-        </button>
+  return (
+    <div className="admin-shell">
+      <header className="admin-header">
+        <span className="connect-hero__eyebrow">Adminpanel</span>
+        <h1>Forvalt broderskapet</h1>
+      </header>
+
+      <div className="admin-tabs">
+        {TABS.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => {
+              setActiveTab(tab.key);
+              if (tab.key === "statistikk" && !statsData && !statsLoading) {
+                fetchStats();
+              }
+            }}
+            className={`admin-tab ${activeTab === tab.key ? "active" : ""}`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      {/* Medlemmer-fane */}
       {activeTab === "medlemmer" && (
         <>
-          {/* Søk og filtrering */}
-          <div className="mt-6 space-y-4">
-            <input
-              type="text"
-              placeholder="Søk på navn, e-post eller opptak..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="search_input w-full"
-            />
-            <div className="flex flex-wrap gap-2">
-              {["alle", "medlem", "alumni", "ekskludert"].map((s) => (
+          <div className="admin-toolbar">
+            <div className="connect-search">
+              <span className="connect-search__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                placeholder="Søk på navn, e-post eller opptak..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label="Søk i medlemmer"
+              />
+            </div>
+
+            <div className="admin-chip-row">
+              {STATUS_FILTERS.map((s) => (
                 <button
-                  key={s}
+                  key={s.value}
                   type="button"
-                  onClick={() => setStatusFilter(s)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                    statusFilter === s
-                      ? "bg-black text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
+                  onClick={() => setStatusFilter(s.value)}
+                  className={`admin-chip ${statusFilter === s.value ? "active" : ""}`}
                 >
-                  {s === "alle" ? "Alle" : s.charAt(0).toUpperCase() + s.slice(1)}
+                  {s.label}
                 </button>
               ))}
-              <span className="mx-2 border-l border-gray-300" />
-              {[
-                { value: "all", label: "Alle roller" },
-                { value: "admin", label: "Admin" },
-                { value: "non-admin", label: "Ikke admin" },
-              ].map((opt) => (
+              <span className="admin-chip-divider" />
+              {ADMIN_FILTERS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => setAdminFilter(opt.value)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                    adminFilter === opt.value
-                      ? "bg-black text-white"
-                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }`}
+                  className={`admin-chip ${adminFilter === opt.value ? "active" : ""}`}
                 >
                   {opt.label}
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Handlinger */}
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="black_btn"
-              disabled={exporting}
-            >
-              {exporting ? "Laster CSV..." : "Hent ut data"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAddOpen((o) => !o)}
-              className="outline_btn"
-            >
-              {addOpen ? "Skjul skjema" : "Legg til medlem"}
-            </button>
-            <span className="text-sm text-gray-500 ml-auto">
-              {filteredMembers.length} av {members.length} medlemmer
-            </span>
-          </div>
-
-          {/* Legg til medlem */}
-          {addOpen && (
-            <div className="border rounded-lg p-4 mt-4 bg-white">
-              <h3 className="font-semibold text-gray-900 mb-3">Nytt medlem</h3>
-              <form
-                onSubmit={handleAddMember}
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+            <div className="admin-actions">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="btn-ghost"
+                disabled={exporting}
               >
-                <input
-                  type="text"
-                  placeholder="Fornavn"
-                  value={newMember.firstName}
-                  onChange={(e) =>
-                    setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
-                  }
-                  className="search_input"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Etternavn"
-                  value={newMember.lastName}
-                  onChange={(e) =>
-                    setNewMember((prev) => ({ ...prev, lastName: e.target.value }))
-                  }
-                  className="search_input"
-                  required
-                />
-                <input
-                  type="email"
-                  placeholder="E-post"
-                  value={newMember.email}
-                  onChange={(e) =>
-                    setNewMember((prev) => ({ ...prev, email: e.target.value }))
-                  }
-                  className="search_input"
-                  required
-                />
-                <input
-                  type="text"
-                  placeholder="Opptak (f.eks. 2025H)"
-                  value={newMember.admissionDate}
-                  onChange={(e) =>
-                    setNewMember((prev) => ({
-                      ...prev,
-                      admissionDate: e.target.value.toUpperCase(),
-                    }))
-                  }
-                  className="search_input"
-                  pattern="\d{4}[HV]"
-                  maxLength={5}
-                  title="Bruk formatet ÅÅÅÅH eller ÅÅÅÅV"
-                />
-                <button type="submit" className="black_btn" disabled={addingMember}>
-                  {addingMember ? "Legger til..." : "Legg til"}
-                </button>
-              </form>
-              {addError && <p className="text-red-500 text-sm mt-2">{addError}</p>}
+                {exporting ? "Eksporterer..." : "Eksporter CSV"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddOpen((o) => !o)}
+                className="btn-primary"
+              >
+                {addOpen ? "Skjul skjema" : "Legg til medlem"}
+              </button>
+              <span className="admin-count">
+                {filteredMembers.length} av {members.length}
+              </span>
             </div>
+          </div>
+
+          {addOpen && (
+            <form className="admin-add-form" onSubmit={handleAddMember}>
+              <input
+                type="text"
+                placeholder="Fornavn"
+                value={newMember.firstName}
+                onChange={(e) =>
+                  setNewMember((prev) => ({ ...prev, firstName: e.target.value }))
+                }
+                className="edit-input"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Etternavn"
+                value={newMember.lastName}
+                onChange={(e) =>
+                  setNewMember((prev) => ({ ...prev, lastName: e.target.value }))
+                }
+                className="edit-input"
+                required
+              />
+              <input
+                type="email"
+                placeholder="E-post"
+                value={newMember.email}
+                onChange={(e) =>
+                  setNewMember((prev) => ({ ...prev, email: e.target.value }))
+                }
+                className="edit-input"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Opptak (2025H)"
+                value={newMember.admissionDate}
+                onChange={(e) =>
+                  setNewMember((prev) => ({
+                    ...prev,
+                    admissionDate: e.target.value.toUpperCase(),
+                  }))
+                }
+                className="edit-input"
+                pattern="\d{4}[HV]"
+                maxLength={5}
+                title="Bruk formatet ÅÅÅÅH eller ÅÅÅÅV"
+              />
+              <button type="submit" className="btn-primary" disabled={addingMember}>
+                {addingMember ? "Legger til..." : "Legg til"}
+              </button>
+              {addError && (
+                <p className="admin-callout" style={{ gridColumn: "1 / -1" }}>
+                  {addError}
+                </p>
+              )}
+            </form>
           )}
 
-          {/* Medlemstabell - desktop */}
-          <div className="mt-6 hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="admin-table-wrap">
+            <table className="admin-table">
               <thead>
-                <tr className="border-b-2 border-gray-200">
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Navn</th>
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">E-post</th>
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Opptak</th>
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Rolle</th>
-                  <th className="py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">Handlinger</th>
+                <tr>
+                  <th>Navn</th>
+                  <th>E-post</th>
+                  <th>Status</th>
+                  <th>Opptak</th>
+                  <th>Rolle</th>
+                  <th style={{ textAlign: "right" }}>Handlinger</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredMembers.map((member) => {
                   const isSelf = member.mail === currentUserEmail;
                   return (
-                    <tr
-                      key={member.id}
-                      className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
+                    <tr key={member.id}>
+                      <td>
+                        <div className="name">
                           <Image
-                            src={member.profilePicture || "/assets/images/logo_black.svg"}
+                            src={member.profilePicture || "/assets/images/logo_white.png"}
                             alt=""
-                            width={36}
-                            height={36}
-                            className="rounded-full object-cover w-9 h-9 flex-shrink-0"
+                            width={38}
+                            height={38}
                           />
-                          <span className="font-medium text-gray-900">
+                          <span>
                             {member.firstName} {member.lastName}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">
-                        {member.mail || member.email || "–"}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            normalizeStatus(member.status) === "medlem"
-                              ? "bg-green-100 text-green-800"
-                              : normalizeStatus(member.status) === "alumni"
-                              ? "bg-blue-100 text-blue-800"
-                              : normalizeStatus(member.status) === "ekskludert"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-gray-100 text-gray-600"
-                          }`}
-                        >
-                          {member.status || "–"}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-sm text-gray-600">
-                        {member.admissionDate || "–"}
-                      </td>
-                      <td className="py-3 px-4">
+                      <td>{member.mail || member.email || "—"}</td>
+                      <td>{renderStatusPill(member.status)}</td>
+                      <td>{member.admissionDate || "—"}</td>
+                      <td>
                         {member.isAdmin && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                            Admin
-                          </span>
+                          <span className="admin-pill admin">Admin</span>
                         )}
                         {member.boardRole && (
-                          <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 ml-1">
+                          <span
+                            className="admin-pill role"
+                            style={{ marginLeft: member.isAdmin ? 6 : 0 }}
+                          >
                             {member.boardRole}
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right">
-                        {!isSelf && (
-                          <div className="flex gap-2 justify-end">
+                      <td>
+                        {!isSelf ? (
+                          <div className="admin-row-actions">
                             <button
-                              onClick={() => router.push(`/connect/edit-profile?id=${member.id}`)}
-                              className="px-3 py-1.5 text-sm rounded-md bg-black text-white hover:bg-gray-800 transition-colors"
+                              type="button"
+                              onClick={() =>
+                                router.push(`/connect/edit-profile?id=${member.id}`)
+                              }
                             >
                               Rediger
                             </button>
                             <button
+                              type="button"
+                              className="ghost"
                               onClick={() => toggleAdmin(member.id, !member.isAdmin)}
-                              className="px-3 py-1.5 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors"
                             >
-                              {member.isAdmin ? "Fjern Admin" : "Gjør Admin"}
+                              {member.isAdmin ? "Fjern admin" : "Gjør admin"}
                             </button>
                           </div>
-                        )}
-                        {isSelf && (
-                          <span className="text-xs text-gray-400">Deg</span>
+                        ) : (
+                          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.4)" }}>
+                            Deg
+                          </span>
                         )}
                       </td>
                     </tr>
@@ -523,80 +505,59 @@ const AdminPage = () => {
             </table>
           </div>
 
-          {/* Medlemskort - mobil */}
-          <div className="mt-6 md:hidden space-y-3">
+          <div className="admin-mobile">
             {filteredMembers.map((member) => {
               const isSelf = member.mail === currentUserEmail;
               return (
-                <div
-                  key={member.id}
-                  className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm"
-                >
-                  <div className="flex items-center gap-3 mb-3">
+                <div className="admin-mobile-card" key={member.id}>
+                  <div className="head">
                     <Image
-                      src={member.profilePicture || "/assets/images/logo_black.svg"}
+                      src={member.profilePicture || "/assets/images/logo_white.png"}
                       alt=""
                       width={44}
                       height={44}
-                      className="rounded-full object-cover w-11 h-11 flex-shrink-0"
                     />
-                    <div className="min-w-0">
-                      <p className="font-semibold text-gray-900">
+                    <div>
+                      <div className="name">
                         {member.firstName} {member.lastName}
-                      </p>
-                      <p className="text-sm text-gray-500 truncate">
-                        {member.mail || member.email || ""}
-                      </p>
+                      </div>
+                      <div className="email">{member.mail || member.email}</div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 mb-3">
-                    <span
-                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        normalizeStatus(member.status) === "medlem"
-                          ? "bg-green-100 text-green-800"
-                          : normalizeStatus(member.status) === "alumni"
-                          ? "bg-blue-100 text-blue-800"
-                          : normalizeStatus(member.status) === "ekskludert"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      {member.status || "Ukjent"}
-                    </span>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+                    {renderStatusPill(member.status)}
                     {member.admissionDate && (
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
-                        {member.admissionDate}
-                      </span>
+                      <span className="admin-pill neutral">{member.admissionDate}</span>
                     )}
-                    {member.isAdmin && (
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                        Admin
-                      </span>
-                    )}
+                    {member.isAdmin && <span className="admin-pill admin">Admin</span>}
                     {member.boardRole && (
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                        {member.boardRole}
-                      </span>
+                      <span className="admin-pill role">{member.boardRole}</span>
                     )}
                   </div>
-                  {!isSelf && (
-                    <div className="flex gap-2">
+                  {!isSelf ? (
+                    <div className="admin-row-actions" style={{ justifyContent: "stretch" }}>
                       <button
-                        onClick={() => router.push(`/connect/edit-profile?id=${member.id}`)}
-                        className="flex-1 px-3 py-2 text-sm rounded-md bg-black text-white hover:bg-gray-800 transition-colors text-center"
+                        type="button"
+                        style={{ flex: 1 }}
+                        onClick={() =>
+                          router.push(`/connect/edit-profile?id=${member.id}`)
+                        }
                       >
                         Rediger
                       </button>
                       <button
+                        type="button"
+                        style={{ flex: 1 }}
+                        className="ghost"
                         onClick={() => toggleAdmin(member.id, !member.isAdmin)}
-                        className="flex-1 px-3 py-2 text-sm rounded-md border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors text-center"
                       >
-                        {member.isAdmin ? "Fjern Admin" : "Gjør Admin"}
+                        {member.isAdmin ? "Fjern admin" : "Gjør admin"}
                       </button>
                     </div>
-                  )}
-                  {isSelf && (
-                    <p className="text-xs text-gray-400 text-center">Din bruker</p>
+                  ) : (
+                    <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", textAlign: "center" }}>
+                      Din bruker
+                    </p>
                   )}
                 </div>
               );
@@ -604,283 +565,258 @@ const AdminPage = () => {
           </div>
 
           {filteredMembers.length === 0 && (
-            <p className="text-center text-gray-500 mt-10">
-              Ingen medlemmer matcher søket.
-            </p>
+            <p className="connect-empty">Ingen medlemmer matcher søket.</p>
           )}
         </>
       )}
 
-      {/* Innhold-fane */}
       {activeTab === "innhold" && (
-        <div className="mt-6">
+        <div style={{ marginTop: 8 }}>
           <AdminContentEditor />
         </div>
       )}
 
-      {/* Statistikk-fane */}
       {activeTab === "statistikk" && (
-        <div className="mt-6 space-y-6">
+        <div>
           {statsLoading && (
-            <p className="text-center py-10 text-gray-500">Henter statistikk fra Firebase...</p>
-          )}
-          {!statsData && !statsLoading && (
-            <div className="text-center py-10">
-              <button type="button" onClick={fetchStats} className="black_btn">Last inn statistikk</button>
+            <div className="connect-empty">
+              <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
             </div>
           )}
-          {statsData && (() => {
-            const total = statsData.length;
-            const byStatus = {
-              medlem: statsData.filter((m) => normalizeStatus(m.status) === "medlem").length,
-              alumni: statsData.filter((m) => normalizeStatus(m.status) === "alumni").length,
-              ekskludert: statsData.filter((m) => normalizeStatus(m.status) === "ekskludert").length,
-            };
-            byStatus.ukjent = total - byStatus.medlem - byStatus.alumni - byStatus.ekskludert;
+          {!statsData && !statsLoading && (
+            <div className="connect-empty">
+              <button type="button" onClick={fetchStats} className="btn-primary">
+                Last inn statistikk
+              </button>
+            </div>
+          )}
+          {statsData &&
+            (() => {
+              const total = statsData.length;
+              const byStatus = {
+                medlem: statsData.filter((m) => normalizeStatus(m.status) === "medlem").length,
+                alumni: statsData.filter((m) => normalizeStatus(m.status) === "alumni").length,
+                ekskludert: statsData.filter((m) => normalizeStatus(m.status) === "ekskludert").length,
+              };
+              byStatus.ukjent = total - byStatus.medlem - byStatus.alumni - byStatus.ekskludert;
 
-            const registeredCount = statsData.filter((m) => m.hasAuthAccount).length;
-            const updatedBySelfCount = statsData.filter((m) => m.hasAuthAccount && m.updatedBy === "self").length;
-            const notRegistered = statsData.filter((m) => !m.hasAuthAccount);
-            const registeredNotUpdated = statsData.filter((m) => m.hasAuthAccount && m.updatedBy !== "self");
+              const registeredCount = statsData.filter((m) => m.hasAuthAccount).length;
+              const updatedBySelfCount = statsData.filter(
+                (m) => m.hasAuthAccount && m.updatedBy === "self"
+              ).length;
+              const notRegistered = statsData.filter((m) => !m.hasAuthAccount);
+              const registeredNotUpdated = statsData.filter(
+                (m) => m.hasAuthAccount && m.updatedBy !== "self"
+              );
 
-            const activeMembers = statsData.filter((m) => normalizeStatus(m.status) === "medlem");
-            const activeRegistered = activeMembers.filter((m) => m.hasAuthAccount).length;
-            const activeUpdatedBySelf = activeMembers.filter((m) => m.hasAuthAccount && m.updatedBy === "self").length;
+              const activeMembers = statsData.filter(
+                (m) => normalizeStatus(m.status) === "medlem"
+              );
+              const activeRegistered = activeMembers.filter((m) => m.hasAuthAccount).length;
+              const activeUpdatedBySelf = activeMembers.filter(
+                (m) => m.hasAuthAccount && m.updatedBy === "self"
+              ).length;
 
-            // Per opptakskull
-            const byAdmission = {};
-            statsData.forEach((m) => {
-              const key = m.admissionDate || "Ukjent";
-              if (!byAdmission[key]) byAdmission[key] = { opptak: key, total: 0, registered: 0, updatedSelf: 0 };
-              byAdmission[key].total++;
-              if (m.hasAuthAccount) byAdmission[key].registered++;
-              if (m.hasAuthAccount && m.updatedBy === "self") byAdmission[key].updatedSelf++;
-            });
-            const kullRows = Object.values(byAdmission);
-            const sortedKull = [...kullRows].sort((a, b) => {
-              let valA, valB;
-              if (kullSort.key === "opptak") {
-                valA = a.opptak === "Ukjent" ? "zzzz" : a.opptak;
-                valB = b.opptak === "Ukjent" ? "zzzz" : b.opptak;
-              } else {
-                valA = a[kullSort.key] ?? 0;
-                valB = b[kullSort.key] ?? 0;
-              }
-              if (valA < valB) return kullSort.dir === "asc" ? -1 : 1;
-              if (valA > valB) return kullSort.dir === "asc" ? 1 : -1;
-              return 0;
-            });
+              const byAdmission = {};
+              statsData.forEach((m) => {
+                const key = m.admissionDate || "Ukjent";
+                if (!byAdmission[key])
+                  byAdmission[key] = {
+                    opptak: key,
+                    total: 0,
+                    registered: 0,
+                    updatedSelf: 0,
+                  };
+                byAdmission[key].total++;
+                if (m.hasAuthAccount) byAdmission[key].registered++;
+                if (m.hasAuthAccount && m.updatedBy === "self") byAdmission[key].updatedSelf++;
+              });
+              const kullRows = Object.values(byAdmission);
+              const sortedKull = [...kullRows].sort((a, b) => {
+                let valA, valB;
+                if (kullSort.key === "opptak") {
+                  valA = a.opptak === "Ukjent" ? "zzzz" : a.opptak;
+                  valB = b.opptak === "Ukjent" ? "zzzz" : b.opptak;
+                } else {
+                  valA = a[kullSort.key] ?? 0;
+                  valB = b[kullSort.key] ?? 0;
+                }
+                if (valA < valB) return kullSort.dir === "asc" ? -1 : 1;
+                if (valA > valB) return kullSort.dir === "asc" ? 1 : -1;
+                return 0;
+              });
 
-            // Feltutfylling
-            const fieldStats = [
-              { label: "Profilbilde", check: (m) => !!m.profilePicture },
-              { label: "Telefonnummer", check: (m) => !!m.number },
-              { label: "LinkedIn", check: (m) => !!m.linkedIn },
-              { label: "Studie", check: (m) => !!m.study },
-              { label: "Fødselsdato", check: (m) => !!m.birthDate },
-              { label: "Adresse", check: (m) => !!m.address },
-              { label: "Ferdigheter", check: (m) => m.properties && m.properties.length > 0 },
-              { label: "Instagram", check: (m) => !!m.instagram },
-            ].map((f) => ({ ...f, count: members.filter(f.check).length }));
+              const fieldStats = [
+                { label: "Profilbilde", check: (m) => !!m.profilePicture },
+                { label: "Telefon", check: (m) => !!m.number },
+                { label: "LinkedIn", check: (m) => !!m.linkedIn },
+                { label: "Studie", check: (m) => !!m.study },
+                { label: "Fødselsdato", check: (m) => !!m.birthDate },
+                { label: "Adresse", check: (m) => !!m.address },
+                { label: "Ferdigheter", check: (m) => m.properties && m.properties.length > 0 },
+                { label: "Instagram", check: (m) => !!m.instagram },
+              ].map((f) => ({ ...f, count: members.filter(f.check).length }));
 
-            const pct = (n, d) => (d === 0 ? "0" : ((n / d) * 100).toFixed(0));
+              const pct = (n, d) => (d === 0 ? "0" : ((n / d) * 100).toFixed(0));
+              const sortedNotRegistered = sortList(notRegistered, notRegSort);
+              const sortedRegNotUpdated = sortList(registeredNotUpdated, regNotUpdSort);
 
-            const sortedNotRegistered = sortList(notRegistered, notRegSort);
-            const sortedRegNotUpdated = sortList(registeredNotUpdated, regNotUpdSort);
-
-            return (
-              <>
-                {/* Oversiktskort */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-gray-900">{total}</p>
-                    <p className="text-sm text-gray-500 mt-1">Totalt i systemet</p>
-                  </div>
-                  <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-blue-600">{registeredCount}</p>
-                    <p className="text-sm text-gray-500 mt-1">Har brukerkonto</p>
-                  </div>
-                  <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-green-600">{updatedBySelfCount}</p>
-                    <p className="text-sm text-gray-500 mt-1">Oppdatert selv</p>
-                  </div>
-                  <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-orange-500">{notRegistered.length}</p>
-                    <p className="text-sm text-gray-500 mt-1">Ingen brukerkonto</p>
-                  </div>
-                  <div className="bg-white rounded-lg border p-4 text-center">
-                    <p className="text-3xl font-bold text-purple-600">{pct(registeredCount, total)}%</p>
-                    <p className="text-sm text-gray-500 mt-1">Registreringsrate</p>
-                  </div>
-                </div>
-
-                {/* Aktive medlemmer */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3">Aktive medlemmer (status: Medlem)</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm text-gray-600 w-36">Har brukerkonto</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-                        <div className="bg-blue-500 h-full rounded-full transition-all" style={{ width: `${pct(activeRegistered, activeMembers.length)}%` }} />
-                      </div>
-                      <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                        {activeRegistered} / {activeMembers.length} ({pct(activeRegistered, activeMembers.length)}%)
-                      </span>
+              return (
+                <>
+                  <div className="admin-stat-grid">
+                    <div className="admin-stat">
+                      <p className="admin-stat__value">{total}</p>
+                      <p className="admin-stat__label">Totalt</p>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-sm text-gray-600 w-36">Oppdatert selv</span>
-                      <div className="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden">
-                        <div className="bg-green-500 h-full rounded-full transition-all" style={{ width: `${pct(activeUpdatedBySelf, activeMembers.length)}%` }} />
-                      </div>
-                      <span className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                        {activeUpdatedBySelf} / {activeMembers.length} ({pct(activeUpdatedBySelf, activeMembers.length)}%)
-                      </span>
+                    <div className="admin-stat">
+                      <p className="admin-stat__value">{registeredCount}</p>
+                      <p className="admin-stat__label">Har konto</p>
+                    </div>
+                    <div className="admin-stat">
+                      <p className="admin-stat__value">{updatedBySelfCount}</p>
+                      <p className="admin-stat__label">Oppdatert selv</p>
+                    </div>
+                    <div className="admin-stat">
+                      <p className="admin-stat__value">{notRegistered.length}</p>
+                      <p className="admin-stat__label">Ingen konto</p>
+                    </div>
+                    <div className="admin-stat">
+                      <p className="admin-stat__value">{pct(registeredCount, total)}%</p>
+                      <p className="admin-stat__label">Reg. rate</p>
                     </div>
                   </div>
-                </div>
 
-                {/* Status-fordeling + feltutfylling side om side */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white rounded-lg border p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3">Fordeling etter status</h3>
-                    <div className="space-y-2">
+                  <div className="admin-panel">
+                    <h3>Aktive medlemmer (status: Medlem)</h3>
+                    <div className="admin-progress-row">
+                      <span className="admin-progress-row__label">Har konto</span>
+                      <div className="admin-progress-bar">
+                        <span
+                          style={{
+                            width: `${pct(activeRegistered, activeMembers.length)}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="admin-progress-row__value">
+                        {activeRegistered} / {activeMembers.length} (
+                        {pct(activeRegistered, activeMembers.length)}%)
+                      </span>
+                    </div>
+                    <div className="admin-progress-row">
+                      <span className="admin-progress-row__label">Oppdatert selv</span>
+                      <div className="admin-progress-bar">
+                        <span
+                          style={{
+                            width: `${pct(activeUpdatedBySelf, activeMembers.length)}%`,
+                          }}
+                        />
+                      </div>
+                      <span className="admin-progress-row__value">
+                        {activeUpdatedBySelf} / {activeMembers.length} (
+                        {pct(activeUpdatedBySelf, activeMembers.length)}%)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gap: 16,
+                      gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                    }}
+                  >
+                    <div className="admin-panel">
+                      <h3>Fordeling etter status</h3>
                       {[
-                        { label: "Medlem", count: byStatus.medlem, color: "bg-green-500" },
-                        { label: "Alumni", count: byStatus.alumni, color: "bg-blue-500" },
-                        { label: "Ekskludert", count: byStatus.ekskludert, color: "bg-red-500" },
-                        ...(byStatus.ukjent > 0 ? [{ label: "Ukjent", count: byStatus.ukjent, color: "bg-gray-400" }] : []),
+                        { label: "Medlem", count: byStatus.medlem },
+                        { label: "Alumni", count: byStatus.alumni },
+                        { label: "Ekskludert", count: byStatus.ekskludert },
+                        ...(byStatus.ukjent > 0
+                          ? [{ label: "Ukjent", count: byStatus.ukjent }]
+                          : []),
                       ].map((s) => (
-                        <div key={s.label} className="flex items-center gap-3">
-                          <span className={`w-3 h-3 rounded-full ${s.color} flex-shrink-0`} />
-                          <span className="text-sm text-gray-700 w-24">{s.label}</span>
-                          <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
-                            <div className={`${s.color} h-full rounded-full`} style={{ width: `${pct(s.count, total)}%` }} />
+                        <div key={s.label} className="admin-progress-row">
+                          <span className="admin-progress-row__label">{s.label}</span>
+                          <div className="admin-progress-bar">
+                            <span style={{ width: `${pct(s.count, total)}%` }} />
                           </div>
-                          <span className="text-xs text-gray-500 w-16 text-right">{s.count} ({pct(s.count, total)}%)</span>
+                          <span className="admin-progress-row__value">
+                            {s.count} ({pct(s.count, total)}%)
+                          </span>
                         </div>
                       ))}
                     </div>
-                  </div>
-                  <div className="bg-white rounded-lg border p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3">Profilutfylling</h3>
-                    <div className="space-y-2">
+                    <div className="admin-panel">
+                      <h3>Profilutfylling</h3>
                       {fieldStats.map((f) => (
-                        <div key={f.label} className="flex items-center gap-3">
-                          <span className="text-sm text-gray-600 w-28">{f.label}</span>
-                          <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
-                            <div className="bg-blue-500 h-full rounded-full" style={{ width: `${pct(f.count, total)}%` }} />
+                        <div key={f.label} className="admin-progress-row">
+                          <span className="admin-progress-row__label">{f.label}</span>
+                          <div className="admin-progress-bar">
+                            <span style={{ width: `${pct(f.count, total)}%` }} />
                           </div>
-                          <span className="text-xs text-gray-500 w-20 text-right">{f.count}/{total} ({pct(f.count, total)}%)</span>
+                          <span className="admin-progress-row__value">
+                            {f.count}/{total} ({pct(f.count, total)}%)
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
-                </div>
 
-                {/* Per opptakskull - sorterbar */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3">Per opptakskull</h3>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-gray-200">
-                          <SortHeader label="Opptak" sortKey="opptak" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
-                          <SortHeader label="Totalt" sortKey="total" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
-                          <SortHeader label="Brukerkonto" sortKey="registered" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
-                          <SortHeader label="Oppdatert selv" sortKey="updatedSelf" current={kullSort} onToggle={(k) => toggleSort(setKullSort, kullSort, k)} />
-                          <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Reg. rate</th>
-                          <th className="py-2 px-3 w-48"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortedKull.map((d) => (
-                          <tr key={d.opptak} className="border-b border-gray-100">
-                            <td className="py-2 px-3 text-sm font-medium text-gray-900">{d.opptak}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{d.total}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{d.registered}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{d.updatedSelf}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{pct(d.registered, d.total)}%</td>
-                            <td className="py-2 px-3">
-                              <div className="bg-gray-100 rounded-full h-2 overflow-hidden">
-                                <div className="bg-blue-500 h-full rounded-full" style={{ width: `${pct(d.registered, d.total)}%` }} />
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Ingen brukerkonto - sorterbar */}
-                <div className="bg-white rounded-lg border p-5">
-                  <h3 className="font-semibold text-gray-900 mb-1">
-                    Ingen brukerkonto ({notRegistered.length})
-                  </h3>
-                  <p className="text-sm text-gray-500 mb-3">
-                    Disse finnes i systemet, men har ikke opprettet brukerkonto. Klikk kolonnene for å sortere.
-                  </p>
-                  <div className="max-h-96 overflow-y-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead className="sticky top-0 bg-white">
-                        <tr className="border-b border-gray-200">
-                          <SortHeader label="Navn" sortKey="firstName" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
-                          <SortHeader label="E-post" sortKey="mail" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
-                          <SortHeader label="Opptak" sortKey="admissionDate" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
-                          <SortHeader label="Status" sortKey="status" current={notRegSort} onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)} />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sortedNotRegistered.map((m) => (
-                          <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
-                            <td className="py-2 px-3 text-sm text-gray-900">{m.firstName} {m.lastName}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{m.mail || "–"}</td>
-                            <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
-                            <td className="py-2 px-3">
-                              <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                                normalizeStatus(m.status) === "medlem" ? "bg-green-100 text-green-800"
-                                : normalizeStatus(m.status) === "alumni" ? "bg-blue-100 text-blue-800"
-                                : "bg-gray-100 text-gray-600"
-                              }`}>{m.status || "–"}</span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                {/* Har konto men ikke oppdatert selv - sorterbar */}
-                {registeredNotUpdated.length > 0 && (
-                  <div className="bg-white rounded-lg border p-5">
-                    <h3 className="font-semibold text-gray-900 mb-1">
-                      Har brukerkonto, men ikke oppdatert profil selv ({registeredNotUpdated.length})
-                    </h3>
-                    <p className="text-sm text-gray-500 mb-3">
-                      Disse har logget inn, men har ikke oppdatert profilen sin selv enda.
-                    </p>
-                    <div className="max-h-96 overflow-y-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead className="sticky top-0 bg-white">
-                          <tr className="border-b border-gray-200">
-                            <SortHeader label="Navn" sortKey="firstName" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
-                            <SortHeader label="E-post" sortKey="mail" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
-                            <SortHeader label="Opptak" sortKey="admissionDate" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
-                            <SortHeader label="Sist oppdatert" sortKey="updatedAt" current={regNotUpdSort} onToggle={(k) => toggleSort(setRegNotUpdSort, regNotUpdSort, k)} />
-                            <th className="py-2 px-3 text-xs font-semibold text-gray-500 uppercase">Av</th>
+                  <div className="admin-panel">
+                    <h3>Per opptakskull</h3>
+                    <div className="admin-table-wrap" style={{ marginTop: 8 }}>
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <SortHeader
+                              label="Opptak"
+                              sortKey="opptak"
+                              current={kullSort}
+                              onToggle={(k) => toggleSort(setKullSort, kullSort, k)}
+                            />
+                            <SortHeader
+                              label="Totalt"
+                              sortKey="total"
+                              current={kullSort}
+                              onToggle={(k) => toggleSort(setKullSort, kullSort, k)}
+                            />
+                            <SortHeader
+                              label="Konto"
+                              sortKey="registered"
+                              current={kullSort}
+                              onToggle={(k) => toggleSort(setKullSort, kullSort, k)}
+                            />
+                            <SortHeader
+                              label="Oppdatert selv"
+                              sortKey="updatedSelf"
+                              current={kullSort}
+                              onToggle={(k) => toggleSort(setKullSort, kullSort, k)}
+                            />
+                            <th>Reg. rate</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {sortedRegNotUpdated.map((m) => (
-                            <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
-                              <td className="py-2 px-3 text-sm text-gray-900">{m.firstName} {m.lastName}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{m.mail || "–"}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">{m.admissionDate || "–"}</td>
-                              <td className="py-2 px-3 text-sm text-gray-600">
-                                {m.updatedAt ? new Date(m.updatedAt).toLocaleDateString("nb-NO") : "Aldri"}
-                              </td>
-                              <td className="py-2 px-3 text-sm text-gray-600">
-                                {m.updatedBy === "admin" ? "Admin" : "–"}
+                          {sortedKull.map((d) => (
+                            <tr key={d.opptak}>
+                              <td>{d.opptak}</td>
+                              <td>{d.total}</td>
+                              <td>{d.registered}</td>
+                              <td>{d.updatedSelf}</td>
+                              <td>
+                                <div
+                                  style={{
+                                    display: "flex",
+                                    gap: 10,
+                                    alignItems: "center",
+                                  }}
+                                >
+                                  <div className="admin-progress-bar" style={{ width: 100 }}>
+                                    <span style={{ width: `${pct(d.registered, d.total)}%` }} />
+                                  </div>
+                                  <span style={{ fontSize: 12, color: "rgba(255,255,255,0.55)" }}>
+                                    {pct(d.registered, d.total)}%
+                                  </span>
+                                </div>
                               </td>
                             </tr>
                           ))}
@@ -888,10 +824,148 @@ const AdminPage = () => {
                       </table>
                     </div>
                   </div>
-                )}
-              </>
-            );
-          })()}
+
+                  <div className="admin-panel">
+                    <h3>Ingen brukerkonto ({notRegistered.length})</h3>
+                    <p
+                      style={{
+                        fontSize: 12,
+                        color: "rgba(255,255,255,0.5)",
+                        marginBottom: 14,
+                      }}
+                    >
+                      Disse er i systemet men har ikke opprettet brukerkonto. Klikk
+                      kolonnene for å sortere.
+                    </p>
+                    <div
+                      className="admin-table-wrap"
+                      style={{ maxHeight: 360, overflowY: "auto" }}
+                    >
+                      <table className="admin-table">
+                        <thead style={{ position: "sticky", top: 0 }}>
+                          <tr>
+                            <SortHeader
+                              label="Navn"
+                              sortKey="firstName"
+                              current={notRegSort}
+                              onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)}
+                            />
+                            <SortHeader
+                              label="E-post"
+                              sortKey="mail"
+                              current={notRegSort}
+                              onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)}
+                            />
+                            <SortHeader
+                              label="Opptak"
+                              sortKey="admissionDate"
+                              current={notRegSort}
+                              onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)}
+                            />
+                            <SortHeader
+                              label="Status"
+                              sortKey="status"
+                              current={notRegSort}
+                              onToggle={(k) => toggleSort(setNotRegSort, notRegSort, k)}
+                            />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sortedNotRegistered.map((m) => (
+                            <tr key={m.id}>
+                              <td>
+                                {m.firstName} {m.lastName}
+                              </td>
+                              <td>{m.mail || "—"}</td>
+                              <td>{m.admissionDate || "—"}</td>
+                              <td>{renderStatusPill(m.status)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {registeredNotUpdated.length > 0 && (
+                    <div className="admin-panel">
+                      <h3>
+                        Har konto, ikke oppdatert selv ({registeredNotUpdated.length})
+                      </h3>
+                      <p
+                        style={{
+                          fontSize: 12,
+                          color: "rgba(255,255,255,0.5)",
+                          marginBottom: 14,
+                        }}
+                      >
+                        Disse har logget inn, men ikke oppdatert profilen sin selv.
+                      </p>
+                      <div
+                        className="admin-table-wrap"
+                        style={{ maxHeight: 360, overflowY: "auto" }}
+                      >
+                        <table className="admin-table">
+                          <thead style={{ position: "sticky", top: 0 }}>
+                            <tr>
+                              <SortHeader
+                                label="Navn"
+                                sortKey="firstName"
+                                current={regNotUpdSort}
+                                onToggle={(k) =>
+                                  toggleSort(setRegNotUpdSort, regNotUpdSort, k)
+                                }
+                              />
+                              <SortHeader
+                                label="E-post"
+                                sortKey="mail"
+                                current={regNotUpdSort}
+                                onToggle={(k) =>
+                                  toggleSort(setRegNotUpdSort, regNotUpdSort, k)
+                                }
+                              />
+                              <SortHeader
+                                label="Opptak"
+                                sortKey="admissionDate"
+                                current={regNotUpdSort}
+                                onToggle={(k) =>
+                                  toggleSort(setRegNotUpdSort, regNotUpdSort, k)
+                                }
+                              />
+                              <SortHeader
+                                label="Sist oppdatert"
+                                sortKey="updatedAt"
+                                current={regNotUpdSort}
+                                onToggle={(k) =>
+                                  toggleSort(setRegNotUpdSort, regNotUpdSort, k)
+                                }
+                              />
+                              <th>Av</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sortedRegNotUpdated.map((m) => (
+                              <tr key={m.id}>
+                                <td>
+                                  {m.firstName} {m.lastName}
+                                </td>
+                                <td>{m.mail || "—"}</td>
+                                <td>{m.admissionDate || "—"}</td>
+                                <td>
+                                  {m.updatedAt
+                                    ? new Date(m.updatedAt).toLocaleDateString("nb-NO")
+                                    : "Aldri"}
+                                </td>
+                                <td>{m.updatedBy === "admin" ? "Admin" : "—"}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
         </div>
       )}
     </div>

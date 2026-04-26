@@ -2,53 +2,79 @@ import Image from "next/image";
 import Link from "next/link";
 
 const MemberCard = ({ id, data, handleTagClick }) => {
-  const { firstName, lastName, admissionDate, status, mail: email, mail_hide, study, boardRole, properties } = data;
+  const {
+    firstName,
+    lastName,
+    admissionDate,
+    status,
+    study,
+    boardRole,
+    properties,
+    profilePicture,
+  } = data;
 
   const propertiesList = Array.isArray(properties)
     ? properties
-    : properties ? properties.split(",").map((p) => p.trim()) : [];
+    : properties
+    ? properties.split(",").map((p) => p.trim()).filter(Boolean)
+    : [];
 
-  const displayedProperties = propertiesList.slice(0, 6);
-  const hasMore = propertiesList.length > 6;
+  const displayedProperties = propertiesList.slice(0, 4);
+  const hasMore = propertiesList.length > 4;
+
+  const role = boardRole || status;
+  const roleClass = boardRole ? "" : "muted";
 
   return (
-    <div className="prompt_card shadow-md rounded-lg p-4 transition hover:shadow-lg bg-white/70">
-      <div className="flex justify-between items-start gap-5">
-        <Link href={`/connect/profile/${id}`}>
-          <div className="flex-1 flex justify-start items-center gap-3 cursor-pointer">
-            <Image
-              src={data.profilePicture || "/assets/images/logo_black.svg"}
-              alt={`${firstName} ${lastName}`}
-              width={40}
-              height={40}
-              className="rounded-full object-contain image_profile_card"
-            />
-            <div className="flex flex-col text-black">
-              <h3 className="font-satoshi font-semibold text-gray-900 text-sm sm:text-base">
-                {firstName} {lastName}
-              </h3>
-              {boardRole && <p className="text-xs sm:text-sm text-gray-600">{boardRole}</p>}
-              {!mail_hide && <p className="font-inter text-xs sm:text-sm text-gray-500">{email}</p>}
-            </div>
+    <Link href={`/connect/profile/${id}`} className="connect-card">
+      <div className="connect-card__top">
+        <Image
+          src={profilePicture || "/assets/images/logo_white.png"}
+          alt=""
+          aria-hidden="true"
+          width={56}
+          height={56}
+          className="connect-card__avatar"
+        />
+        <div>
+          <div className="connect-card__name">
+            {firstName} {lastName}
           </div>
-        </Link>
+          {role && (
+            <div className={`connect-card__role ${roleClass}`}>{role}</div>
+          )}
+        </div>
       </div>
-      <p className="text-black mt-2 text-sm sm:text-base">
-        <span className="font-medium">{status}</span>, {admissionDate}, {study}
-      </p>
-      <div className="flex flex-wrap justify-start items-center gap-3 text-black pt-3">
-        {displayedProperties.map((property, index) => (
-          <p
-            className="text-xs sm:text-sm text-gray-900 border border-gray-300 p-1 rounded font-inter bg-gray-50 cursor-pointer hover:bg-gray-200 transition"
-            key={index}
-            onClick={() => handleTagClick?.(property)}
-          >
-            #{property}
-          </p>
-        ))}
-        {hasMore && <p className="text-xs sm:text-sm text-gray-900">...</p>}
+
+      <div className="connect-card__meta">
+        {admissionDate && <span>Opptak {admissionDate}</span>}
+        {study && <span>{study}</span>}
       </div>
-    </div>
+
+      {displayedProperties.length > 0 && (
+        <div className="connect-card__tags">
+          {displayedProperties.map((property) => (
+            <span
+              key={property}
+              className="connect-card__tag"
+              onClick={(e) => {
+                if (handleTagClick) {
+                  e.preventDefault();
+                  handleTagClick(property);
+                }
+              }}
+            >
+              {property}
+            </span>
+          ))}
+          {hasMore && (
+            <span className="connect-card__tag-more">
+              +{propertiesList.length - displayedProperties.length}
+            </span>
+          )}
+        </div>
+      )}
+    </Link>
   );
 };
 

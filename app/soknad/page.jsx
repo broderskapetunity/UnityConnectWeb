@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Søknad – Bli medlem",
   description:
-    "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak hvert semester – les mer om søknadsprosessen og hva vi ser etter.",
+    "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak én gang i året, ved oppstart av høstsemesteret.",
   openGraph: {
     title: "Søk opptak til Broderskapet Unity",
     description: "Bli en del av Broderskapet Unity – studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
@@ -27,11 +27,11 @@ const DEFAULTS = {
   deadline: "Søndag 07.09.25 kl 23:59",
   semester: "HØSTOPPTAK 2025",
   introText:
-    "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting som ellers du aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen og sammen oppnår vi bedre resultater! Hvert halvår har vi opptak hvor vi arrangerer uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat DEG!",
+    "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting du ellers aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen, og sammen oppnår vi bedre resultater. Hver høst arrangerer vi uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat deg.",
   aboutText:
     "Broderskapet Unity er studentforeningen for deg som vil oppleve den ultimate studietilværelsen. Gjennom våre tre grunnpilarer – samhold, akademia og veldedighet – kan vi garantere at dine år ved Norges miljø- og biovitenskapelige universitet ikke bare blir et minne for livet, men også at du blir bedre rustet for tiden etter studiet. Som medlem vil du knytte nære relasjoner til arbeidslivet og være en del av et fantastisk felleskap som gjør mye gøy sammen.",
   opptakInfo:
-    "Broderskapet Unity har opptak to ganger i året, et ved høstsemesteret og et ved vårsemesteret. Følg vår Instagram for mer informasjon.",
+    "Broderskapet Unity har opptak én gang i året, ved oppstart av høstsemesteret. Følg oss på Instagram for mer informasjon.",
 };
 
 const Page = async () => {
