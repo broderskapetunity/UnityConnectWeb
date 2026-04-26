@@ -225,12 +225,6 @@ img {
   box-shadow: var(--shadow-strong);
 }
 
-/* === Helpers === */
-
-.flex-center {
-  @apply flex justify-center items-center;
-}
-
 /* === Animations === */
 
 @keyframes fade-up {

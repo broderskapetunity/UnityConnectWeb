@@ -1,13 +1,14 @@
 # UnityConnect Web
 
-Intern nettside for Unity Linjeforening. Gir medlemmer mulighet til a opprette bruker, oppdatere profilen sin, og holde kontakt med hverandre. Adminer kan administrere medlemmer, se statistikk over onboarding, og redigere innhold pa nettsiden.
+Nettside for **Broderskapet Unity** ved NMBU. Inneholder offentlig nettside,
+medlemsportal (`/connect`) og adminpanel.
 
-## Tech Stack
+## Tech stack
 
 - **Framework:** Next.js 16 (App Router)
-- **Styling:** Tailwind CSS
-- **Database:** Firebase Firestore
-- **Autentisering:** Firebase Auth
+- **Styling:** Tailwind CSS 3 + tilpassede stilark per side
+- **Database:** Supabase Postgres
+- **Auth:** Supabase Auth (GoTrue)
 - **Bildebehandling:** Sharp
 - **Hosting:** Vercel
 
@@ -16,41 +17,39 @@ Intern nettside for Unity Linjeforening. Gir medlemmer mulighet til a opprette b
 ### Forutsetninger
 
 - Node.js 22.x
-- Firebase-prosjekt med Firestore og Auth aktivert
+- Konto i Supabase med opprettet prosjekt
+- For migreringsscriptet: Firebase service-account (gammelt prosjekt)
 
-### Installasjon
+### Installer
 
 ```bash
 npm install
 ```
 
-### Miljovariabler
+### Miljøvariabler
 
-Opprett en `.env.local`-fil i roten av prosjektet:
+Opprett `.env.local` i prosjektroten:
 
 ```env
-# Firebase klient (brukes i nettleseren)
-FIREBASE_API_KEY=
-FIREBASE_AUTH_DOMAIN=
-FIREBASE_PROJECT_ID=
-FIREBASE_STORAGE_BUCKET=
-FIREBASE_MESSAGING_SENDER_ID=
-FIREBASE_APP_ID=
-FIREBASE_MEASUREMENT_ID=
+# Supabase (klient + server)
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
 
-# Firebase Admin (brukes pa serveren)
-GOOGLE_APPLICATION_CREDENTIALS=./firebase-secrets.json
+# Brukes kun av /api/auth/firebase-fallback under overgangsperioden
+FIREBASE_API_KEY=AIzaSy...
 ```
 
-`firebase-secrets.json` er service account-nokkelen fra Firebase Console. Denne filen skal **aldri** committes til git.
+`SUPABASE_SERVICE_ROLE_KEY` brukes på serveren og må aldri eksponeres i klienten.
+`NEXT_PUBLIC_*`-variabler er trygge å sende til nettleseren.
 
-### Kjor lokalt
+### Kjør lokalt
 
 ```bash
 npm run dev
 ```
 
-Appen kjorer pa [http://localhost:3000](http://localhost:3000).
+Appen kjører på [http://localhost:3000](http://localhost:3000).
 
 ## Prosjektstruktur
 
@@ -61,85 +60,141 @@ app/
   medlemmer/                  # Offentlig medlemsliste
   alumni/                     # Alumni-oversikt
   infovors/                   # Infovors-info
-  soknad/                     # Soknadsskjema
-  veldedighet/                # Veldedighet
-  connect/
-    page.jsx                  # Innlogget forside (Feed)
-    (auth)/sign-in/           # Innlogging
-    (auth)/sign-up/           # Registrering
-    profile/                  # Min profil
-    edit-profile/             # Rediger profil
-    admin/                    # Admin-panel
+  soknad/                     # Søknad
+  veldedighet/                # United Aid
+  connect/                    # Innlogget medlemsportal
+    page.jsx                  #   Medlemsfeed
+    profile/                  #   Min profil + /[id]
+    edit-profile/             #   Rediger profil
+    admin/                    #   Adminpanel
+    (auth)/sign-in/           #   Logg inn
+    (auth)/sign-up/           #   Registrer
   api/
-    auth/register/            # Registrering av ny bruker
-    profile/                  # Hent enkeltprofil
-    edit-profile/             # Oppdater profil
-    membercards/              # Sok i medlemmer
     whitelist/                # Godkjente e-poster
-    alumni/                   # Hent alumni
-    medlemmer/                # Hent aktive medlemmer
+    medlemmer/                # Aktive medlemmer
+    alumni/                   # Alumni-medlemmer
+    membercards/              # Medlemssøk
+    profile/                  # Enkeltprofil
+    edit-profile/             # Lagre profil
+    auth/
+      whoami/                 # Innlogget bruker + medlemsdata
+      register/               # Markerer registeredAt etter sign-up
+      firebase-fallback/      # Sømløs passordmigrering fra Firebase
     admin/
-      add-member/             # Legg til medlem
-      delete-member/          # Slett medlem
-      export-members/         # CSV-eksport
-      member-stats/           # Statistikk med Firebase Auth-sjekk
-      site-content/           # Rediger sideinnhold
+      add-member/
+      delete-member/
+      export-members/
+      member-stats/
+      site-content/
 
 components/
-  AdminContentEditor.jsx      # Innholdsredigering for admin
-  AlumniList.jsx              # Alumni-visning med paginering
-  Feed.jsx                    # Hovedfeed med sok og filtrering
-  Footer.jsx                  # Footer
-  MainNav.jsx                 # Navigasjon (offentlig)
-  MemberCard.jsx              # Enkelt medlemskort
-  MemberCardList.jsx          # Liste av medlemskort
-  Nav.jsx                     # Navigasjon (connect)
+  MainNav.jsx                 # Offentlig nav
+  SiteFooter.jsx              # Offentlig footer
+  Nav.jsx                     # Connect-nav
+  Footer.jsx                  # Connect-footer
+  Feed.jsx                    # Medlemsfeed
+  MemberCard.jsx              # Medlemskort
+  MemberCardList.jsx
   Profile.jsx                 # Profilvisning
-  RootLayoutClient.jsx        # Klient-layout wrapper
+  AlumniList.jsx              # Alumni-paginering
+  AdminContentEditor.jsx      # Sideinnholds-editor
+  InstagramEmbed.jsx          # Instagram-embed på forsiden
+  RootLayoutClient.jsx
 
 utils/
-  database.js                 # Firebase klient-SDK (auth, db)
-  firebaseAdmin.js            # Firebase Admin SDK (server-side)
-  members.js                  # Hjelperutiner for medlemslister
+  supabase.js                 # Browser-klient
+  supabaseAdmin.js            # Service-role klient (server)
+  useAuth.js                  # React-hook for auth-state + medlemsdata
+  cache.js                    # Next.js cache rundt Supabase-spørringer
+  members.js                  # Hjelpere for aktive/alumni
+
+styles/
+  globals.css                 # Designtokens og delte komponenter
+  navbar.css, aid.css, infovors.css, soknad.css, members.css, connect.css
+
+supabase/
+  schema.sql                  # SQL-skjema (tabeller, indekser, RLS)
+
+scripts/
+  migrate-from-firebase.mjs   # Engangs migrering Firestore + Firebase Auth
+                              # → Supabase. Idempotent.
 ```
 
-## API-ruter
+## Database
 
-Alle API-ruter bruker Firebase Admin SDK for serverstabilitet pa Vercel.
+### Tabeller
 
-| Rute | Metode | Beskrivelse |
-|------|--------|-------------|
-| `/api/auth/register` | POST | Verifiserer ny bruker, setter `registeredAt` |
-| `/api/profile` | GET | Henter profil etter ID |
-| `/api/edit-profile` | POST | Oppdaterer profil, setter `updatedAt`/`updatedBy` |
-| `/api/membercards` | GET | Sok i alle medlemmer |
-| `/api/whitelist` | GET | Henter godkjente e-poster for registrering |
-| `/api/alumni` | GET | Henter alumni sortert etter opptak |
-| `/api/medlemmer` | GET | Henter aktive medlemmer |
-| `/api/admin/add-member` | POST | Legger til nytt medlem + whitelist |
-| `/api/admin/delete-member` | DELETE | Sletter medlem, auth-bruker og whitelist |
-| `/api/admin/export-members` | GET | Eksporterer alle medlemmer som CSV |
-| `/api/admin/member-stats` | GET | Statistikk med Firebase Auth-brukerliste |
-| `/api/admin/site-content` | GET/POST | Hent/oppdater redigerbart sideinnhold |
+| Tabell | Innhold |
+|--------|---------|
+| `members` | Profildata. Felter er camelCase for å matche eksisterende klientkode. |
+| `whitelist` | Godkjente e-poster. Krevd for å registrere ny konto. |
+| `site_content` | JSONB med redigerbart innhold per offentlig side. |
+
+Hele skjemaet ligger i `supabase/schema.sql`. RLS er på med default-deny;
+applikasjonen aksesserer kun via service-role i API-rutene.
+
+### Migrering fra Firebase
+
+Førstegangsmigrering kjøres med:
+
+```bash
+npm run migrate:dry      # tørrkjøring (ingen skriving)
+npm run migrate          # ekte kjøring
+```
+
+Scriptet leser fra Firestore (`members`, `whitelist`, `siteContent`) og
+Firebase Auth, og skriver alt til Supabase. Idempotent — kan kjøres flere
+ganger.
+
+Brukerne opprettes i Supabase med en sikker placeholder som passord. Selve
+passord-byttet skjer ved første innlogging via `/api/auth/firebase-fallback`,
+som verifiserer mot Firebase REST API og setter passordet i Supabase. Bruker
+merker bare et halvt sekund ekstra første gang.
+
+## Auth-flyt
+
+```
+Bruker → /connect/sign-in
+  ↓ supabase.auth.signInWithPassword()
+  ├─ OK    → /connect
+  └─ FEIL  → POST /api/auth/firebase-fallback (verifiser mot Firebase)
+              ↓ OK
+              supabase.auth.admin.updateUserById({ password })
+              ↓
+              supabase.auth.signInWithPassword() (retry)
+              ↓
+              /connect
+```
 
 ## Admin-funksjoner
 
-### Statistikk-fane
+Admin-status bestemmes av `members.isAdmin` (eller superadmin-e-post i
+`/api/auth/whoami`). Klienten bruker `useAuth`-hooken som returnerer
+`{ user, member, isAdmin, loading }`.
 
-Sjekker direkte mot Firebase Auth hvem som har opprettet brukerkonto. Viser:
-- Totalt i systemet, registrerte brukere, oppdateringsrate
-- Fordeling per opptakskull med sorterbare kolonner
-- Liste over medlemmer uten brukerkonto
-- Liste over brukere som ikke har oppdatert profilen selv
+Admin-fanen har:
 
-### Profilsporing
-
-- `registeredAt` - settes nar bruker oppretter konto eller logger inn forste gang
-- `updatedAt` - settes ved hver profiloppdatering
-- `updatedBy` - `"self"` hvis brukeren oppdaterte selv, `"admin"` hvis admin oppdaterte
+- **Medlemmer:** søk, filter, legg til, rediger, slett, gjør admin, eksporter CSV
+- **Sideinnhold:** rediger tekstene som vises på offentlige sider
+- **Statistikk:** brukerkonto-rate, profilutfylling, fordeling per opptakskull
 
 ## Deploy
 
-Prosjektet deployes automatisk via Vercel. Push til `main` for produksjon.
+Pushes til `main` deployer automatisk via Vercel.
 
-Sjekk at alle miljovariabler er satt i Vercel Dashboard under Settings > Environment Variables.
+Sett miljøvariablene i **Vercel Dashboard → Settings → Environment Variables**
+før første deploy etter migreringen. Bruk `.env.vercel` (gitignored) som mal —
+Vercel kan importere `.env`-filen direkte.
+
+## Etter migreringen
+
+Når alle aktive brukere har logget inn én gang og fått passordet sitt over i
+Supabase:
+
+1. Sjekk Supabase Dashboard → Authentication → Users → filtrer på
+   `needs_firebase_fallback: true` i metadata. Send password-reset til de
+   som er igjen.
+2. Fjern `firebase-admin` fra `devDependencies` og slett `scripts/migrate-from-firebase.mjs`.
+3. Slett `/api/auth/firebase-fallback`-ruten og fjern `FIREBASE_API_KEY` fra
+   miljøvariablene.
+4. Slett Firebase-prosjektet i Google Cloud Console.
