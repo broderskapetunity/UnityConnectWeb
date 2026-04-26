@@ -9,7 +9,6 @@ google-sheets-secrets.json
 *.pem
 
 # Migration artifacts (never commit)
-fra firebase/
 firebase-export/
 supabase-export/
 migration-data/
