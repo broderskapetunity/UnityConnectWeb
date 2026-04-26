@@ -19,7 +19,16 @@
       "Bash(curl:*)",
       "Bash(grep -oE '/\\(p|reel\\)/[A-Za-z0-9_-]{6,}/' /tmp/ig_test.html)",
       "Bash(grep -oE 'shortcode[\"\"\"\"\\\\x27:]+[A-Za-z0-9_-]{6,}' /tmp/ig_test.html)",
-      "Bash(node -e \":*)"
+      "Bash(node -e \":*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(npx --no-install next lint)",
+      "Bash(npx eslint *)",
+      "Bash(git check-ignore *)",
+      "Bash(npm ls *)",
+      "Bash(npm uninstall *)",
+      "Bash(git -C \"C:/Users/vetle/Documents/prosjekter/UnityConnect/UnityConnectWeb\" status --short)"
     ]
   }
 }
