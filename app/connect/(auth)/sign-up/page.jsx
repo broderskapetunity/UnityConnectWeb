@@ -4,8 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "@utils/database";
+import { supabase } from "@utils/supabase";
 
 const SignUp = () => {
   const [email, setEmail] = useState("");
@@ -53,37 +52,46 @@ const SignUp = () => {
     }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        normalizedEmail,
-        password
-      );
-      const idToken = await userCredential.user.getIdToken();
+      const { data, error } = await supabase.auth.signUp({
+        email: normalizedEmail,
+        password,
+      });
 
-      try {
-        await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            idToken,
-            emailIndex: whitelistedEmails.indexOf(normalizedEmail),
-          }),
-        });
-      } catch {
-        // Backend verification is non-blocking
+      if (error) {
+        const lower = error.message.toLowerCase();
+        let msg = error.message;
+        if (lower.includes("registered")) {
+          msg = "Denne e-posten er allerede registrert. Prøv å logge inn.";
+        } else if (lower.includes("password")) {
+          msg = "Passordet er for svakt. Bruk minst 6 tegn.";
+        } else if (lower.includes("invalid")) {
+          msg = "Ugyldig e-postadresse.";
+        }
+        setErrorMessage(msg);
+        setLoading(false);
+        return;
       }
 
-      await auth.signOut();
+      // Knytt Supabase-bruker til medlemsdokument hvis tokenet er tilgjengelig
+      const accessToken = data?.session?.access_token;
+      if (accessToken) {
+        try {
+          await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accessToken }),
+          });
+        } catch {
+          // Ikke-blokkerende
+        }
+      }
+
+      // Sign out så brukeren bevisst logger inn etterpå (samme oppførsel som før)
+      await supabase.auth.signOut();
       setSuccessMessage("Registrering vellykket! Du blir sendt til innlogging.");
       setTimeout(() => router.push("/connect/sign-in"), 1200);
     } catch (error) {
-      const messages = {
-        "auth/email-already-in-use":
-          "Denne e-posten er allerede registrert. Prøv å logge inn.",
-        "auth/weak-password": "Passordet er for svakt. Bruk minst 6 tegn.",
-        "auth/invalid-email": "Ugyldig e-postadresse.",
-      };
-      setErrorMessage(messages[error.code] || `Feil ved registrering: ${error.message}`);
+      setErrorMessage(`Feil ved registrering: ${error.message}`);
     }
 
     setLoading(false);

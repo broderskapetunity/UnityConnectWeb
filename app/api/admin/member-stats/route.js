@@ -1,39 +1,42 @@
-import { getAdminAuth, getAdminDb } from "@utils/firebaseAdmin";
+import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 
 export async function GET() {
   try {
-    const adminDb = getAdminDb();
-    const snapshot = await adminDb.collection("members").get();
-    const members = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const supabase = getSupabaseAdmin();
 
-    // Hent alle registrerte Firebase Auth-brukere
-    const adminAuth = getAdminAuth();
+    const { data: members, error: memberError } = await supabase
+      .from("members")
+      .select("*");
+    if (memberError) throw new Error(memberError.message);
+
+    // Hent alle Supabase Auth-brukere (paginert)
     const registeredEmails = new Set();
-    let nextPageToken;
-    do {
-      const listResult = await adminAuth.listUsers(1000, nextPageToken);
-      for (const user of listResult.users) {
-        if (user.email) {
-          registeredEmails.add(user.email.toLowerCase());
-        }
+    let page = 1;
+    while (true) {
+      const { data, error } = await supabase.auth.admin.listUsers({
+        page,
+        perPage: 1000,
+      });
+      if (error) throw new Error(error.message);
+      const users = data?.users || [];
+      for (const u of users) {
+        if (u.email) registeredEmails.add(u.email.toLowerCase());
       }
-      nextPageToken = listResult.pageToken;
-    } while (nextPageToken);
+      if (users.length < 1000) break;
+      page += 1;
+    }
 
-    const membersWithStatus = members.map((m) => {
-      const email = (m.mail || "").toLowerCase();
-      return {
-        id: m.id,
-        firstName: m.firstName,
-        lastName: m.lastName,
-        mail: m.mail,
-        status: m.status,
-        admissionDate: m.admissionDate,
-        hasAuthAccount: registeredEmails.has(email),
-        updatedAt: m.updatedAt || null,
-        updatedBy: m.updatedBy || null,
-      };
-    });
+    const membersWithStatus = (members || []).map((m) => ({
+      id: m.id,
+      firstName: m.firstName,
+      lastName: m.lastName,
+      mail: m.mail,
+      status: m.status,
+      admissionDate: m.admissionDate,
+      hasAuthAccount: registeredEmails.has((m.mail || "").toLowerCase()),
+      updatedAt: m.updatedAt || null,
+      updatedBy: m.updatedBy || null,
+    }));
 
     return new Response(JSON.stringify({ members: membersWithStatus }), {
       status: 200,

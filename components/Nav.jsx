@@ -3,41 +3,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
-import { signOut as firebaseSignOut, onAuthStateChanged } from "firebase/auth";
-import { auth, db } from "@utils/database";
-import { collection, query, where, getDocs } from "firebase/firestore";
 import { usePathname, useRouter } from "next/navigation";
+import { supabase } from "@utils/supabase";
+import { useAuth } from "@utils/useAuth";
 
 const Nav = () => {
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { user, isAdmin } = useAuth();
+  const isUserLoggedIn = !!user;
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
   const pathname = usePathname();
   const router = useRouter();
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        setIsUserLoggedIn(true);
-        let admin = u.email === "vetle0202@hotmail.no";
-        try {
-          const q = query(collection(db, "members"), where("mail", "==", u.email));
-          const snap = await getDocs(q);
-          if (!snap.empty) {
-            admin = snap.docs[0].data().isAdmin === true || admin;
-          }
-        } catch (err) {
-          console.error("Failed to fetch admin status:", err);
-        }
-        setIsAdmin(admin);
-      } else {
-        setIsUserLoggedIn(false);
-        setIsAdmin(false);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -51,7 +27,7 @@ const Nav = () => {
 
   const handleSignOut = async () => {
     try {
-      await firebaseSignOut(auth);
+      await supabase.auth.signOut();
       router.push("/connect/sign-in");
     } catch (error) {
       console.error("Sign out failed:", error);

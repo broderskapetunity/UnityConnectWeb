@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { getCachedSiteContent, revalidateSiteContent } from "@utils/cache";
 
 // GET - Hent innhold for en bestemt side
@@ -37,12 +37,26 @@ export async function POST(request) {
       );
     }
 
-    const adminDb = getAdminDb();
-    const docRef = adminDb.collection("siteContent").doc(page);
-    await docRef.set(
-      { ...content, updatedAt: new Date().toISOString() },
-      { merge: true }
-    );
+    const supabase = getSupabaseAdmin();
+
+    // Slå sammen med eksisterende data slik at delvis oppdatering fungerer
+    const { data: existing } = await supabase
+      .from("site_content")
+      .select("data")
+      .eq("page", page)
+      .maybeSingle();
+
+    const merged = { ...(existing?.data || {}), ...content };
+
+    const { error } = await supabase
+      .from("site_content")
+      .upsert(
+        { page, data: merged },
+        { onConflict: "page" }
+      );
+
+    if (error) throw new Error(error.message);
+
     revalidateSiteContent();
 
     return new Response(

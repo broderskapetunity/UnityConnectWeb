@@ -1,44 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { auth, db } from "@utils/database";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
+import { useAuth } from "@utils/useAuth";
 import Profile from "@components/Profile";
 
 const ProfilePage = () => {
-  const [userId, setUserId] = useState(null);
-  const [errorMessage, setErrorMessage] = useState("");
   const router = useRouter();
+  const { user, member, loading } = useAuth();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.push("/connect/sign-in");
-        return;
-      }
-      try {
-        const q = query(collection(db, "members"), where("mail", "==", user.email));
-        const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-          setErrorMessage(
-            "Ingen medlemsprofil knyttet til e-posten. Kontakt en admin."
-          );
-          return;
-        }
-        setUserId(snapshot.docs[0].id);
-      } catch (error) {
-        setErrorMessage("Feil ved henting av brukerdata: " + error.message);
-      }
-    });
-    return () => unsubscribe();
-  }, [router]);
+    if (!loading && !user) {
+      router.push("/connect/sign-in");
+    }
+  }, [loading, user, router]);
 
-  if (errorMessage) {
-    return <p className="connect-empty" style={{ color: "#fca5a5" }}>{errorMessage}</p>;
-  }
-  if (!userId) {
+  if (loading) {
     return (
       <div className="connect-empty">
         <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
@@ -46,7 +23,17 @@ const ProfilePage = () => {
     );
   }
 
-  return <Profile id={userId} />;
+  if (!user) return null;
+
+  if (!member) {
+    return (
+      <p className="connect-empty" style={{ color: "#fca5a5" }}>
+        Ingen medlemsprofil knyttet til e-posten. Kontakt en admin.
+      </p>
+    );
+  }
+
+  return <Profile id={member.id} />;
 };
 
 export default ProfilePage;

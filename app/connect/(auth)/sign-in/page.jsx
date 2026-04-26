@@ -4,16 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "@utils/database";
+import { supabase } from "@utils/supabase";
 
 const ERROR_MESSAGES = {
-  "auth/invalid-email": "Ugyldig e-postadresse.",
-  "auth/user-disabled": "Denne brukeren er deaktivert. Kontakt en admin.",
-  "auth/user-not-found": "Ingen bruker funnet med denne e-posten.",
-  "auth/wrong-password": 'Feil passord. Prøv igjen eller bruk "Glemt passord".',
-  "auth/invalid-credential": "Feil e-post eller passord.",
-  "auth/too-many-requests": "For mange forsøk. Vent litt før du prøver igjen.",
+  invalid_credentials: "Feil e-post eller passord.",
+  email_not_confirmed: "Bekreft e-posten din først.",
+  too_many_requests: "For mange forsøk. Vent litt før du prøver igjen.",
 };
 
 const SignIn = () => {
@@ -32,15 +28,54 @@ const SignIn = () => {
     setErrorMessage("");
     setResetMessage("");
 
-    try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-      router.push("/connect");
-    } catch (error) {
-      setErrorMessage(
-        ERROR_MESSAGES[error.code] || "Noe gikk galt ved innlogging. Prøv igjen."
-      );
+    const trimmedEmail = email.trim();
+
+    // 1. Prøv vanlig Supabase-innlogging
+    let { error } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
+
+    // 2. Hvis det feiler med "invalid credentials", er det sannsynligvis en
+    //    migrert bruker som fortsatt har placeholder-passordet i Supabase.
+    //    Spør Firebase, og hvis det stemmer, oppdater Supabase-passordet.
+    if (error && /invalid|credentials/i.test(error.message)) {
+      try {
+        const fbResp = await fetch("/api/auth/firebase-fallback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: trimmedEmail, password }),
+        });
+
+        if (fbResp.ok) {
+          // Passordet er nå satt i Supabase. Logg inn på vanlig måte.
+          ({ error } = await supabase.auth.signInWithPassword({
+            email: trimmedEmail,
+            password,
+          }));
+        } else {
+          const data = await fbResp.json().catch(() => ({}));
+          setErrorMessage(data.error || "Feil e-post eller passord.");
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error("Firebase-fallback feilet:", err);
+        // Fall through – original feil vises under
+      }
     }
-    setLoading(false);
+
+    if (error) {
+      setErrorMessage(
+        ERROR_MESSAGES[error.code] ||
+          error.message ||
+          "Noe gikk galt ved innlogging. Prøv igjen."
+      );
+      setLoading(false);
+      return;
+    }
+
+    router.push("/connect");
   };
 
   const handleForgotPassword = async () => {
@@ -55,20 +90,27 @@ const SignIn = () => {
 
     setResetLoading(true);
     try {
-      await sendPasswordResetEmail(auth, trimmedEmail);
-      setResetMessage(
-        `En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`
+      const redirectTo =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/connect/sign-in`
+          : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        trimmedEmail,
+        { redirectTo }
       );
-    } catch (err) {
-      if (err.code === "auth/invalid-email") {
-        setErrorMessage("Ugyldig e-postadresse.");
-      } else if (err.code === "auth/too-many-requests") {
-        setErrorMessage("For mange forsøk. Vent litt.");
-      } else {
+      if (error) {
         setResetMessage(
           "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt."
         );
+      } else {
+        setResetMessage(
+          `En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`
+        );
       }
+    } catch {
+      setResetMessage(
+        "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt."
+      );
     } finally {
       setResetLoading(false);
     }

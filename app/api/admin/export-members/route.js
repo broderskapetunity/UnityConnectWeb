@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 
 const BASE_COLUMNS = [
   "id",
@@ -36,8 +36,7 @@ const BASE_COLUMNS = [
   "x",
   "accountNumber",
   "isAdmin",
-  "profilePicture",
-  "createdAt",
+  "registeredAt",
   "updatedAt",
   "updatedBy",
 ];
@@ -45,7 +44,6 @@ const BASE_COLUMNS = [
 const formatValue = (value) => {
   if (value === null || value === undefined) return "";
   if (value instanceof Date) return value.toISOString();
-  if (typeof value.toDate === "function") return value.toDate().toISOString();
   if (Array.isArray(value)) return value.join("; ");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
@@ -62,7 +60,9 @@ const buildCsv = (members) => {
   if (!members.length) return "id\n";
 
   const allKeys = members.reduce((set, member) => {
-    Object.keys(member).forEach((key) => set.add(key));
+    Object.keys(member).forEach((key) => {
+      if (key !== "profilePicture") set.add(key);
+    });
     return set;
   }, new Set(BASE_COLUMNS));
 
@@ -83,12 +83,12 @@ const buildCsv = (members) => {
 
 export async function GET() {
   try {
-    const adminDb = getAdminDb();
-    const snapshot = await adminDb.collection("members").get();
-    const members = snapshot.docs.map((docSnap) => ({
-      id: docSnap.id,
-      ...docSnap.data(),
-    }));
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase.from("members").select("*");
+    if (error) throw new Error(error.message);
+
+    // Drop heavy profilePicture from CSV (base64 blob)
+    const members = (data || []).map(({ profilePicture, ...rest }) => rest);
 
     const csv = buildCsv(members);
     const today = new Date().toISOString().slice(0, 10);
@@ -97,7 +97,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename=\"members_${today}.csv\"`,
+        "Content-Disposition": `attachment; filename="members_${today}.csv"`,
       },
     });
   } catch (error) {

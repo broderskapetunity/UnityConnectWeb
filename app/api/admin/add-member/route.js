@@ -1,4 +1,4 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
 export async function POST(req) {
@@ -21,26 +21,28 @@ export async function POST(req) {
       );
     }
 
-    const adminDb = getAdminDb();
+    const supabase = getSupabaseAdmin();
 
     // Sjekk om e-posten allerede finnes i whitelist
-    const wlSnap = await adminDb
-      .collection("whitelist")
-      .where("email", "==", normalizedEmail)
-      .get();
-    if (!wlSnap.empty) {
+    const { data: wlExists } = await supabase
+      .from("whitelist")
+      .select("id")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+    if (wlExists) {
       return new Response(
         JSON.stringify({ error: "E-post finnes allerede i whitelist" }),
         { status: 400 }
       );
     }
 
-    // Sjekk om det allerede finnes et medlem med denne e-posten
-    const memberSnap = await adminDb
-      .collection("members")
-      .where("mail", "==", normalizedEmail)
-      .get();
-    if (!memberSnap.empty) {
+    // Sjekk om medlem med denne e-posten finnes
+    const { data: memberExists } = await supabase
+      .from("members")
+      .select("id")
+      .eq("mail", normalizedEmail)
+      .maybeSingle();
+    if (memberExists) {
       return new Response(
         JSON.stringify({ error: "Et medlem med denne e-posten finnes allerede" }),
         { status: 400 }
@@ -48,47 +50,21 @@ export async function POST(req) {
     }
 
     // Legg til i whitelist
-    await adminDb.collection("whitelist").add({ email: normalizedEmail });
+    const { error: wlError } = await supabase
+      .from("whitelist")
+      .insert({ email: normalizedEmail });
+    if (wlError) throw new Error(wlError.message);
 
-    // Opprett medlemsdokument
-    await adminDb.collection("members").add({
+    // Opprett medlemsrad
+    const { error: memberError } = await supabase.from("members").insert({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       mail: normalizedEmail,
       status: "Medlem",
       admissionDate: admissionDate ? admissionDate.trim() : "",
       isAdmin: false,
-      address: "",
-      address_hide: false,
-      postalCode: "",
-      postalCode_hide: false,
-      city: "",
-      city_hide: false,
-      number: "",
-      number_hide: false,
-      mail_hide: false,
-      alternativeMail: "",
-      alternativeMail_hide: false,
-      accountNumber: "",
-      study: "",
-      exchange: "",
-      graduation: "",
-      workplace: [],
-      earlierWorkplace: [],
-      position: [],
-      earlierPositions: [],
-      properties: [],
-      hometown: "",
-      birthDate: "",
-      samfunnet: "",
-      boardRole: "",
-      instagram: "",
-      facebook: "",
-      linkedIn: "",
-      x: "",
-      profilePicture: "",
-      createdAt: new Date().toISOString(),
     });
+    if (memberError) throw new Error(memberError.message);
 
     revalidateMembers();
 

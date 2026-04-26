@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@utils/database";
 import Image from "next/image";
 import Link from "next/link";
+import { useAuth } from "@utils/useAuth";
 
 const InfoRow = ({ label, value, hide }) => {
   if (hide || !value) return null;
@@ -33,18 +32,10 @@ const TagRow = ({ label, items }) => {
 };
 
 const Profile = ({ id }) => {
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user, loading: authLoading } = useAuth();
+  const isUserLoggedIn = !!user;
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setIsUserLoggedIn(!!currentUser);
-      setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const fetchData = useCallback(async () => {
     try {
@@ -77,6 +68,14 @@ const Profile = ({ id }) => {
   useEffect(() => {
     if (isUserLoggedIn) fetchData();
   }, [isUserLoggedIn, fetchData]);
+
+  if (authLoading) {
+    return (
+      <div className="connect-empty">
+        <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!isUserLoggedIn) {
     return (

@@ -2,10 +2,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { auth, db } from "@utils/database";
-import { collection, getDocs, updateDoc, doc, query, where } from "firebase/firestore";
 import AdminContentEditor from "@components/AdminContentEditor";
-import { onAuthStateChanged } from "firebase/auth";
+import { useAuth } from "@utils/useAuth";
 
 function parseAdmissionDate(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;
@@ -36,12 +34,14 @@ const TABS = [
 ];
 
 const AdminPage = () => {
+  const router = useRouter();
+  const { user, isAdmin, loading: authLoading } = useAuth();
+
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("alle");
   const [adminFilter, setAdminFilter] = useState("all");
-  const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [newMember, setNewMember] = useState({
     firstName: "",
     lastName: "",
@@ -58,39 +58,28 @@ const AdminPage = () => {
   const [notRegSort, setNotRegSort] = useState({ key: "firstName", dir: "asc" });
   const [regNotUpdSort, setRegNotUpdSort] = useState({ key: "firstName", dir: "asc" });
   const [kullSort, setKullSort] = useState({ key: "opptak", dir: "desc" });
-  const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.push("/connect/sign-in");
-        return;
-      }
-      setCurrentUserEmail(user.email);
-      let isAdmin = user.email === "vetle0202@hotmail.no";
-      try {
-        const q = query(collection(db, "members"), where("mail", "==", user.email));
-        const snap = await getDocs(q);
-        if (!snap.empty) {
-          isAdmin = snap.docs[0].data().isAdmin === true || isAdmin;
-        }
-      } catch (err) {
-        console.error("Feil ved sjekk av adminstatus:", err);
-      }
-      if (!isAdmin) {
-        router.push("/connect");
-        return;
-      }
-      await fetchMembers();
-    });
-    return () => unsubscribe();
-  }, [router]);
+    if (authLoading) return;
+    if (!user) {
+      router.push("/connect/sign-in");
+      return;
+    }
+    if (!isAdmin) {
+      router.push("/connect");
+      return;
+    }
+    fetchMembers();
+  }, [authLoading, user, isAdmin, router]);
 
   const fetchMembers = async () => {
+    setLoading(true);
     try {
-      const snapshot = await getDocs(collection(db, "members"));
-      const data = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const sorted = data.sort((a, b) => {
+      const res = await fetch("/api/membercards?search=");
+      if (!res.ok) throw new Error("Kunne ikke hente medlemmer");
+      const json = await res.json();
+      const data = json.members || [];
+      const sorted = [...data].sort((a, b) => {
         return parseAdmissionDate(b.admissionDate) - parseAdmissionDate(a.admissionDate);
       });
       setMembers(sorted);
@@ -103,12 +92,21 @@ const AdminPage = () => {
 
   const toggleAdmin = async (memberId, value) => {
     try {
-      await updateDoc(doc(db, "members", memberId), { isAdmin: value });
+      const res = await fetch("/api/edit-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: memberId, isAdmin: value, editedBySelf: false }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Kunne ikke oppdatere admin-status");
+      }
       setMembers((prev) =>
         prev.map((m) => (m.id === memberId ? { ...m, isAdmin: value } : m))
       );
     } catch (err) {
       console.error("Feil ved oppdatering av adminstatus:", err);
+      alert(err.message);
     }
   };
 
@@ -233,12 +231,16 @@ const AdminPage = () => {
     );
   };
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="connect-empty">
         <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
       </div>
     );
+  }
+
+  if (!user || !isAdmin) {
+    return null;
   }
 
   const handleExport = async () => {
@@ -441,7 +443,7 @@ const AdminPage = () => {
               </thead>
               <tbody>
                 {filteredMembers.map((member) => {
-                  const isSelf = member.mail === currentUserEmail;
+                  const isSelf = member.mail === user?.email;
                   return (
                     <tr key={member.id}>
                       <td>
@@ -507,7 +509,7 @@ const AdminPage = () => {
 
           <div className="admin-mobile">
             {filteredMembers.map((member) => {
-              const isSelf = member.mail === currentUserEmail;
+              const isSelf = member.mail === user?.email;
               return (
                 <div className="admin-mobile-card" key={member.id}>
                   <div className="head">

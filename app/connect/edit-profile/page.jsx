@@ -2,10 +2,8 @@
 
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { auth, db } from "@utils/database";
-import { collection, query, where, getDocs, getDoc, doc } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
 import Image from "next/image";
+import { useAuth } from "@utils/useAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -80,12 +78,17 @@ const initialProfile = {
 };
 
 const EditProfilePage = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const paramId = searchParams.get("id");
+
+  const { user, member, isAdmin, loading: authLoading } = useAuth();
+
   const [userId, setUserId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
   const [profileData, setProfileData] = useState(initialProfile);
-  const [isCurrentUserAdmin, setIsCurrentUserAdmin] = useState(false);
   const [loadingSave, setLoadingSave] = useState(false);
   const [saveMessage, setSaveMessage] = useState({ type: "", text: "" });
   const [deletingMember, setDeletingMember] = useState(false);
@@ -95,59 +98,40 @@ const EditProfilePage = () => {
   const [originalMail, setOriginalMail] = useState("");
   const [openLists, setOpenLists] = useState({});
 
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const paramId = searchParams.get("id");
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/connect/sign-in");
+    }
+  }, [authLoading, user, router]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        router.push("/connect/sign-in");
-        return;
-      }
+    const loadMember = async () => {
+      if (authLoading || !user) return;
 
       try {
-        const membersCollection = collection(db, "members");
-
-        let adminStatus = user.email === "vetle0202@hotmail.no";
-        try {
-          const adminQ = query(membersCollection, where("mail", "==", user.email));
-          const adminSnap = await getDocs(adminQ);
-          if (!adminSnap.empty) {
-            adminStatus = adminSnap.docs[0].data().isAdmin === true || adminStatus;
-          }
-        } catch (err) {
-          console.error("Feil ved henting av adminstatus:", err);
-        }
-        setIsCurrentUserAdmin(adminStatus);
-
         let editingId = null;
-        let userData = null;
 
-        if (paramId && adminStatus) {
+        if (paramId && isAdmin) {
           editingId = paramId;
-          const docSnap = await getDoc(doc(db, "members", paramId));
-          if (!docSnap.exists()) {
-            setErrorMessage("Ingen bruker funnet.");
-            setLoading(false);
-            return;
-          }
-          userData = docSnap.data();
+        } else if (member?.id) {
+          editingId = member.id;
         } else {
-          const q = query(membersCollection, where("mail", "==", user.email));
-          const querySnapshot = await getDocs(q);
-          if (querySnapshot.empty) {
-            setErrorMessage(
-              "Ingen medlemsprofil knyttet til e-posten. Kontakt en admin."
-            );
-            setLoading(false);
-            return;
-          }
-          const userDoc = querySnapshot.docs[0];
-          editingId = userDoc.id;
-          userData = userDoc.data();
+          setErrorMessage(
+            "Ingen medlemsprofil knyttet til e-posten. Kontakt en admin."
+          );
+          setLoading(false);
+          return;
         }
 
+        const resp = await fetch(`/api/profile?id=${editingId}`);
+        const json = await resp.json();
+        if (!resp.ok) {
+          setErrorMessage(json.error || "Kunne ikke hente medlem.");
+          setLoading(false);
+          return;
+        }
+
+        const userData = json.member || {};
         setUserId(editingId);
 
         const fieldsToCheck = [
@@ -179,9 +163,9 @@ const EditProfilePage = () => {
       } finally {
         setLoading(false);
       }
-    });
-    return () => unsubscribe();
-  }, [router, paramId]);
+    };
+    loadMember();
+  }, [authLoading, user, member, paramId, isAdmin]);
 
   useEffect(() => {
     if (profileData.mail && profileData.mail.trim() !== "") {
@@ -231,7 +215,7 @@ const EditProfilePage = () => {
     setSaveMessage({ type: "", text: "" });
 
     if (
-      isCurrentUserAdmin &&
+      isAdmin &&
       profileData.admissionDate &&
       !/^[0-9]{4}[HV]$/.test(profileData.admissionDate.trim())
     ) {
@@ -244,7 +228,7 @@ const EditProfilePage = () => {
     }
 
     const emailChanged =
-      isCurrentUserAdmin &&
+      isAdmin &&
       paramId &&
       newMail.trim().toLowerCase() !== originalMail.toLowerCase();
 
@@ -283,7 +267,7 @@ const EditProfilePage = () => {
       }
 
       setTimeout(() => {
-        if (paramId && isCurrentUserAdmin) {
+        if (paramId && isAdmin) {
           router.push("/connect/admin");
         } else {
           router.push("/connect/profile");
@@ -298,7 +282,7 @@ const EditProfilePage = () => {
   };
 
   const handleDeleteMember = useCallback(async () => {
-    if (!isCurrentUserAdmin || !userId || !paramId) return;
+    if (!isAdmin || !userId || !paramId) return;
 
     const confirmed = window.confirm(
       "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
@@ -325,9 +309,9 @@ const EditProfilePage = () => {
     } finally {
       setDeletingMember(false);
     }
-  }, [isCurrentUserAdmin, memberEmail, paramId, router, userId]);
+  }, [isAdmin, memberEmail, paramId, router, userId]);
 
-  if (loading) {
+  if (authLoading || loading) {
     return (
       <div className="connect-empty">
         <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
@@ -412,10 +396,9 @@ const EditProfilePage = () => {
         </aside>
 
         <div className="edit-card">
-          {/* E-post */}
           <div className="edit-section">
             <p className="edit-section__title">Innlogging</p>
-            {isCurrentUserAdmin && paramId ? (
+            {isAdmin && paramId ? (
               <div className="edit-field">
                 <label htmlFor="newMail">E-post (innlogging)</label>
                 <input
@@ -447,7 +430,6 @@ const EditProfilePage = () => {
             )}
           </div>
 
-          {/* Synlighet */}
           <div className="edit-section">
             <p className="edit-section__title">Kontakt og synlighet</p>
             {HIDABLE_FIELDS.map((field) => (
@@ -476,7 +458,6 @@ const EditProfilePage = () => {
             ))}
           </div>
 
-          {/* Personalia */}
           <div className="edit-section">
             <p className="edit-section__title">Personalia</p>
             {TEXT_FIELDS.map((field) => (
@@ -493,8 +474,7 @@ const EditProfilePage = () => {
             ))}
           </div>
 
-          {/* Admin-felt */}
-          {isCurrentUserAdmin && (
+          {isAdmin && (
             <div className="edit-section">
               <p className="edit-section__title">Admin</p>
               <div className="edit-field">
@@ -545,7 +525,6 @@ const EditProfilePage = () => {
             </div>
           )}
 
-          {/* Lister */}
           <div className="edit-section">
             <p className="edit-section__title">Erfaring og ferdigheter</p>
             {LIST_FIELDS.map((field) => {
@@ -620,7 +599,7 @@ const EditProfilePage = () => {
             >
               Avbryt
             </button>
-            {isCurrentUserAdmin && paramId && (
+            {isAdmin && paramId && (
               <button
                 type="button"
                 className="btn-danger"
@@ -636,7 +615,7 @@ const EditProfilePage = () => {
               {deleteError}
             </p>
           )}
-          {isCurrentUserAdmin && paramId && (
+          {isAdmin && paramId && (
             <p
               style={{
                 marginTop: 12,

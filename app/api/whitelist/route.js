@@ -1,17 +1,14 @@
-import { getAdminDb } from "@utils/firebaseAdmin";
+import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 
 export async function GET() {
   try {
-    const adminDb = getAdminDb();
-    const snapshot = await adminDb.collection("whitelist").get();
+    const supabase = getSupabaseAdmin();
+    const { data, error } = await supabase.from("whitelist").select("email");
+    if (error) throw new Error(error.message);
 
-    const emails = snapshot.docs
-      .map((doc) => (doc.data().email || "").trim().toLowerCase())
-      .filter((email) => email.length > 0);
-
-    if (!emails.length) {
-      throw new Error("Ingen e-poster funnet i Firestore.");
-    }
+    const emails = (data || [])
+      .map((row) => (row.email || "").trim().toLowerCase())
+      .filter(Boolean);
 
     return new Response(JSON.stringify({ emails }), { status: 200 });
   } catch (error) {

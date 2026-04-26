@@ -8,6 +8,12 @@ firebase-secrets.json
 google-sheets-secrets.json
 *.pem
 
+# Migration artifacts (never commit)
+fra firebase/
+firebase-export/
+supabase-export/
+migration-data/
+
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts

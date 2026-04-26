@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@utils/database";
+import { useAuth } from "@utils/useAuth";
 import MemberCardList from "@components/MemberCardList";
 
 const Feed = () => {
-  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
+  const { user, loading: authLoading } = useAuth();
+  const isUserLoggedIn = !!user;
   const [searchText, setSearchText] = useState("");
   const [committedSearch, setCommittedSearch] = useState("");
   const [filteredMembers, setFilteredMembers] = useState([]);
@@ -47,17 +47,10 @@ const Feed = () => {
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setIsUserLoggedIn(!!user);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
     if (isUserLoggedIn) fetchMembers("");
   }, [isUserLoggedIn, fetchMembers]);
 
-  if (!isUserLoggedIn) return null;
+  if (authLoading || !isUserLoggedIn) return null;
 
   return (
     <section>

@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.1",
+    "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.104.1",
     "firebase": "^11.2.0",
     "firebase-admin": "^13.0.2",
     "next": "^16.1.4",
