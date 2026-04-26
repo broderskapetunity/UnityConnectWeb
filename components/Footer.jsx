@@ -5,7 +5,7 @@ import Image from "next/image";
 
 const Footer = () => (
   <footer className="connect-footer">
-    <span>© {new Date().getFullYear()} Broderskapet Unity</span>
+    <span>© 2005 Broderskapet Unity</span>
     <div style={{ display: "flex", gap: 18 }}>
       <Link
         href="https://www.instagram.com/broderskapetunity/"

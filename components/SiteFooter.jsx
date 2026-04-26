@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 
-const year = new Date().getFullYear();
+const FOUNDED_YEAR = 2005;
 
 const navLinks = [
   { href: "/om-oss", label: "Om oss" },
@@ -98,7 +98,7 @@ const SiteFooter = () => (
     </div>
 
     <div className="site-footer__bottom">
-      <span>© {year} Broderskapet Unity · NMBU</span>
+      <span>© {FOUNDED_YEAR} Broderskapet Unity · NMBU</span>
       <span className="site-footer__est">Est. MMV</span>
     </div>
 
