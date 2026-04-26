@@ -1,17 +1,40 @@
 import "@styles/soknad.css";
 import { getCachedSiteContent } from "@utils/cache";
+import { JsonLd, SITE_URL, breadcrumbLd } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Søknad – Bli medlem",
+  title: "Søknad – Bli medlem av Broderskapet Unity",
   description:
-    "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak én gang i året, ved oppstart av høstsemesteret.",
+    "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak én gang i året, ved oppstart av høstsemesteret. Les om søknadsprosessen og hva vi ser etter.",
+  keywords: [
+    "Søk Broderskapet Unity",
+    "bli medlem Unity NMBU",
+    "opptak studentforening NMBU",
+    "søknad studentforening Ås",
+    "Unity opptak høst",
+    "hvordan bli med i Unity",
+  ],
+  alternates: { canonical: "/soknad" },
   openGraph: {
     title: "Søk opptak til Broderskapet Unity",
-    description: "Bli en del av Broderskapet Unity – studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
+    description:
+      "Bli en del av Broderskapet Unity – studentforeningen ved NMBU. Opptak hvert høstsemester.",
+    url: `${SITE_URL}/soknad`,
+    type: "website",
+  },
+  twitter: {
+    title: "Søk opptak til Broderskapet Unity",
+    description:
+      "Studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
   },
 };
+
+const SOKNAD_LD = breadcrumbLd([
+  { name: "Forsiden", url: SITE_URL },
+  { name: "Søknad", url: `${SITE_URL}/soknad` },
+]);
 
 async function getSoknadContent() {
   try {
@@ -43,6 +66,7 @@ const Page = async () => {
 
   return (
     <div className="soknad-page" style={bgStyle}>
+      <JsonLd data={SOKNAD_LD} />
       <div className="soknad-wrapper">
         <header className="soknad-hero">
           <span className="eyebrow">Opptak · NMBU · {content.semester}</span>

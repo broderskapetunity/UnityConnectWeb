@@ -1,18 +1,55 @@
 import Image from "next/image";
 import "@styles/aid.css";
 import { getCachedSiteContent } from "@utils/cache";
+import { JsonLd, SITE_URL, ngoLd, breadcrumbLd } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "United Aid – Veldedighet",
+  title: "United Aid – Veldedighet ved NMBU",
   description:
-    "United Aid er veldedighetsorganisasjonen til Broderskapet Unity og Feminin & Fornem ved NMBU. Vi samler inn over 130 000 kr årlig til effektive veldedige formål.",
+    "United Aid er veldedighetsorganisasjonen til Broderskapet Unity og Feminin & Fornem ved NMBU. Hvert år samler vi inn over 130 000 kr til effektive veldedige formål gjennom Gi Effektivt.",
+  keywords: [
+    "United Aid",
+    "United Aid NMBU",
+    "veldedighet NMBU",
+    "studentveldedighet Ås",
+    "Gi Effektivt",
+    "Feminin og Fornem",
+    "Broderskapet Unity",
+    "innsamling NMBU",
+  ],
+  alternates: { canonical: "/veldedighet" },
   openGraph: {
     title: "United Aid – Studentdrevet veldedighet ved NMBU",
-    description: "Hvert år samler United Aid inn over 130 000 kr til veldedige formål gjennom studentengasjement i Ås.",
+    description:
+      "Hvert år samler United Aid inn over 130 000 kr til veldedige formål gjennom studentengasjement i Ås. I samarbeid med Gi Effektivt.",
+    url: `${SITE_URL}/veldedighet`,
+    type: "website",
+  },
+  twitter: {
+    title: "United Aid – Studentdrevet veldedighet ved NMBU",
+    description: "Over 130 000 kr årlig til effektive veldedige formål.",
   },
 };
+
+const VELDEDIGHET_LD = [
+  ngoLd({
+    name: "United Aid",
+    description:
+      "United Aid er en veldedig organisasjon drevet av studentforeningene Broderskapet Unity og Feminin & Fornem ved NMBU. Samler inn over 130 000 kr årlig til effektive veldedige formål via Gi Effektivt.",
+    url: `${SITE_URL}/veldedighet`,
+    logo: `${SITE_URL}/assets/images/UnitedAid_logo.avif`,
+    sameAs: [
+      "https://www.facebook.com/UnitedAid.NMBU",
+      "https://www.instagram.com/unitedaid_nmbu/",
+    ],
+  }),
+  breadcrumbLd([
+    { name: "Forsiden", url: SITE_URL },
+    { name: "Veldedighet", url: `${SITE_URL}/veldedighet` },
+  ]),
+];
 
 const DEFAULTS = {
   mainText:
@@ -44,6 +81,7 @@ const Page = async () => {
 
   return (
     <section className="aid-page" style={bgStyle}>
+      <JsonLd data={VELDEDIGHET_LD} />
       <header className="aid-header">
         <h1 className="aid-title">United Aid</h1>
         <div className="aid-header-logos">

@@ -1,13 +1,27 @@
 import "@styles/members.css";
 import { getActiveMembers } from "@utils/members";
+import { JsonLd, SITE_URL, personLd, breadcrumbLd } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Medlemmer og styret",
+  title: "Medlemmer og styret – Broderskapet Unity",
   description:
     "Møt styret og medlemmene i Broderskapet Unity – studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
+  keywords: [
+    "Broderskapet Unity styret",
+    "medlemmer Unity NMBU",
+    "styremedlemmer studentforening NMBU",
+    "Unity president NMBU",
+  ],
+  alternates: { canonical: "/medlemmer" },
   openGraph: {
+    title: "Styret og medlemmene i Broderskapet Unity",
+    description: "Se hvem som utgjør Broderskapet Unity ved NMBU.",
+    url: `${SITE_URL}/medlemmer`,
+    type: "website",
+  },
+  twitter: {
     title: "Styret og medlemmene i Broderskapet Unity",
     description: "Se hvem som utgjør Broderskapet Unity ved NMBU.",
   },
@@ -38,8 +52,29 @@ const Page = async () => {
 
   const otherMembers = members.filter((m) => !boardMemberIds.includes(m.id));
 
+  const boardLd = boardRoles
+    .map(({ role }) => getMemberByRole(role))
+    .filter(Boolean)
+    .map((m) =>
+      personLd({
+        name: `${m.firstName} ${m.lastName}`,
+        jobTitle: `${m.boardRole} – Broderskapet Unity`,
+        image: m.profilePicture || undefined,
+        sameAs: [m.linkedIn, m.instagram, m.facebook, m.x].filter(Boolean),
+      })
+    );
+
+  const ld = [
+    breadcrumbLd([
+      { name: "Forsiden", url: SITE_URL },
+      { name: "Medlemmer", url: `${SITE_URL}/medlemmer` },
+    ]),
+    ...boardLd,
+  ];
+
   return (
     <section className="members-page">
+      <JsonLd data={ld} />
       <header className="members-header">
         <span className="eyebrow">Ansiktene bak Unity</span>
         <span className="divider-gold" />

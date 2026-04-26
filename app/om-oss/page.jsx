@@ -1,16 +1,46 @@
 import { getCachedSiteContent } from "@utils/cache";
+import { JsonLd, SITE_URL, aboutPageLd, breadcrumbLd } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
+const ABOUT_DESCRIPTION =
+  "Les historien om Broderskapet Unity – studentforeningen ved Norges miljø- og biovitenskapelige universitet (NMBU) i Ås, stiftet i 2005. Vi har siden den gang bygget samhold, akademia og veldedighet.";
+
 export const metadata = {
-  title: "Om oss",
-  description:
-    "Les historien om Broderskapet Unity – studentforeningen ved NMBU som siden 2005 har bygget samhold, akademia og veldedighet i Ås.",
+  title: "Om oss – Broderskapet Unity siden 2005",
+  description: ABOUT_DESCRIPTION,
+  keywords: [
+    "Om Broderskapet Unity",
+    "historie Broderskapet Unity",
+    "Unity NMBU historie",
+    "studentforening NMBU 2005",
+    "Founding Fathers Unity",
+    "studentforening Ås historie",
+  ],
+  alternates: { canonical: "/om-oss" },
   openGraph: {
+    title: "Om Broderskapet Unity – studentforening ved NMBU siden 2005",
+    description: ABOUT_DESCRIPTION,
+    url: `${SITE_URL}/om-oss`,
+    type: "article",
+  },
+  twitter: {
     title: "Om Broderskapet Unity",
-    description: "Historien bak Broderskapet Unity ved NMBU – fra grunnleggelsen i 2005 til i dag.",
+    description: ABOUT_DESCRIPTION,
   },
 };
+
+const OM_OSS_LD = [
+  aboutPageLd({
+    url: `${SITE_URL}/om-oss`,
+    name: "Om Broderskapet Unity",
+    description: ABOUT_DESCRIPTION,
+  }),
+  breadcrumbLd([
+    { name: "Forsiden", url: SITE_URL },
+    { name: "Om oss", url: `${SITE_URL}/om-oss` },
+  ]),
+];
 
 const DEFAULTS = {
   historieText:
@@ -52,6 +82,7 @@ const Page = async () => {
 
   return (
     <>
+      <JsonLd data={OM_OSS_LD} />
       {/* Fast bakgrunnsbilde med subtilt fargefilter */}
       {bgStyle && (
         <div className="om-bg" style={bgStyle} aria-hidden="true" />
