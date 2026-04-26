@@ -5,8 +5,6 @@ import InstagramEmbed from "@components/InstagramEmbed";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_HERO_IMAGE = "/assets/images/backgroundimg_frontpage.avif";
-
 async function getFrontpageContent() {
   try {
     const data = await getCachedSiteContent("frontpage");
@@ -19,7 +17,7 @@ async function getFrontpageContent() {
 
 const Home = async () => {
   const content = await getFrontpageContent();
-  const heroImage = content.heroImage || DEFAULT_HERO_IMAGE;
+  const heroImage = content.heroImage || "";
 
   const pillars = [
     {
@@ -43,13 +41,15 @@ const Home = async () => {
     <>
       {/* === Hero === */}
       <section className="relative mt-0 flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-white">
-        <Image
-          src={heroImage}
-          alt="Broderskapet Unity-medlemmer samlet på fellesarrangement"
-          fill
-          className="object-cover animate-zoom-in"
-          priority
-        />
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt="Broderskapet Unity-medlemmer samlet på fellesarrangement"
+            fill
+            className="object-cover animate-zoom-in"
+            priority
+          />
+        )}
         {/* Cinematic gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black" />
         <div className="absolute inset-0 bg-[radial-gradient(900px_550px_at_50%_35%,rgba(74,125,198,0.28),transparent_70%)]" />

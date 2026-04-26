@@ -38,15 +38,14 @@ const DEFAULTS = {
   },
 };
 
-const bgField = (defaultPreview, helpExtra = "") => ({
+const bgField = {
   name: "bgImage",
   label: "Bakgrunnsbilde",
   type: "image",
   preset: "hero",
   pathField: "bgImagePath",
-  defaultPreview,
-  help: `Vises som bakgrunn på siden. ${helpExtra}Anbefalt 2400×1600 eller større. Maks 8 MB.`,
-});
+  help: "Vises som bakgrunn på siden. Anbefalt 2400×1600 eller større. Maks 8 MB.",
+};
 
 const PAGES = [
   {
@@ -59,7 +58,6 @@ const PAGES = [
         type: "image",
         preset: "hero",
         pathField: "heroImagePath",
-        defaultPreview: "/assets/images/backgroundimg_frontpage.avif",
         help: "Vises bak hovedteksten på forsiden. Anbefalt 2400×1600 eller større. Maks 8 MB.",
       },
       { name: "heroSubtitle", label: "Hero undertekst", type: "text" },
@@ -69,7 +67,7 @@ const PAGES = [
     key: "om-oss",
     label: "Om oss",
     fields: [
-      bgField("/assets/images/backgroundimg_frontpage.avif"),
+      bgField,
       { name: "historieText", label: "Vår historie", type: "textarea" },
       { name: "resultatText", label: "Resultatet", type: "textarea" },
     ],
@@ -78,7 +76,7 @@ const PAGES = [
     key: "veldedighet",
     label: "Veldedighet",
     fields: [
-      bgField("/assets/images/UnitedAid_background_img.avif"),
+      bgField,
       { name: "mainText", label: "Hovedtekst (UnitedAid)", type: "textarea" },
       { name: "partnerText", label: "Samarbeidspartner (Gi Effektivt)", type: "textarea" },
     ],
@@ -87,7 +85,7 @@ const PAGES = [
     key: "infovors",
     label: "Infovors",
     fields: [
-      bgField("/assets/images/backgroundimg_infovars.avif"),
+      bgField,
       { name: "title", label: "Tittel", type: "text" },
       { name: "description", label: "Beskrivelse", type: "textarea" },
       { name: "details", label: "Detaljer (dato, sted, klokkeslett)", type: "textarea" },
@@ -97,7 +95,7 @@ const PAGES = [
     key: "soknad",
     label: "Søknad",
     fields: [
-      bgField("/assets/images/image_soknad.avif"),
+      bgField,
       { name: "semester", label: "Semester (f.eks. HØSTOPPTAK 2025)", type: "text" },
       { name: "deadline", label: "Søknadsfrist", type: "text" },
       { name: "introText", label: "Introduksjonstekst", type: "textarea" },
@@ -194,7 +192,7 @@ const ImageField = ({ field, value, previousPath, onChange }) => {
     if (file) handleFile(file);
   };
 
-  const previewSrc = value || field.defaultPreview || "";
+  const previewSrc = value || "";
 
   return (
     <div>
@@ -292,27 +290,6 @@ const ImageField = ({ field, value, previousPath, onChange }) => {
           </span>
         </div>
 
-        {!value && previewSrc && !isDraggingOver && (
-          <span
-            style={{
-              position: "absolute",
-              top: 8,
-              left: 8,
-              padding: "4px 10px",
-              background: "rgba(11,16,29,0.75)",
-              border: "1px solid rgba(169,196,242,0.25)",
-              borderRadius: 999,
-              fontSize: 11,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "#a9c4f2",
-              pointerEvents: "none",
-            }}
-          >
-            Standardbilde
-          </span>
-        )}
-
         {uploading && (
           <div
             style={{
@@ -353,16 +330,6 @@ const ImageField = ({ field, value, previousPath, onChange }) => {
         >
           {uploading ? "Laster opp..." : value ? "Bytt bilde" : "Velg bilde"}
         </button>
-        {value && !uploading && (
-          <button
-            type="button"
-            className="btn-ghost"
-            style={{ padding: "8px 16px", fontSize: "0.7rem" }}
-            onClick={() => onChange({ url: "", path: "" })}
-          >
-            Bruk standardbilde
-          </button>
-        )}
       </div>
 
       {field.help && (

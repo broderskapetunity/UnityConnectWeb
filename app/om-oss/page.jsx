@@ -43,21 +43,19 @@ async function getOmOssContent() {
   return {};
 }
 
-const DEFAULT_BG = "/assets/images/backgroundimg_frontpage.avif";
-
 const Page = async () => {
   const saved = await getOmOssContent();
   const content = { ...DEFAULTS, ...saved };
-  const bgImage = content.bgImage || DEFAULT_BG;
+  const bgStyle = content.bgImage
+    ? { "--page-bg": `url("${content.bgImage}")` }
+    : undefined;
 
   return (
     <>
       {/* Fast bakgrunnsbilde med subtilt fargefilter */}
-      <div
-        className="om-bg"
-        style={{ "--page-bg": `url("${bgImage}")` }}
-        aria-hidden="true"
-      />
+      {bgStyle && (
+        <div className="om-bg" style={bgStyle} aria-hidden="true" />
+      )}
       <div className="fixed inset-0 -z-10 bg-gradient-to-b from-black/40 via-black/55 to-black/85" />
       <div className="fixed inset-0 -z-10 bg-[radial-gradient(900px_500px_at_50%_0%,rgba(74,125,198,0.22),transparent_70%)] pointer-events-none" />
 
