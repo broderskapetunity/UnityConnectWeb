@@ -92,7 +92,7 @@ const SignIn = () => {
     try {
       const redirectTo =
         typeof window !== "undefined"
-          ? `${window.location.origin}/connect/sign-in`
+          ? `${window.location.origin}/connect/reset`
           : undefined;
       const { error } = await supabase.auth.resetPasswordForEmail(
         trimmedEmail,
