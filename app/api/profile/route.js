@@ -6,18 +6,29 @@ export async function GET(req) {
     const id = url.searchParams.get("id");
 
     if (!id) {
-      throw new Error("ID parameter er påkrevd.");
+      return new Response(
+        JSON.stringify({ error: "ID-parameter er påkrevd." }),
+        { status: 400 }
+      );
     }
 
     const member = await getCachedMemberById(id);
 
     if (!member) {
-      throw new Error(`Ingen data funnet for ID: ${id}`);
+      return new Response(
+        JSON.stringify({
+          error: "Fant ikke medlemmet. Det kan ha blitt slettet.",
+        }),
+        { status: 404 }
+      );
     }
 
     return new Response(JSON.stringify({ member }), { status: 200 });
   } catch (error) {
-    console.error("Feil ved henting av profil:", error.message);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 });
+    console.error("Feil ved henting av profil:", error);
+    return new Response(
+      JSON.stringify({ error: "Kunne ikke hente profilen. Prøv igjen." }),
+      { status: 500 }
+    );
   }
 }

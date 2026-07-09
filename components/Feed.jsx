@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useAuth } from "@utils/useAuth";
+import { useRefetchOnFocus } from "@utils/useRefetchOnFocus";
 import MemberCardList from "@components/MemberCardList";
 
 const Feed = () => {
@@ -12,18 +13,22 @@ const Feed = () => {
   const [filteredMembers, setFilteredMembers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchMembers = useCallback(async (queryStr) => {
-    setLoading(true);
+  // Sekvensnummer så et tregt svar ikke overskriver et nyere søk.
+  const fetchSeqRef = useRef(0);
+
+  const fetchMembers = useCallback(async (queryStr, { silent = false } = {}) => {
+    const seq = ++fetchSeqRef.current;
+    if (!silent) setLoading(true);
     try {
       const response = await fetch(`/api/membercards?search=${encodeURIComponent(queryStr)}`);
       if (!response.ok) throw new Error("Kunne ikke hente medlemmer.");
       const result = await response.json();
-      setFilteredMembers(result.members || []);
+      if (seq === fetchSeqRef.current) setFilteredMembers(result.members || []);
     } catch (err) {
-      console.error("Failed to fetch members:", err.message);
-      setFilteredMembers([]);
+      console.error("Kunne ikke hente medlemmer:", err.message);
+      if (!silent && seq === fetchSeqRef.current) setFilteredMembers([]);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -49,6 +54,12 @@ const Feed = () => {
   useEffect(() => {
     if (isUserLoggedIn) fetchMembers("");
   }, [isUserLoggedIn, fetchMembers]);
+
+  // Hent listen på nytt når fanen får fokus igjen, så katalogen ikke viser
+  // medlemmer som er slettet i mellomtiden.
+  useRefetchOnFocus(() => {
+    if (isUserLoggedIn) fetchMembers(committedSearch, { silent: true });
+  });
 
   if (authLoading || !isUserLoggedIn) return null;
 

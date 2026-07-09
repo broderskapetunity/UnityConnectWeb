@@ -5,9 +5,10 @@ export async function GET() {
     const members = await getActiveMembers();
     return new Response(JSON.stringify(members), { status: 200 });
   } catch (error) {
-    console.error("Feil ved henting av medlemmer:", error.message);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-    });
+    console.error("Feil ved henting av medlemmer:", error);
+    return new Response(
+      JSON.stringify({ error: "Kunne ikke hente medlemmene. Prøv igjen." }),
+      { status: 500 }
+    );
   }
 }

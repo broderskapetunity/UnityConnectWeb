@@ -320,10 +320,18 @@ const EditProfilePage = () => {
   }
 
   if (errorMessage) {
+    const cameFromAdmin = paramId && isAdmin;
     return (
-      <p className="connect-empty" style={{ color: "#fca5a5" }}>
-        {errorMessage}
-      </p>
+      <div className="connect-empty">
+        <p style={{ color: "#fca5a5", marginBottom: 16 }}>{errorMessage}</p>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => router.push(cameFromAdmin ? "/connect/admin" : "/connect")}
+        >
+          {cameFromAdmin ? "Tilbake til admin-panelet" : "Tilbake til medlemskatalogen"}
+        </button>
+      </div>
     );
   }
 

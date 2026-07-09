@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AdminContentEditor from "@components/AdminContentEditor";
 import { useAuth } from "@utils/useAuth";
+import { useRefetchOnFocus } from "@utils/useRefetchOnFocus";
 
 function parseAdmissionDate(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;
@@ -72,8 +73,19 @@ const AdminPage = () => {
     fetchMembers();
   }, [authLoading, user, isAdmin, router]);
 
-  const fetchMembers = async () => {
-    setLoading(true);
+  // Hent listen på nytt når fanen får fokus igjen, slik at den ikke viser
+  // medlemmer som er slettet i mellomtiden (f.eks. etter tilbake-navigering).
+  useRefetchOnFocus(() => {
+    if (!authLoading && user && isAdmin) fetchMembers({ silent: true });
+  });
+
+  // Sekvensnummer så et tregt svar ikke overskriver et nyere (f.eks. en
+  // stille fokus-oppdatering som kommer inn etter en optimistisk endring).
+  const fetchSeqRef = useRef(0);
+
+  const fetchMembers = async ({ silent = false } = {}) => {
+    const seq = ++fetchSeqRef.current;
+    if (!silent) setLoading(true);
     try {
       const res = await fetch("/api/membercards?search=");
       if (!res.ok) throw new Error("Kunne ikke hente medlemmer");
@@ -82,11 +94,11 @@ const AdminPage = () => {
       const sorted = [...data].sort((a, b) => {
         return parseAdmissionDate(b.admissionDate) - parseAdmissionDate(a.admissionDate);
       });
-      setMembers(sorted);
+      if (seq === fetchSeqRef.current) setMembers(sorted);
     } catch (err) {
       console.error("Feil ved henting av medlemmer:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -101,6 +113,9 @@ const AdminPage = () => {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Kunne ikke oppdatere admin-status");
       }
+      // Ugyldiggjør pågående hentinger så et tregt svar ikke ruller tilbake
+      // den optimistiske oppdateringen under.
+      fetchSeqRef.current++;
       setMembers((prev) =>
         prev.map((m) => (m.id === memberId ? { ...m, isAdmin: value } : m))
       );

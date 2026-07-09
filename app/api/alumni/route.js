@@ -5,9 +5,10 @@ export async function GET() {
     const alumni = await getAlumniMembers();
     return new Response(JSON.stringify(alumni), { status: 200 });
   } catch (error) {
-    console.error("Feil ved henting av alumni:", error.message);
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-    });
+    console.error("Feil ved henting av alumni:", error);
+    return new Response(
+      JSON.stringify({ error: "Kunne ikke hente alumnilisten. Prøv igjen." }),
+      { status: 500 }
+    );
   }
 }

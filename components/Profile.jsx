@@ -84,7 +84,14 @@ const Profile = ({ id }) => {
   }
 
   if (error) {
-    return <p className="connect-empty" style={{ color: "#fca5a5" }}>{error}</p>;
+    return (
+      <div className="connect-empty">
+        <p style={{ color: "#fca5a5", marginBottom: 16 }}>{error}</p>
+        <Link href="/connect" className="btn-primary">
+          Tilbake til medlemskatalogen
+        </Link>
+      </div>
+    );
   }
 
   if (!data) {
