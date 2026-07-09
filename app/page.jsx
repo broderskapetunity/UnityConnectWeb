@@ -12,7 +12,7 @@ async function getFrontpageContent() {
   } catch (error) {
     console.error("Feil ved henting av forsideinnhold:", error);
   }
-  return { heroSubtitle: "Samhold • Akademia • Veldedighet" };
+  return { heroSubtitle: "Samhold · Akademia · Veldedighet" };
 }
 
 const Home = async () => {
@@ -23,17 +23,17 @@ const Home = async () => {
     {
       title: "Samhold",
       body:
-        "Gjennom sterke bånd og gjensidig støtte bygger vi et fellesskap som varer livet ut.",
+        "Vi stiller opp for hverandre – i studiehverdagen og lenge etter at vi har forlatt Ås.",
     },
     {
       title: "Akademia",
       body:
-        "Vi motiverer hverandre til faglig utvikling og deler kunnskap på tvers av studieretninger.",
+        "Vi motiverer hverandre faglig og deler kunnskap på tvers av studieretninger.",
     },
     {
       title: "Veldedighet",
       body:
-        "Gjennom United Aid og andre tiltak gir vi tilbake til samfunnet og gjør en forskjell.",
+        "Gjennom United Aid samler vi hvert år inn over 130 000 kroner til effektive veldedige formål.",
     },
   ];
 
@@ -44,7 +44,7 @@ const Home = async () => {
         {heroImage && (
           <Image
             src={heroImage}
-            alt="Broderskapet Unity-medlemmer samlet på fellesarrangement"
+            alt="Medlemmer av Broderskapet Unity samlet på et arrangement"
             fill
             className="object-cover animate-zoom-in"
             priority
@@ -56,18 +56,18 @@ const Home = async () => {
         <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(0,0,0,0.55),transparent_45%,rgba(0,0,0,0.55))]" />
 
         <div className="relative z-10 flex flex-col items-center justify-center gap-6 px-6 text-center">
-          <span className="eyebrow animate-fade-up">Studentforening · NMBU · Est. 2005</span>
+          <span className="eyebrow animate-fade-up">Studentforening · NMBU · Siden 2005</span>
 
           <Image
             src="/assets/images/SAV.avif"
-            alt="Broderskapet Unity – Samhold, Akademia, Veldedighet"
+            alt="Broderskapet Unitys emblem – Samhold, Akademia, Veldedighet"
             width={320}
             height={320}
             className="object-contain drop-shadow-[0_20px_40px_rgba(74,125,198,0.35)] animate-fade-up delay-1 w-[220px] sm:w-[280px] md:w-[320px] h-auto"
             priority
           />
 
-          <h1 className="sr-only">Broderskapet Unity – Studentforening ved NMBU</h1>
+          <h1 className="sr-only">Broderskapet Unity – studentforening ved NMBU</h1>
 
           <p className="italic-serif text-3xl sm:text-4xl md:text-5xl leading-tight max-w-3xl animate-fade-up delay-2">
             Et <span className="gold-text not-italic font-medium">broderskap</span> som varer livet ut.
@@ -103,8 +103,8 @@ const Home = async () => {
               Tre verdier. <span className="gold-text">Ett broderskap.</span>
             </h2>
             <p className="mt-5 text-white/65 max-w-2xl mx-auto leading-relaxed">
-              Siden 2005 har vi bygget en forening tuftet på tre likeverdige
-              grunnpilarer – rammene for hvordan vi møter studietiden og hverandre.
+              Siden 2005 har vi bygget foreningen på tre grunnpilarer
+              som preger alt vi gjør – både i studietiden og etterpå.
             </p>
           </div>
 
@@ -137,7 +137,7 @@ const Home = async () => {
             <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.6)]">
               <Image
                 src="/assets/images/backgroundimg_infovars.avif"
-                alt="Broderskapet Unity på arrangement"
+                alt="Medlemmer av Broderskapet Unity på et arrangement"
                 width={800}
                 height={600}
                 className="w-full h-auto object-cover"
@@ -151,7 +151,7 @@ const Home = async () => {
               Et nettverk bygget for <span className="gold-text">livet etter studiet.</span>
             </h2>
             <p className="text-white/70 leading-relaxed mb-6">
-              Opptak skjer hver høst. Kom innom en uforpliktende infovors,
+              Opptak skjer hver høst. Kom innom et uforpliktende infovors,
               møt medlemmene og opplev fellesskapet før du søker.
             </p>
             <div className="flex flex-wrap gap-4">

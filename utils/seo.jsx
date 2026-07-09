@@ -15,7 +15,7 @@ export const SOCIAL_LINKS = [
 ];
 
 export const ORG_DESCRIPTION =
-  "Broderskapet Unity er en studentforening ved Norges miljø- og biovitenskapelige universitet (NMBU) i Ås, stiftet i 2005. Foreningen er tuftet på tre grunnpilarer: samhold, akademia og veldedighet.";
+  "Broderskapet Unity er en studentforening ved Norges miljø- og biovitenskapelige universitet (NMBU) i Ås, stiftet i 2005. Foreningen er bygget på tre grunnpilarer: samhold, akademia og veldedighet.";
 
 const ORGANIZATION_LD = {
   "@context": "https://schema.org",

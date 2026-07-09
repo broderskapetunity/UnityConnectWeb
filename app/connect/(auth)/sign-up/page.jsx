@@ -30,13 +30,13 @@ const SignUp = () => {
     setSuccessMessage("");
 
     if (password !== confirmPassword) {
-      setErrorMessage("Passordene stemmer ikke overens.");
+      setErrorMessage("Passordene er ikke like.");
       setLoading(false);
       return;
     }
 
     if (password.length < 6) {
-      setErrorMessage("Passordet må være minst 6 tegn.");
+      setErrorMessage("Passordet må ha minst 6 tegn.");
       setLoading(false);
       return;
     }
@@ -45,7 +45,7 @@ const SignUp = () => {
 
     if (!whitelistedEmails.includes(normalizedEmail)) {
       setErrorMessage(
-        "E-posten er ikke godkjent for registrering. Kontakt styret hvis du mener dette er feil."
+        "E-postadressen din er ikke godkjent for registrering. Ta kontakt med styret hvis du mener dette er feil."
       );
       setLoading(false);
       return;
@@ -88,10 +88,11 @@ const SignUp = () => {
 
       // Sign out så brukeren bevisst logger inn etterpå (samme oppførsel som før)
       await supabase.auth.signOut();
-      setSuccessMessage("Registrering vellykket! Du blir sendt til innlogging.");
+      setSuccessMessage("Kontoen din er opprettet! Du blir sendt til innlogging.");
       setTimeout(() => router.push("/connect/sign-in"), 1200);
     } catch (error) {
-      setErrorMessage(`Feil ved registrering: ${error.message}`);
+      console.error("Registrering feilet:", error);
+      setErrorMessage("Noe gikk galt ved registreringen. Prøv igjen.");
     }
 
     setLoading(false);
@@ -110,10 +111,10 @@ const SignUp = () => {
           <span className="auth-card__eyebrow">Medlemsportal</span>
         </div>
 
-        <h1>Registrer bruker</h1>
+        <h1>Registrer deg</h1>
         <p className="auth-card__sub">
-          Bruk e-posten du har oppgitt til styret. Bare godkjente e-poster kan
-          registrere konto.
+          Bruk e-postadressen du har oppgitt til styret. Det er bare godkjente
+          adresser som kan opprette konto.
         </p>
 
         <div className="auth-form">
@@ -123,7 +124,7 @@ const SignUp = () => {
               id="email"
               type="email"
               className="auth-input"
-              placeholder="navn@example.no"
+              placeholder="navn@eksempel.no"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -165,12 +166,12 @@ const SignUp = () => {
           )}
 
           <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? "Registrerer..." : "Registrer"}
+            {loading ? "Registrerer..." : "Registrer deg"}
           </button>
         </div>
 
         <p className="auth-card__alt">
-          Har du allerede en konto? <Link href="/connect/sign-in">Logg inn</Link>
+          Har du allerede konto? <Link href="/connect/sign-in">Logg inn</Link>
         </p>
       </form>
     </div>

@@ -76,7 +76,7 @@ const Feed = () => {
             placeholder="Søk på navn, ferdighet, studie eller årskull..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            aria-label="Søk i medlemmer"
+            aria-label="Søk etter medlemmer"
           />
           {committedSearch && (
             <button
@@ -91,14 +91,18 @@ const Feed = () => {
         <p className="connect-meta">
           {loading
             ? "Søker..."
-            : `${filteredMembers.length} ${filteredMembers.length === 1 ? "treff" : "treff"}`}
+            : `${filteredMembers.length} treff`}
           {committedSearch ? ` for «${committedSearch}»` : ""}
         </p>
       </form>
 
       {loading ? (
         <div className="connect-empty">
-          <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+          <span
+            role="status"
+            aria-label="Laster innhold"
+            className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin"
+          />
         </div>
       ) : (
         <MemberCardList

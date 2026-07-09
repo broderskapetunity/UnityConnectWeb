@@ -8,7 +8,7 @@ import { supabase } from "@utils/supabase";
 
 const ERROR_MESSAGES = {
   invalid_credentials: "Feil e-post eller passord.",
-  email_not_confirmed: "Bekreft e-posten din først.",
+  email_not_confirmed: "Du må bekrefte e-posten din først – sjekk innboksen din.",
   too_many_requests: "For mange forsøk. Vent litt før du prøver igjen.",
 };
 
@@ -68,7 +68,6 @@ const SignIn = () => {
     if (error) {
       setErrorMessage(
         ERROR_MESSAGES[error.code] ||
-          error.message ||
           "Noe gikk galt ved innlogging. Prøv igjen."
       );
       setLoading(false);
@@ -94,22 +93,15 @@ const SignIn = () => {
         typeof window !== "undefined"
           ? `${window.location.origin}/connect/reset`
           : undefined;
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        trimmedEmail,
-        { redirectTo }
+      await supabase.auth.resetPasswordForEmail(trimmedEmail, { redirectTo });
+      // Samme melding uansett utfall, så vi ikke avslører hvilke
+      // e-postadresser som er registrert.
+      setResetMessage(
+        "Hvis e-postadressen er registrert hos oss, har vi sendt deg en lenke for å tilbakestille passordet. Sjekk innboksen din."
       );
-      if (error) {
-        setResetMessage(
-          "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt."
-        );
-      } else {
-        setResetMessage(
-          `En lenke for å tilbakestille passord er sendt til ${trimmedEmail}.`
-        );
-      }
     } catch {
       setResetMessage(
-        "Hvis e-posten finnes i systemet, er en tilbakestillingslenke sendt."
+        "Hvis e-postadressen er registrert hos oss, har vi sendt deg en lenke for å tilbakestille passordet. Sjekk innboksen din."
       );
     } finally {
       setResetLoading(false);
@@ -131,8 +123,8 @@ const SignIn = () => {
 
         <h1>Logg inn</h1>
         <p className="auth-card__sub">
-          Velkommen tilbake. Logg inn for å se medlemslisten og oppdatere profilen
-          din.
+          Velkommen tilbake. Logg inn for å se medlemskatalogen og oppdatere
+          profilen din.
         </p>
 
         <div className="auth-form">
@@ -142,7 +134,7 @@ const SignIn = () => {
               id="email"
               type="email"
               className="auth-input"
-              placeholder="navn@example.no"
+              placeholder="navn@eksempel.no"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
@@ -166,7 +158,6 @@ const SignIn = () => {
               type="button"
               className="auth-eye"
               onClick={() => setPasswordVisible((v) => !v)}
-              tabIndex={-1}
               aria-label={passwordVisible ? "Skjul passord" : "Vis passord"}
             >
               {passwordVisible ? "Skjul" : "Vis"}
@@ -193,7 +184,7 @@ const SignIn = () => {
         </div>
 
         <p className="auth-card__alt">
-          Har du ikke en konto?{" "}
+          Har du ikke konto?{" "}
           <Link href="/connect/sign-up">Registrer deg</Link>
         </p>
       </form>

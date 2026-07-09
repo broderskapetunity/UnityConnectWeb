@@ -41,7 +41,7 @@ const Profile = ({ id }) => {
     try {
       const response = await fetch(`/api/profile?id=${id}`);
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Kunne ikke hente data fra API");
+      if (!response.ok) throw new Error(result.error || "Kunne ikke hente profilen. Prøv å laste siden på nytt.");
       if (result.error) throw new Error(result.error);
 
       const processData = (value) =>
@@ -79,7 +79,7 @@ const Profile = ({ id }) => {
 
   if (!isUserLoggedIn) {
     return (
-      <p className="connect-empty">Vennligst logg inn for å se profilen.</p>
+      <p className="connect-empty">Logg inn for å se profilen.</p>
     );
   }
 
@@ -166,7 +166,7 @@ const Profile = ({ id }) => {
             Sist oppdatert {new Date(updatedAt).toLocaleDateString("nb-NO")}
             {updatedBy === "admin"
               ? " · av admin"
-              : updatedBy === "self"
+              : updatedBy === "self" && isOwnProfile
               ? " · av deg"
               : ""}
           </p>

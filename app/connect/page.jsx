@@ -18,7 +18,11 @@ const ConnectPage = () => {
   if (loading || !user) {
     return (
       <div className="connect-empty">
-        <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+        <span
+          role="status"
+          aria-label="Laster inn"
+          className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin"
+        />
       </div>
     );
   }
@@ -27,9 +31,9 @@ const ConnectPage = () => {
     <>
       <header className="connect-hero">
         <span className="connect-hero__eyebrow">Medlemskatalog</span>
-        <h1>Finn medlemmer, knytt kontakt</h1>
+        <h1>Finn medlemmer og ta kontakt</h1>
         <p>
-          Søk gjennom aktive medlemmer og alumni. Filtrer på ferdigheter,
+          Søk blant aktive medlemmer og alumni. Filtrer på ferdigheter,
           studieretning eller årskull for å finne den du leter etter.
         </p>
       </header>

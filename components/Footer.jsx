@@ -5,7 +5,7 @@ import Image from "next/image";
 
 const Footer = () => (
   <footer className="connect-footer">
-    <span>© 2005 Broderskapet Unity</span>
+    <span>© {new Date().getFullYear()} Broderskapet Unity</span>
     <div style={{ display: "flex", gap: 18 }}>
       <Link
         href="https://www.instagram.com/broderskapetunity/"
@@ -22,7 +22,10 @@ const Footer = () => (
         />
         <span className="hidden sm:inline">Instagram</span>
       </Link>
-      <Link href="mailto:styret@broderskapetunity.no" aria-label="E-post">
+      <a
+        href="mailto:styret@broderskapetunity.no"
+        aria-label="Send e-post til styret@broderskapetunity.no"
+      >
         <Image
           src="/assets/icons/mail-white.svg"
           alt=""
@@ -31,7 +34,7 @@ const Footer = () => (
           height={18}
         />
         <span className="hidden sm:inline">styret@broderskapetunity.no</span>
-      </Link>
+      </a>
     </div>
   </footer>
 );

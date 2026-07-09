@@ -5,36 +5,36 @@ const DEFAULTS = {
   infovors: {
     title: "Broderskapet Unity inviterer til infovors",
     description:
-      "Har du lyst til å lære mer om foreningslivet eller ønsker du en helt uforpliktende kveld med en av Ås mest ettertraktede foreninger?",
+      "Har du lyst til å lære mer om foreningslivet, eller ønsker du en helt uforpliktende kveld med en av Ås' mest ettertraktede foreninger?",
     details:
-      "Høstsemesteret 2025 inviterer vi til infovors 5. September i Herumveien 25B kl 18:00. Ta med en venn eller flere, så møter vi deg ved døren.",
+      "Høsten 2025 inviterer vi til infovors 5. september kl. 18.00 i Herumveien 25B. Ta med en venn eller flere, så møter vi deg ved døren.",
   },
   soknad: {
-    semester: "HØSTOPPTAK 2025",
-    deadline: "Søndag 07.09.25 kl 23:59",
+    semester: "Høstopptak 2025",
+    deadline: "søndag 7. september 2025 kl. 23.59",
     introText:
-      "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting du ellers aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen, og sammen oppnår vi bedre resultater. Hver høst arrangerer vi uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat deg.",
+      "I Broderskapet Unity får du muligheter du ellers ikke ville fått – kurs, foredrag, utenlandsturer og erfaringer du tar med deg videre. Gjennom årene i foreningen vokser du både personlig og faglig. Vi utfordrer hverandre – og presterer bedre sammen enn hver for oss. Hver høst arrangerer vi uforpliktende kvelder der vi kan bli kjent med deg – og du med oss.",
     aboutText:
-      "Broderskapet Unity er studentforeningen for deg som vil oppleve den ultimate studietilværelsen. Gjennom våre tre grunnpilarer – samhold, akademia og veldedighet – kan vi garantere at dine år ved Norges miljø- og biovitenskapelige universitet ikke bare blir et minne for livet, men også at du blir bedre rustet for tiden etter studiet. Som medlem vil du knytte nære relasjoner til arbeidslivet og være en del av et fantastisk felleskap som gjør mye gøy sammen.",
+      "Broderskapet Unity er foreningen for deg som vil få mest mulig ut av studietiden. Med samhold, akademia og veldedighet i bunn sørger vi for at årene dine ved NMBU ikke bare blir minner for livet, men også at du står bedre rustet for tiden etterpå. Som medlem knytter du kontakter i arbeidslivet og blir en del av et fellesskap som gjør mye gøy sammen.",
     opptakInfo:
-      "Broderskapet Unity har opptak én gang i året, ved oppstart av høstsemesteret. Følg oss på Instagram for mer informasjon.",
+      "Vi har opptak én gang i året, ved starten av høstsemesteret. Følg oss på Instagram for oppdatert informasjon.",
   },
   frontpage: {
-    heroSubtitle: "Samhold • Akademia • Veldedighet",
+    heroSubtitle: "Samhold · Akademia · Veldedighet",
     heroImage: "",
     heroImagePath: "",
   },
   "om-oss": {
     historieText:
-      'Året er 2005 og 1.kull av Universitet for miljø– og biovitenskap står spent avventende på Pentagonplenen for å ta i mot de sagnomsuste studentforeningene ved daværende UMB. En etter en gjør de sin inntreden ved sang, høylytte skåler og iført de merkeligste plagg. De representerer en kultur som har utviklet seg i løpet av høgskolens 110 år. Skolens nye universitetsstatus i 2005 tiltrakk seg derimot en helt ny søkerskare.\n\nForeningens "founding fathers" var blant denne søkerskaren og skjebnebestemt var de alle plassert i Casinoblokken på Pentagon. Felles for disse var at ingen av de eksisterende foreningene appellerte til dem, men de var fast bestemt på at de skulle være en del av foreningslivet. Dermed var valget enkelt, de skulle starte noe eget.\n\nEn solrik septemberdag bestemte Henrik Aasgaard, Martin Martinsen, Ole Kristian Jonsrud og Henrik Schwabe seg for å utvikle grunnkonseptet av en studentforening som skulle representere kontrasten av det tradisjonelle foreningslivet på Ås. For å videreutvikle konseptet samlet vi de ytterlige 6 medstudenter, sammen utgjorde de the Founding Fathers av en forening som om få år skulle dominere foreningsbildet ved NMBU.\n\nGrunnleggerne bestemte at foreningen skulle rette fokuset mot å øke foreningens samt NMBU-studentenes sosiale utbytte. De bestemte seg derfor for å forfølge en 2-delt visjon:\n\n1. Bli en av de ledende foreningene ved NMBU.\n2. Bygge et nettverk vi kan dra nytte av etter studietiden, samt at det sterke samholdet som foreningsmedlemmene bygger opp i løpet av studietiden skulle gagne nåværende og tidligere medlemmer gjennom gjensidig og kontinuerlig samarbeid.\n\nVåre tre grunnpilarer ble et faktum: Samhold, akademia og veldedighet.',
+      'Året er 2005, og det første kullet ved Universitetet for miljø- og biovitenskap står spent på Pentagonplenen for å ta imot de sagnomsuste studentforeningene ved daværende UMB. Én etter én gjør de sin inntreden med sang, høylytte skåler og de merkeligste plagg – bærere av en kultur utviklet gjennom høgskolens 110 år. Den nye universitetsstatusen trakk derimot til seg en helt ny type søkere.\n\nBlant dem var foreningens «Founding Fathers» – som skjebnen ville ha det, alle plassert i Casinoblokken på Pentagon. Ingen av de eksisterende foreningene appellerte til dem, men de var fast bestemt på å ta del i foreningslivet. Valget ble derfor enkelt: De skulle starte noe eget.\n\nEn solrik septemberdag bestemte Henrik Aasgaard, Martin Martinsen, Ole Kristian Jonsrud og Henrik Schwabe seg for å skape en studentforening som skulle stå i kontrast til det tradisjonelle foreningslivet på Ås. De samlet med seg ytterligere seks medstudenter, og sammen utgjorde de grunnleggerne av en forening som i løpet av få år skulle dominere foreningsbildet ved NMBU.\n\nGrunnleggerne ville at foreningen skulle øke det sosiale utbyttet – både for medlemmene og for studentene ved NMBU. Derfor satte de seg en todelt visjon:\n\n1. Bli en av de ledende foreningene ved NMBU.\n2. Bygge et nettverk som varer forbi studietiden – der samholdet som skapes i studieårene fortsetter å gagne både nåværende og tidligere medlemmer.\n\nSlik ble de tre grunnpilarene våre til: samhold, akademia og veldedighet.',
     resultatText:
-      "Gevinsten av det arbeidet som har blitt lagt ned og resultatene som er oppnådd gjennom Unity har bidratt til at vi har fått bedre faglige resultater. Samtidig er det utrolig gledelig å se hvordan samholdet har hjulpet mange av våre foreningsmedlemmer til å nå gode jobber i næringslivet etter endt studie. I dag representerer vi flere globale selskaper og organisasjoner som er på toppen av ønskelisten til Norges studenter.\n\nSamholdet mellom tidligere medlemmer (Alumni) gir oss en unik mulighet til å dra nytte av deres erfaringer. Resultatet er at vi blir bedre forberedt på å møte morgendagens utfordringer når vi skal ta en fot utenfor komfortsonen på Ås og inn i realiteten, noe enhver student venter etter endt utdannelse.\n\nDet som gjør oss unike er samholdets synergier av å bygge hverandre opp. Ønsket om å bli bedre på de fagområdene som driver det spesifikke foreningsmedlemmet er essensielt. Hvorvidt det er å bli bedre forberedt på å drive sin gård, starte sin egen virksomhet, eller klatre karrierestigen i næringslivet er irrelevant. Vi mener det er samholdets styrke som er den viktigste driveren for at medlemmene våre ønsker å lykkes med sin lidenskap, og byggesteinen for nettopp det er at kjemien klaffer i gruppa.\n\nI årene som har gått har Broderskapet Unity hatt en stor tilstedeværelse i agrarmetropolen, gjennom UKA barer, revyer, motivasjonsforedrag og andre innslag. Broderskapet Unity har blant annet hatt revyer som, «300», «Glorious Basterds», «Paradise Unity» og «Jubileumsrevy: ALLE HATER UNITY». Samtidig er det lagt ned enorme arbeidsmengder for å gi deltakerne på UKA i Ås en fullverdig utestedsopplevelse med barer som «Sensation White», «The Bank», «Børsen» og «The Jungle». Foreningen arrangerer hvert år en utenlandsreise på høsten og en hyttetur til Filejell i vårsemesteret. I tillegg er vi utrolig stolte over vårt samarbeidsprosjekt med Feminin & Fornem, United Aid som er en veldedighetsorganisasjon stiftet i 2011.",
+      "Arbeidet som legges ned i Unity gir resultater – ikke minst faglig. Samtidig er det gledelig å se hvordan samholdet har hjulpet mange av medlemmene våre til gode jobber i næringslivet etter studiene. I dag finner du tidligere medlemmer i flere av de globale selskapene og organisasjonene som står øverst på ønskelisten til norske studenter.\n\nKontakten med tidligere medlemmer – alumni – gir oss muligheten til å dra nytte av erfaringene deres. Det gjør oss bedre forberedt på det som venter den dagen vi forlater studietilværelsen på Ås og skal ut i arbeidslivet.\n\nDet som gjør oss unike, er at vi bygger hverandre opp. Hvert medlem har sitt eget driv – om målet er å drive gård, starte egen virksomhet eller klatre i næringslivet, spiller ingen rolle. Vi tror det sterke samholdet er den viktigste grunnen til at medlemmene våre lykkes med det de brenner for – og grunnlaget for det er at kjemien i gruppa stemmer.\n\nGjennom årene har Broderskapet Unity satt sitt preg på agrarmetropolen – med UKA-barer, revyer, motivasjonsforedrag og andre innslag. Vi har blant annet satt opp revyene «300», «Glorious Basterds», «Paradise Unity» og «Jubileumsrevy: ALLE HATER UNITY», og lagt ned enorme mengder arbeid i å gi deltakerne på UKA i Ås en fullverdig utestedsopplevelse med barer som «Sensation White», «The Bank», «Børsen» og «The Jungle». Hvert år arrangerer foreningen utenlandstur om høsten og hyttetur til Filefjell i vårsemesteret. I tillegg er vi stolte av United Aid – veldedighetsorganisasjonen vi stiftet i 2011 sammen med Feminin & Fornem.",
   },
   veldedighet: {
     mainText:
-      "UnitedAid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom engasjerende tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMålet med UnitedAid er å skape engasjement blant studenter for global rettferdighet og solidaritet. Vi ønsker å vise at små bidrag fra mange kan utgjøre en stor forskjell – og at studentmiljøet i Ås har kraften til å redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for både studenter og lokalsamfunn, og kombinerer sosialt fellesskap med meningsfull innsats.",
+      "United Aid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMed United Aid vil vi engasjere studenter for global rettferdighet og solidaritet. Vi vil vise at mange små bidrag utgjør en stor forskjell – og at studentmiljøet i Ås faktisk kan redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for alle – både studenter og folk i Ås – og er like mye sosiale samlinger som innsamlinger.",
     partnerText:
-      "Fra og med våren 2025 samarbeider UnitedAid med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for å gjøre veldedighet mer treffsikker og virkningsfull – ved å identifisere og støtte prosjekter med dokumentert høy effekt.\n\nDette innebærer at hver krone som samles inn via UnitedAid går til tiltak som er grundig evaluert, transparente og anerkjent som blant de mest kostnadseffektive i verden.\n\nVed å samarbeide med Gi Effektivt kan vi med trygghet si at pengene faktisk redder og forbedrer liv – på best mulig måte.",
+      "Siden våren 2025 har United Aid samarbeidet med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for at veldedighet skal virke best mulig, og støtter prosjekter med dokumentert høy effekt.\n\nDet betyr at hver krone vi samler inn går til tiltak som er grundig evaluert og regnes blant de mest kostnadseffektive i verden.\n\nDerfor kan vi trygt si at pengene faktisk redder og forbedrer liv.",
   },
 };
 
@@ -69,7 +69,7 @@ const PAGES = [
     fields: [
       bgField,
       { name: "historieText", label: "Vår historie", type: "textarea" },
-      { name: "resultatText", label: "Resultatet", type: "textarea" },
+      { name: "resultatText", label: "Hvor vi står i dag", type: "textarea" },
     ],
   },
   {
@@ -77,7 +77,7 @@ const PAGES = [
     label: "Veldedighet",
     fields: [
       bgField,
-      { name: "mainText", label: "Hovedtekst (UnitedAid)", type: "textarea" },
+      { name: "mainText", label: "Hovedtekst (United Aid)", type: "textarea" },
       { name: "partnerText", label: "Samarbeidspartner (Gi Effektivt)", type: "textarea" },
     ],
   },
@@ -96,7 +96,7 @@ const PAGES = [
     label: "Søknad",
     fields: [
       bgField,
-      { name: "semester", label: "Semester (f.eks. HØSTOPPTAK 2025)", type: "text" },
+      { name: "semester", label: "Semester (f.eks. Høstopptak 2025)", type: "text" },
       { name: "deadline", label: "Søknadsfrist", type: "text" },
       { name: "introText", label: "Introduksjonstekst", type: "textarea" },
       { name: "aboutText", label: "Om foreningen", type: "textarea" },

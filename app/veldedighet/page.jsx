@@ -23,7 +23,7 @@ export const metadata = {
   openGraph: {
     title: "United Aid – Studentdrevet veldedighet ved NMBU",
     description:
-      "Hvert år samler United Aid inn over 130 000 kr til veldedige formål gjennom studentengasjement i Ås. I samarbeid med Gi Effektivt.",
+      "Hvert år samler studentene i United Aid inn over 130 000 kr til effektive veldedige formål – i samarbeid med Gi Effektivt.",
     url: `${SITE_URL}/veldedighet`,
     type: "website",
   },
@@ -53,9 +53,9 @@ const VELDEDIGHET_LD = [
 
 const DEFAULTS = {
   mainText:
-    "UnitedAid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom engasjerende tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMålet med UnitedAid er å skape engasjement blant studenter for global rettferdighet og solidaritet. Vi ønsker å vise at små bidrag fra mange kan utgjøre en stor forskjell – og at studentmiljøet i Ås har kraften til å redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for både studenter og lokalsamfunn, og kombinerer sosialt fellesskap med meningsfull innsats.",
+    "United Aid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMed United Aid vil vi engasjere studenter for global rettferdighet og solidaritet. Vi vil vise at mange små bidrag utgjør en stor forskjell – og at studentmiljøet i Ås faktisk kan redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for alle – både studenter og folk i Ås – og er like mye sosiale samlinger som innsamlinger.",
   partnerText:
-    "Fra og med våren 2025 samarbeider UnitedAid med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for å gjøre veldedighet mer treffsikker og virkningsfull – ved å identifisere og støtte prosjekter med dokumentert høy effekt.\n\nDette innebærer at hver krone som samles inn via UnitedAid går til tiltak som er grundig evaluert, transparente og anerkjent som blant de mest kostnadseffektive i verden.\n\nVed å samarbeide med Gi Effektivt kan vi med trygghet si at pengene faktisk redder og forbedrer liv – på best mulig måte.",
+    "Siden våren 2025 har United Aid samarbeidet med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for at veldedighet skal virke best mulig, og støtter prosjekter med dokumentert høy effekt.\n\nDet betyr at hver krone vi samler inn går til tiltak som er grundig evaluert og regnes blant de mest kostnadseffektive i verden.\n\nDerfor kan vi trygt si at pengene faktisk redder og forbedrer liv.",
 };
 
 async function getVeldedighetContent() {
@@ -87,14 +87,14 @@ const Page = async () => {
         <div className="aid-header-logos">
           <Image
             src="/assets/images/logo_white.png"
-            alt="Broderskapet Unity logo"
+            alt="Logoen til Broderskapet Unity"
             width={120}
             height={120}
             className="aid-logo"
           />
           <Image
             src="/assets/images/feminin_forenem_logo.png"
-            alt="Feminin og Fornem studentforening logo"
+            alt="Logoen til studentforeningen Feminin & Fornem"
             width={120}
             height={120}
             className="aid-logo aid-logo-ff"
@@ -108,17 +108,17 @@ const Page = async () => {
       </div>
 
       <article className="aid-content">
-        <span className="aid-eyebrow">Hvem er vi</span>
+        <span className="aid-eyebrow">Hvem vi er</span>
         <h2 className="aid-subtitle" style={{ marginTop: 0 }}>
-          Studentdrevet veldedighet med stor gjennomslagskraft
+          Veldedighet som monner
         </h2>
         <div className="aid-text">
           <Paragraphs text={content.mainText} />
 
-          <h3 className="aid-subtitle">Samarbeidspartner: Gi Effektivt</h3>
+          <h3 className="aid-subtitle">Vi samarbeider med Gi Effektivt</h3>
           <Paragraphs text={content.partnerText} />
 
-          <p>Eksempler på prosjekter som støttes gjennom Gi Effektivt:</p>
+          <p>Noen av prosjektene pengene går til:</p>
           <ul className="aid-list">
             <li>Forebygging og behandling av malaria</li>
             <li>Utdeling av vitamin A og vaksiner</li>
@@ -150,27 +150,27 @@ const Page = async () => {
       <div className="aid-logos">
         <Image
           src="/assets/images/UnitedAid_logo.avif"
-          alt="United Aid veldedighetsorganisasjon logo"
+          alt="Logoen til United Aid"
           width={150}
           height={80}
         />
         <Image
           src="/assets/images/GiEffektivt_Logo_Svart.png"
-          alt="Gi Effektivt stiftelsen logo"
+          alt="Logoen til stiftelsen Gi Effektivt"
           width={150}
           height={80}
         />
       </div>
 
       <div className="aid-cta">
-        <h2>Bli med og støtt vårt arbeid</h2>
+        <h2>Bli med og støtt arbeidet vårt</h2>
         <a
           href="https://gieffektivt.no"
           target="_blank"
           rel="noopener noreferrer"
           className="gold-btn"
         >
-          Gi ditt bidrag
+          Gi et bidrag
         </a>
       </div>
     </section>

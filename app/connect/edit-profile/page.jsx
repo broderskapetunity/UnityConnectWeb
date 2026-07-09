@@ -8,10 +8,10 @@ import { useAuth } from "@utils/useAuth";
 export const dynamic = "force-dynamic";
 
 const SOCIAL_FIELDS = [
-  { icon: "/assets/icons/linkedIn.svg", field: "linkedIn", placeholder: "URL til LinkedIn" },
-  { icon: "/assets/icons/instagram.svg", field: "instagram", placeholder: "URL til Instagram" },
-  { icon: "/assets/icons/facebook.svg", field: "facebook", placeholder: "URL til Facebook" },
-  { icon: "/assets/icons/x.svg", field: "x", placeholder: "URL til X" },
+  { icon: "/assets/icons/linkedIn.svg", field: "linkedIn", placeholder: "Lenke til LinkedIn" },
+  { icon: "/assets/icons/instagram.svg", field: "instagram", placeholder: "Lenke til Instagram" },
+  { icon: "/assets/icons/facebook.svg", field: "facebook", placeholder: "Lenke til Facebook" },
+  { icon: "/assets/icons/x.svg", field: "x", placeholder: "Lenke til X" },
 ];
 
 const HIDABLE_FIELDS = [
@@ -34,7 +34,7 @@ const TEXT_FIELDS = [
 
 const LIST_FIELDS = [
   { label: "Jobb", key: "workplace" },
-  { label: "Tidligere arbeidserfaring", key: "earlierWorkplace" },
+  { label: "Tidligere jobb", key: "earlierWorkplace" },
   { label: "Ferdigheter", key: "properties" },
   { label: "Verv", key: "position" },
   { label: "Tidligere verv", key: "earlierPositions" },
@@ -117,7 +117,7 @@ const EditProfilePage = () => {
           editingId = member.id;
         } else {
           setErrorMessage(
-            "Ingen medlemsprofil knyttet til e-posten. Kontakt en admin."
+            "Vi fant ingen medlemsprofil knyttet til e-posten din. Ta kontakt med en admin."
           );
           setLoading(false);
           return;
@@ -126,7 +126,7 @@ const EditProfilePage = () => {
         const resp = await fetch(`/api/profile?id=${editingId}`);
         const json = await resp.json();
         if (!resp.ok) {
-          setErrorMessage(json.error || "Kunne ikke hente medlem.");
+          setErrorMessage(json.error || "Kunne ikke hente medlemmet.");
           setLoading(false);
           return;
         }
@@ -159,7 +159,7 @@ const EditProfilePage = () => {
         setOriginalMail(emailVal);
         setNewMail(emailVal);
       } catch (error) {
-        setErrorMessage("Feil ved henting av brukerdata: " + error.message);
+        setErrorMessage("Kunne ikke hente profilen: " + error.message);
       } finally {
         setLoading(false);
       }
@@ -221,7 +221,7 @@ const EditProfilePage = () => {
     ) {
       setSaveMessage({
         type: "error",
-        text: "Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV",
+        text: "Opptak må skrives som ÅÅÅÅH eller ÅÅÅÅV, f.eks. 2025H",
       });
       setLoadingSave(false);
       return;
@@ -245,7 +245,7 @@ const EditProfilePage = () => {
         }),
       });
       if (!profileResponse.ok) {
-        let errorMsg = "Oppdatering av profil feilet.";
+        let errorMsg = "Kunne ikke lagre profilen. Prøv igjen.";
         try {
           const data = await profileResponse.json();
           errorMsg = data.error || errorMsg;
@@ -285,7 +285,7 @@ const EditProfilePage = () => {
     if (!isAdmin || !userId || !paramId) return;
 
     const confirmed = window.confirm(
-      "Er du sikker på at du vil slette dette medlemmet? Handlingen kan ikke angres."
+      "Er du sikker på at du vil slette dette medlemmet? Dette kan ikke angres."
     );
     if (!confirmed) return;
 
@@ -334,8 +334,8 @@ const EditProfilePage = () => {
         <h1>{paramId ? "Rediger medlem" : "Rediger profilen din"}</h1>
         <p>
           {paramId
-            ? "Oppdater opplysninger for medlemmet. E-post styrer innlogging."
-            : "Hold opplysningene dine oppdatert så broderskapet kan finne deg."}
+            ? "Oppdater opplysningene til medlemmet. E-postadressen brukes til innlogging."
+            : "Hold opplysningene dine oppdatert, så er du lett å finne for resten av broderskapet."}
         </p>
       </header>
 
@@ -379,7 +379,7 @@ const EditProfilePage = () => {
           </div>
 
           <div className="edit-section">
-            <p className="edit-section__title">Sosiale kanaler</p>
+            <p className="edit-section__title">Sosiale medier</p>
             {SOCIAL_FIELDS.map((s) => (
               <div key={s.field} className="edit-social-row">
                 <Image src={s.icon} alt="" aria-hidden="true" width={22} height={22} />
@@ -410,21 +410,22 @@ const EditProfilePage = () => {
                 />
                 {newMail.trim().toLowerCase() !== originalMail.toLowerCase() && (
                   <p className="admin-callout info" style={{ marginTop: 8 }}>
-                    E-posten vil bli oppdatert i innlogging, whitelist og medlemsprofil.
+                    E-posten oppdateres i innloggingen, whitelisten og medlemsprofilen.
                   </p>
                 )}
               </div>
             ) : (
               <div className="edit-field">
-                <label>E-post</label>
+                <label htmlFor="mail-readonly">E-post</label>
                 <input
+                  id="mail-readonly"
                   type="email"
                   value={profileData.mail || ""}
                   className="edit-input"
                   readOnly
                 />
                 <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 4 }}>
-                  Kontakt en admin for å endre e-post.
+                  Ta kontakt med en admin for å endre e-postadressen.
                 </p>
               </div>
             )}
@@ -560,7 +561,7 @@ const EditProfilePage = () => {
                       <div style={{ marginTop: 12 }}>
                         <input
                           type="text"
-                          placeholder={`Skriv inn ${field.label.toLowerCase()} og trykk Enter`}
+                          placeholder={`Legg til ${field.label.toLowerCase()} og trykk Enter`}
                           onKeyDown={(e) => handleAddToList(field.key, e)}
                           className="edit-input"
                         />
@@ -573,7 +574,7 @@ const EditProfilePage = () => {
                               <button
                                 type="button"
                                 onClick={() => handleRemoveFromList(field.key, i)}
-                                aria-label="Fjern"
+                                aria-label={`Fjern ${item}`}
                               >
                                 ×
                               </button>
@@ -623,7 +624,7 @@ const EditProfilePage = () => {
                 color: "rgba(255,255,255,0.4)",
               }}
             >
-              Sletting fjerner medlemmet fra systemet, whitelist og innlogging.
+              Sletting fjerner medlemmet fra systemet, whitelisten og innloggingen.
             </p>
           )}
         </div>

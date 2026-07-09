@@ -57,8 +57,17 @@ const MemberCard = ({ id, data, handleTagClick }) => {
             <span
               key={property}
               className="connect-card__tag"
+              role={handleTagClick ? "button" : undefined}
+              tabIndex={handleTagClick ? 0 : undefined}
+              aria-label={handleTagClick ? `Søk på ${property}` : undefined}
               onClick={(e) => {
                 if (handleTagClick) {
+                  e.preventDefault();
+                  handleTagClick(property);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (handleTagClick && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   handleTagClick(property);
                 }

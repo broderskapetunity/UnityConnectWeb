@@ -76,7 +76,8 @@ const Nav = () => {
 
           <button
             type="button"
-            aria-label="Brukerprofil"
+            aria-label={menuOpen ? "Lukk brukermeny" : "Åpne brukermeny"}
+            aria-expanded={menuOpen}
             className="connect-nav__avatar"
             onClick={() => setMenuOpen((o) => !o)}
           >
@@ -91,7 +92,8 @@ const Nav = () => {
 
           <button
             type="button"
-            aria-label="Åpne meny"
+            aria-label={menuOpen ? "Lukk meny" : "Åpne meny"}
+            aria-expanded={menuOpen}
             className="connect-nav__menu-btn"
             onClick={() => setMenuOpen((o) => !o)}
           >
@@ -111,7 +113,7 @@ const Nav = () => {
               <Link href="/connect/edit-profile" onClick={() => setMenuOpen(false)}>Rediger profil</Link>
               {isAdmin && <Link href="/connect/admin" onClick={() => setMenuOpen(false)}>Admin</Link>}
               <hr />
-              <Link href="/" onClick={() => setMenuOpen(false)}>Tilbake til nettsiden</Link>
+              <Link href="/" onClick={() => setMenuOpen(false)}>Til forsiden</Link>
               <button type="button" onClick={handleSignOut}>Logg ut</button>
             </div>
           )}
@@ -128,7 +130,7 @@ const Nav = () => {
           )}
           {pathname !== "/connect/sign-up" && (
             <Link href="/connect/sign-up" className="connect-nav__link">
-              Registrer
+              Registrer deg
             </Link>
           )}
         </div>

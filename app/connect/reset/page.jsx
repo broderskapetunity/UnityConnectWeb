@@ -24,9 +24,15 @@ const ResetPassword = () => {
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled && data?.session) setReady(true);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!cancelled && data?.session) setReady(true);
+      })
+      .catch(() => {
+        // Utdatert sesjon i nettleseren – siden venter uansett på
+        // PASSWORD_RECOVERY-hendelsen fra lenken i e-posten.
+      });
 
     return () => {
       cancelled = true;
@@ -40,12 +46,12 @@ const ResetPassword = () => {
     setSuccessMessage("");
 
     if (password !== confirmPassword) {
-      setErrorMessage("Passordene stemmer ikke overens.");
+      setErrorMessage("Passordene er ikke like.");
       return;
     }
 
     if (password.length < 6) {
-      setErrorMessage("Passordet må være minst 6 tegn.");
+      setErrorMessage("Passordet må ha minst 6 tegn.");
       return;
     }
 
@@ -54,16 +60,16 @@ const ResetPassword = () => {
     const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
+      console.error("Passordoppdatering feilet:", error);
       setErrorMessage(
-        error.message ||
-          "Kunne ikke oppdatere passord. Be om en ny lenke og prøv igjen."
+        "Kunne ikke oppdatere passordet. Be om en ny lenke og prøv igjen."
       );
       setLoading(false);
       return;
     }
 
     await supabase.auth.signOut();
-    setSuccessMessage("Passord oppdatert! Du blir sendt til innlogging.");
+    setSuccessMessage("Passordet er oppdatert! Du blir sendt til innlogging.");
     setTimeout(() => router.push("/connect/sign-in"), 1200);
   };
 
@@ -82,8 +88,8 @@ const ResetPassword = () => {
 
         <h1>Sett nytt passord</h1>
         <p className="auth-card__sub">
-          Velg et nytt passord for kontoen din. Du blir logget inn på nytt
-          etterpå.
+          Velg et nytt passord for kontoen din. Etterpå må du logge inn på
+          nytt.
         </p>
 
         <div className="auth-form">
@@ -119,8 +125,8 @@ const ResetPassword = () => {
 
           {!ready && (
             <p className="auth-message">
-              Venter på gyldig tilbakestillings-lenke. Hvis ingenting skjer,
-              åpne lenken fra e-posten på nytt.
+              Venter på gyldig tilbakestillingslenke. Hvis ingenting skjer,
+              kan du prøve å åpne lenken fra e-posten på nytt.
             </p>
           )}
 

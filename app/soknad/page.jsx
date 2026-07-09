@@ -20,14 +20,14 @@ export const metadata = {
   openGraph: {
     title: "Søk opptak til Broderskapet Unity",
     description:
-      "Bli en del av Broderskapet Unity – studentforeningen ved NMBU. Opptak hvert høstsemester.",
+      "Bli en del av Broderskapet Unity – studentforening ved NMBU. Opptak hver høst.",
     url: `${SITE_URL}/soknad`,
     type: "website",
   },
   twitter: {
     title: "Søk opptak til Broderskapet Unity",
     description:
-      "Studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
+      "Studentforening ved NMBU, bygget på samhold, akademia og veldedighet.",
   },
 };
 
@@ -47,14 +47,14 @@ async function getSoknadContent() {
 }
 
 const DEFAULTS = {
-  deadline: "Søndag 07.09.25 kl 23:59",
-  semester: "HØSTOPPTAK 2025",
+  deadline: "søndag 7. september 2025 kl. 23.59",
+  semester: "Høstopptak 2025",
   introText:
-    "Broderskapet Unity vil gi deg muligheten til å oppleve, lære og ta del i ting du ellers aldri ville fått muligheten til – i form av kursing og foredrag, erfaringer og utenlandsturer. Gjennom dine år i Broderskapet Unity vil du vokse både personlig og faglig. Vi bringer deg ut av komfortsonen, og sammen oppnår vi bedre resultater. Hver høst arrangerer vi uforpliktende kvelder slik at vi får muligheten til å bli kjent med akkurat deg.",
+    "I Broderskapet Unity får du muligheter du ellers ikke ville fått – kurs, foredrag, utenlandsturer og erfaringer du tar med deg videre. Gjennom årene i foreningen vokser du både personlig og faglig. Vi utfordrer hverandre – og presterer bedre sammen enn hver for oss. Hver høst arrangerer vi uforpliktende kvelder der vi kan bli kjent med deg – og du med oss.",
   aboutText:
-    "Broderskapet Unity er studentforeningen for deg som vil oppleve den ultimate studietilværelsen. Gjennom våre tre grunnpilarer – samhold, akademia og veldedighet – kan vi garantere at dine år ved Norges miljø- og biovitenskapelige universitet ikke bare blir et minne for livet, men også at du blir bedre rustet for tiden etter studiet. Som medlem vil du knytte nære relasjoner til arbeidslivet og være en del av et fantastisk felleskap som gjør mye gøy sammen.",
+    "Broderskapet Unity er foreningen for deg som vil få mest mulig ut av studietiden. Med samhold, akademia og veldedighet i bunn sørger vi for at årene dine ved NMBU ikke bare blir minner for livet, men også at du står bedre rustet for tiden etterpå. Som medlem knytter du kontakter i arbeidslivet og blir en del av et fellesskap som gjør mye gøy sammen.",
   opptakInfo:
-    "Broderskapet Unity har opptak én gang i året, ved oppstart av høstsemesteret. Følg oss på Instagram for mer informasjon.",
+    "Vi har opptak én gang i året, ved starten av høstsemesteret. Følg oss på Instagram for oppdatert informasjon.",
 };
 
 const Page = async () => {
@@ -69,7 +69,7 @@ const Page = async () => {
       <JsonLd data={SOKNAD_LD} />
       <div className="soknad-wrapper">
         <header className="soknad-hero">
-          <span className="eyebrow">Opptak · NMBU · {content.semester}</span>
+          <span className="eyebrow">NMBU · {content.semester}</span>
           <span className="divider-gold" />
           <h1>
             Ønsker du den <span className="gold">ultimate studietiden?</span>
@@ -82,7 +82,7 @@ const Page = async () => {
           <p>{content.opptakInfo}</p>
 
           <h2>Søknaden</h2>
-          <h3>Inkluder følgende informasjon</h3>
+          <h3>Dette må være med</h3>
           <ol className="soknad-list">
             <li>Navn</li>
             <li>Bilde</li>
@@ -94,21 +94,22 @@ const Page = async () => {
 
           <h3>Veiledende spørsmål</h3>
           <ul className="soknad-questions">
-            <li>Fortell om deg selv og hva dine interesser er.</li>
+            <li>Fortell litt om deg selv og hva du interesserer deg for.</li>
             <li>Hvorfor søker du Broderskapet Unity?</li>
-            <li>Hva kommer du til å bidra med som eventuelt medlem av vår forening?</li>
+            <li>Hva vil du bidra med som medlem av foreningen?</li>
           </ul>
 
           <p>
-            Søknaden din sendes som PDF til{" "}
+            Send søknaden din som PDF til{" "}
             <a href="mailto:styret@broderskapetunity.no">
-              <b>styret@broderskapetunity.no</b>
+              <strong>styret@broderskapetunity.no</strong>
             </a>
+            .
           </p>
 
           <p className="soknad-deadline">
             Søknadsfristen for <strong>{content.semester}</strong> er{" "}
-            <strong>{content.deadline}</strong>
+            <strong>{content.deadline}</strong>.
           </p>
         </div>
       </div>

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Alumni – Broderskapet Unity",
   description:
-    "Tidligere medlemmer av Broderskapet Unity ved NMBU – et nettverk av alumni som fortsetter å støtte hverandre etter studietiden i Ås.",
+    "Tidligere medlemmer av Broderskapet Unity ved NMBU – et nettverk som holder kontakten og stiller opp for hverandre etter studietiden i Ås.",
   keywords: [
     "Alumni Broderskapet Unity",
     "Unity alumni NMBU",
@@ -19,13 +19,13 @@ export const metadata = {
   alternates: { canonical: "/alumni" },
   openGraph: {
     title: "Alumni – Broderskapet Unity",
-    description: "Se våre tidligere medlemmer og alumni-nettverket.",
+    description: "Bli kjent med tidligere medlemmer og alumninettverket vårt.",
     url: `${SITE_URL}/alumni`,
     type: "website",
   },
   twitter: {
     title: "Alumni – Broderskapet Unity",
-    description: "Et alumni-nettverk som fortsetter å støtte hverandre.",
+    description: "Tidligere Unity-medlemmer som fortsatt stiller opp for hverandre.",
   },
 };
 
@@ -50,8 +50,8 @@ const Page = async () => {
         <span className="divider-gold" />
         <h1>Alumni</h1>
         <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
-          Tidligere medlemmer som fortsetter å være en del av broderskapet –
-          gjennom nettverk, mentorskap og fellesskap.
+          Tidligere medlemmer som fortsatt er en del av broderskapet – som
+          mentorer, døråpnere og gode venner.
         </p>
       </header>
       <AlumniList members={members} />

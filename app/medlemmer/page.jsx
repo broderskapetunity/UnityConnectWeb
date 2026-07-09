@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Medlemmer og styret – Broderskapet Unity",
   description:
-    "Møt styret og medlemmene i Broderskapet Unity – studentforeningen ved NMBU med fokus på samhold, akademia og veldedighet.",
+    "Møt styret og medlemmene i Broderskapet Unity – studentforeningen ved NMBU bygget på samhold, akademia og veldedighet.",
   keywords: [
     "Broderskapet Unity styret",
     "medlemmer Unity NMBU",
@@ -17,13 +17,13 @@ export const metadata = {
   alternates: { canonical: "/medlemmer" },
   openGraph: {
     title: "Styret og medlemmene i Broderskapet Unity",
-    description: "Se hvem som utgjør Broderskapet Unity ved NMBU.",
+    description: "Bli kjent med styret og medlemmene i Broderskapet Unity ved NMBU.",
     url: `${SITE_URL}/medlemmer`,
     type: "website",
   },
   twitter: {
     title: "Styret og medlemmene i Broderskapet Unity",
-    description: "Se hvem som utgjør Broderskapet Unity ved NMBU.",
+    description: "Bli kjent med styret og medlemmene i Broderskapet Unity ved NMBU.",
   },
 };
 
@@ -80,7 +80,7 @@ const Page = async () => {
         <span className="divider-gold" />
         <h1>Styret</h1>
         <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
-          Det operative teamet som driver foreningen fremover dette semesteret.
+          De som driver foreningen dette semesteret.
         </p>
       </header>
 
@@ -96,7 +96,7 @@ const Page = async () => {
             <div key={role} className={`member-card ${className}`} role="listitem">
               <img
                 src={m.profilePicture || "/assets/images/logo_white.png"}
-                alt={`Profilbilde av ${m.firstName} ${m.lastName}, ${role} i Broderskapet Unity`}
+                alt={m.profilePicture ? `Profilbilde av ${m.firstName} ${m.lastName}, ${role} i Broderskapet Unity` : ""}
                 width={150}
                 height={150}
                 loading="lazy"
@@ -104,7 +104,7 @@ const Page = async () => {
               />
               <div className="name">{m.firstName} {m.lastName}</div>
               {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {birthYear && <div className="info">Født: {birthYear}</div>}
               {m.study && <div className="info">Studerer: {m.study}</div>}
               {m.hometown && <div className="info">Fra: {m.hometown}</div>}
               {socialLink && (
@@ -117,10 +117,10 @@ const Page = async () => {
         })}
       </div>
 
-      <header className="members-section-title">
-        <span className="eyebrow">Medlemmer</span>
+      <header className="members-header members-section-title">
+        <span className="eyebrow">Resten av gjengen</span>
         <span className="divider-gold" />
-
+        <h2>Medlemmer</h2>
       </header>
 
       <div className="members-container" role="list" aria-label="Medlemmer i Broderskapet Unity">
@@ -133,7 +133,7 @@ const Page = async () => {
             <div key={m.id} className="member-card" role="listitem">
               <img
                 src={m.profilePicture || "/assets/images/logo_white.png"}
-                alt={`Profilbilde av ${m.firstName} ${m.lastName}`}
+                alt={m.profilePicture ? `Profilbilde av ${m.firstName} ${m.lastName}` : ""}
                 width={150}
                 height={150}
                 loading="lazy"
@@ -141,7 +141,7 @@ const Page = async () => {
               />
               <div className="name">{m.firstName} {m.lastName}</div>
               {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Årskull: {birthYear}</div>}
+              {birthYear && <div className="info">Født: {birthYear}</div>}
               {m.study && <div className="info">Studerer: {m.study}</div>}
               {m.hometown && <div className="info">Fra: {m.hometown}</div>}
               {socialLink && (

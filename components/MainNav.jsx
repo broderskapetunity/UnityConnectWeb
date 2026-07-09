@@ -9,22 +9,22 @@ const MainNav = () => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
-    { href: '/', label: 'HJEM' },
-    { href: '/om-oss', label: 'OM OSS' },
-    { href: '/veldedighet', label: 'VELDEDIGHET' },
-    { href: '/medlemmer', label: 'MEDLEMMER' },
-    { href: '/alumni', label: 'ALUMNI' },
-    { href: '/infovors', label: 'INFOVORS' },
-    { href: '/soknad', label: 'SØKNAD' },
-    { href: '/connect', label: 'CONNECT' },
+    { href: '/', label: 'Hjem' },
+    { href: '/om-oss', label: 'Om oss' },
+    { href: '/veldedighet', label: 'Veldedighet' },
+    { href: '/medlemmer', label: 'Medlemmer' },
+    { href: '/alumni', label: 'Alumni' },
+    { href: '/infovors', label: 'Infovors' },
+    { href: '/soknad', label: 'Søknad' },
+    { href: '/connect', label: 'Connect' },
   ];
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Hovedmeny">
       <Link href="/">
         <Image
           src="/assets/images/logo_white.png"
-          alt="Broderskapet Unity logo – til forsiden"
+          alt="Broderskapet Unity – til forsiden"
           width={50}
           height={50}
           className="logo"
@@ -33,7 +33,8 @@ const MainNav = () => {
 
       <button
         className="menu-button"
-        aria-label="Åpne navigasjonsmeny"
+        aria-label={menuOpen ? 'Lukk navigasjonsmeny' : 'Åpne navigasjonsmeny'}
+        aria-expanded={menuOpen}
         onClick={() => setMenuOpen((o) => !o)}
       >
         <Image

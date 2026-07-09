@@ -18,7 +18,11 @@ const ProfilePage = () => {
   if (loading) {
     return (
       <div className="connect-empty">
-        <span className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
+        <span
+          role="status"
+          aria-label="Laster inn"
+          className="inline-block w-8 h-8 border-2 border-white/20 border-t-white/70 rounded-full animate-spin"
+        />
       </div>
     );
   }
@@ -28,7 +32,7 @@ const ProfilePage = () => {
   if (!member) {
     return (
       <p className="connect-empty" style={{ color: "#fca5a5" }}>
-        Ingen medlemsprofil knyttet til e-posten. Kontakt en admin.
+        Vi fant ingen medlemsprofil knyttet til e-posten din. Ta kontakt med en admin.
       </p>
     );
   }

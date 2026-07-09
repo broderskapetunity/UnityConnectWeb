@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "@styles/infovors.css";
 import { getCachedSiteContent } from "@utils/cache";
 import { JsonLd, SITE_URL, eventLd, breadcrumbLd } from "@utils/seo";
@@ -40,9 +41,9 @@ async function getInfovorsContent() {
   return {
     title: "Broderskapet Unity inviterer til infovors",
     description:
-      "Har du lyst til å lære mer om foreningslivet eller ønsker du en helt uforpliktende kveld med en av Ås mest ettertraktede foreninger?",
+      "Har du lyst til å lære mer om foreningslivet, eller ønsker du en helt uforpliktende kveld med en av Ås' mest ettertraktede foreninger?",
     details:
-      "Høstsemesteret 2025 inviterer vi til infovors 5. September i Herumveien 25B kl 18:00. Ta med en venn eller flere, så møter vi deg ved døren.",
+      "Høsten 2025 inviterer vi til infovors 5. september kl. 18.00 i Herumveien 25B. Ta med en venn eller flere, så møter vi deg ved døren.",
   };
 }
 
@@ -77,7 +78,7 @@ const InfovorsPage = async () => {
     : undefined;
 
   const startDate = tryParseDate(content.details);
-  const eventLocation = (content.details || "").match(/i\s+([^,.]+?\s*\d+[A-Z]?)/);
+  const eventLocation = (content.details || "").match(/\bi\s+([A-ZÆØÅ][^,.]*?\s*\d+[A-ZÆØÅ]?)\b/);
   const ld = [INFOVORS_LD_BASE];
   if (startDate) {
     ld.unshift(
@@ -93,6 +94,11 @@ const InfovorsPage = async () => {
     );
   }
 
+  const title = content.title || "Broderskapet Unity inviterer til infovors";
+  const titleRest = title.startsWith("Broderskapet Unity")
+    ? title.slice("Broderskapet Unity".length).trim()
+    : null;
+
   return (
     <div className="infovors-page" style={bgStyle}>
       <JsonLd data={ld} />
@@ -100,7 +106,13 @@ const InfovorsPage = async () => {
         <span className="infovors-eyebrow">Uforpliktende · Åpent for alle</span>
         <span className="infovors-divider" />
         <h1>
-          Broderskapet Unity <span className="gold">inviterer til infovors</span>
+          {titleRest ? (
+            <>
+              Broderskapet Unity <span className="gold">{titleRest}</span>
+            </>
+          ) : (
+            title
+          )}
         </h1>
         <p>{content.description}</p>
 
@@ -111,9 +123,9 @@ const InfovorsPage = async () => {
         <p style={{ marginTop: "1.5rem", marginBottom: "0.5rem", opacity: 0.85 }}>
           Interessert i å søke?
         </p>
-        <a className="info-button" href="/soknad">
-          Les om søknadsprosessen
-        </a>
+        <Link className="info-button" href="/soknad">
+          Slik søker du
+        </Link>
       </article>
     </div>
   );

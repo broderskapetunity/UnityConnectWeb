@@ -5,11 +5,11 @@ import { JsonLd, ROOT_JSON_LD, SITE_URL, ORG_DESCRIPTION } from "@utils/seo";
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Broderskapet Unity – Studentforening ved NMBU",
+    default: "Broderskapet Unity – studentforening ved NMBU",
     template: "%s | Broderskapet Unity",
   },
   description:
-    "Broderskapet Unity er en studentforening ved NMBU i Ås, stiftet 2005. Tre grunnpilarer: samhold, akademia og veldedighet. Bli med i et nettverk som varer livet ut.",
+    "Broderskapet Unity er en studentforening ved NMBU i Ås, stiftet i 2005. Vi bygger på samhold, akademia og veldedighet. Bli med i et nettverk som varer livet ut.",
   keywords: [
     "Broderskapet Unity",
     "Unity NMBU",
@@ -36,7 +36,7 @@ export const metadata = {
     locale: "nb_NO",
     url: SITE_URL,
     siteName: "Broderskapet Unity",
-    title: "Broderskapet Unity – Studentforening ved NMBU",
+    title: "Broderskapet Unity – studentforening ved NMBU",
     description: ORG_DESCRIPTION,
     images: [
       {
@@ -49,9 +49,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Broderskapet Unity – Studentforening ved NMBU",
+    title: "Broderskapet Unity – studentforening ved NMBU",
     description:
-      "Studentforening ved NMBU med fokus på samhold, akademia og veldedighet.",
+      "Studentforening ved NMBU, bygget på samhold, akademia og veldedighet.",
     images: ["/assets/images/SAV.avif"],
   },
   robots: {

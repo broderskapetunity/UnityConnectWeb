@@ -7,7 +7,7 @@ const MemberCardList = ({ members, handleTagClick }) => {
   });
 
   if (filteredMembers.length === 0) {
-    return <p className="connect-empty">Ingen medlemmer funnet.</p>;
+    return <p className="connect-empty">Fant ingen medlemmer – prøv et annet søk.</p>;
   }
 
   return (

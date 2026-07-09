@@ -60,7 +60,24 @@ export function useAuth() {
       }
     }
 
-    supabase.auth.getSession().then(({ data }) => load(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return load(data.session);
+      })
+      .catch(async (error) => {
+        // Skjer typisk når nettleseren har en utdatert sesjon (refresh token
+        // er engangsbruk og kan være trukket tilbake). Rydd opp lokalt og
+        // behandle brukeren som utlogget i stedet for å kaste feil i konsollen.
+        console.warn("Ugyldig sesjon, logger ut lokalt:", error?.message);
+        try {
+          await supabase.auth.signOut({ scope: "local" });
+        } catch {
+          // Ignorer – sesjonen er uansett ubrukelig
+        }
+        load(null);
+      });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       load(session);
     });

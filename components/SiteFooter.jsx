@@ -1,19 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
 
-const FOUNDED_YEAR = 2005;
-
 const navLinks = [
   { href: "/om-oss", label: "Om oss" },
   { href: "/veldedighet", label: "Veldedighet" },
   { href: "/medlemmer", label: "Medlemmer" },
   { href: "/alumni", label: "Alumni" },
+  { href: "/connect", label: "Connect – medlemsportal" },
 ];
 
 const joinLinks = [
   { href: "/infovors", label: "Infovors" },
   { href: "/soknad", label: "Søknad" },
-  { href: "/connect", label: "Connect" },
 ];
 
 const SiteFooter = () => (
@@ -22,7 +20,7 @@ const SiteFooter = () => (
       <div className="site-footer__brand">
         <Image
           src="/assets/images/SAV.avif"
-          alt="Broderskapet Unity"
+          alt="Broderskapet Unitys emblem – Samhold, Akademia, Veldedighet"
           width={96}
           height={96}
           className="site-footer__logo"
@@ -31,8 +29,8 @@ const SiteFooter = () => (
           <span className="gold-text">Samhold · Akademia · Veldedighet</span>
         </p>
         <p className="site-footer__desc">
-          Broderskapet Unity er en studentforening ved NMBU, tuftet på et
-          broderskap som varer livet ut.
+          Broderskapet Unity er en studentforening ved NMBU – bygget på
+          samhold, akademia og veldedighet.
         </p>
       </div>
 
@@ -73,7 +71,7 @@ const SiteFooter = () => (
             href="https://www.instagram.com/broderskapetunity/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Instagram"
+            aria-label="Broderskapet Unity på Instagram (åpnes i ny fane)"
           >
             <Image
               src="/assets/icons/instagram-white.svg"
@@ -84,7 +82,7 @@ const SiteFooter = () => (
           </a>
           <a
             href="mailto:styret@broderskapetunity.no"
-            aria-label="E-post"
+            aria-label="Send e-post til styret"
           >
             <Image
               src="/assets/icons/mail-white.svg"
@@ -98,8 +96,8 @@ const SiteFooter = () => (
     </div>
 
     <div className="site-footer__bottom">
-      <span>© {FOUNDED_YEAR} Broderskapet Unity · NMBU</span>
-      <span className="site-footer__est">Est. MMV</span>
+      <span>© {new Date().getFullYear()} Broderskapet Unity · NMBU</span>
+      <span className="site-footer__est">Anno MMV</span>
     </div>
 
     <style>{`
