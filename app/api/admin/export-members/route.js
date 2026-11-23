@@ -1,5 +1,5 @@
-import { requireAdmin } from "@lib/serverAuth";
-import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { requireAdmin } from "@lib/server/auth";
+import { getSupabaseAdmin } from "@lib/server/supabaseAdmin";
 
 const BASE_COLUMNS = [
   "id",

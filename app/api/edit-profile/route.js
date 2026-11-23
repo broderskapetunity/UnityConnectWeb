@@ -1,8 +1,8 @@
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
-import { getSupabaseAdmin } from "@lib/supabaseAdmin";
-import { revalidateMembers } from "@lib/cache";
-import { requireMember, json } from "@lib/serverAuth";
+import { getSupabaseAdmin } from "@lib/server/supabaseAdmin";
+import { revalidateMembers } from "@lib/server/cache";
+import { requireMember, json } from "@lib/server/auth";
 import { safeUrl, toList } from "@lib/memberView";
 
 // Felt medlemmet selv kan endre.

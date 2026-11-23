@@ -1,5 +1,5 @@
-import { getCachedMemberById } from "@lib/cache";
-import { isExcluded } from "@lib/serverAuth";
+import { getCachedMemberById } from "@lib/server/cache";
+import { isExcluded } from "@lib/server/auth";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const notFound = () => new Response(null, { status: 404 });

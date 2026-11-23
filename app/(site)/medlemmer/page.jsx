@@ -1,8 +1,9 @@
 import "@styles/members.css";
-import { getActiveMembers } from "@lib/members";
+import MemberTile from "@components/site/MemberTile";
+import { getActiveMembers } from "@lib/server/members";
 import { JsonLd, SITE_URL, personLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
 
-import { failUnlessBuilding } from "@lib/isr";
+import { failUnlessBuilding } from "@lib/server/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.
@@ -91,33 +92,7 @@ const Page = async () => {
       <div className="board-container" role="list" aria-label="Styremedlemmer i Broderskapet Unity">
         {boardRoles.map(({ role, className }) => {
           const m = getMemberByRole(role);
-          if (!m) return null;
-          const birthYear = m.birthYear;
-          const socialLink = m.instagram || m.facebook;
-          const socialLabel = m.instagram ? "Instagram" : "Facebook";
-          const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
-          return (
-            <div key={role} className={`member-card ${className}`} role="listitem">
-              <img
-                src={m.photoUrl || "/assets/images/logo_white.png"}
-                alt={m.photoUrl ? `Profilbilde av ${m.firstName} ${m.lastName}, ${role} i Broderskapet Unity` : ""}
-                width={150}
-                height={150}
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="name">{m.firstName} {m.lastName}</div>
-              {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Født: {birthYear}</div>}
-              {m.study && <div className="info">Studerer: {m.study}</div>}
-              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
-              {socialLink && (
-                <a className="social-link" href={socialLink} target="_blank" rel="noopener noreferrer" aria-label={`${m.firstName} på ${socialLabel}`}>
-                  <img src={socialIcon} alt="" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          );
+          return m ? <MemberTile key={role} member={m} className={className} /> : null;
         })}
       </div>
 
@@ -126,34 +101,9 @@ const Page = async () => {
       </header>
 
       <div className="members-container" role="list" aria-label="Medlemmer i Broderskapet Unity">
-        {otherMembers.map((m) => {
-          const birthYear = m.birthYear;
-          const socialLink = m.instagram || m.facebook;
-          const socialLabel = m.instagram ? "Instagram" : "Facebook";
-          const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
-          return (
-            <div key={m.id} className="member-card" role="listitem">
-              <img
-                src={m.photoUrl || "/assets/images/logo_white.png"}
-                alt={m.photoUrl ? `Profilbilde av ${m.firstName} ${m.lastName}` : ""}
-                width={150}
-                height={150}
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="name">{m.firstName} {m.lastName}</div>
-              {m.boardRole && <div className="role">{m.boardRole}</div>}
-              {birthYear && <div className="info">Født: {birthYear}</div>}
-              {m.study && <div className="info">Studerer: {m.study}</div>}
-              {m.hometown && <div className="info">Fra: {m.hometown}</div>}
-              {socialLink && (
-                <a className="social-link" href={socialLink} target="_blank" rel="noopener noreferrer" aria-label={`${m.firstName} på ${socialLabel}`}>
-                  <img src={socialIcon} alt="" width={24} height={24} loading="lazy" decoding="async" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          );
-        })}
+        {otherMembers.map((m) => (
+          <MemberTile key={m.id} member={m} />
+        ))}
       </div>
     </section>
   );

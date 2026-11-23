@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useAuth, authFetch } from "@lib/useAuth";
-import { useRefetchOnFocus } from "@lib/useRefetchOnFocus";
+import { useAuth, authFetch } from "@lib/client/useAuth";
+import { useRefetchOnFocus } from "@lib/client/useRefetchOnFocus";
 import MemberCardList from "@components/connect/MemberCardList";
 
 const Feed = () => {

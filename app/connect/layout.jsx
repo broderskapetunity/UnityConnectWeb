@@ -1,7 +1,7 @@
 import "@styles/connect.css";
 import Nav from "@components/connect/Nav";
 import Footer from "@components/connect/Footer";
-import { AuthProvider } from "@lib/useAuth";
+import { AuthProvider } from "@lib/client/useAuth";
 import { Suspense } from "react";
 
 export const metadata = {

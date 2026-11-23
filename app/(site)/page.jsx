@@ -1,9 +1,7 @@
 import Image from "next/image";
+import { getPageContent } from "@lib/server/pageContent";
 import Link from "next/link";
-import { getCachedSiteContent } from "@lib/cache";
 import InstagramEmbed from "@components/site/InstagramEmbed";
-
-import { failUnlessBuilding } from "@lib/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.
@@ -13,18 +11,8 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-async function getFrontpageContent() {
-  try {
-    const data = await getCachedSiteContent("frontpage");
-    if (data) return data;
-  } catch (error) {
-    failUnlessBuilding(error, "Feil ved henting av forsideinnhold:");
-  }
-  return { heroSubtitle: "Samhold · Akademia · Veldedighet" };
-}
-
 const Home = async () => {
-  const content = await getFrontpageContent();
+  const content = await getPageContent("frontpage");
   const heroImage = content.heroImage || "";
 
   const pillars = [

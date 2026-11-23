@@ -1,5 +1,5 @@
-import { getAuthContext, json } from "@lib/serverAuth";
-import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { getAuthContext, json } from "@lib/server/auth";
+import { getSupabaseAdmin } from "@lib/server/supabaseAdmin";
 import { photoUrl } from "@lib/memberView";
 
 /**

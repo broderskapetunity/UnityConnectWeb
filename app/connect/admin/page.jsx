@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AdminContentEditor from "@components/connect/AdminContentEditor";
-import { useAuth, authFetch } from "@lib/useAuth";
-import { useRefetchOnFocus } from "@lib/useRefetchOnFocus";
+import { useAuth, authFetch } from "@lib/client/useAuth";
+import { useRefetchOnFocus } from "@lib/client/useRefetchOnFocus";
 
 function parseAdmissionDate(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;

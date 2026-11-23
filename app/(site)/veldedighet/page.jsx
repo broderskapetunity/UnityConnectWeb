@@ -1,10 +1,7 @@
 import Image from "next/image";
+import { getPageContent } from "@lib/server/pageContent";
 import "@styles/aid.css";
-import { getCachedSiteContent } from "@lib/cache";
-import { mergeContent } from "@lib/content";
 import { JsonLd, SITE_URL, ngoLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
-
-import { failUnlessBuilding } from "@lib/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.
@@ -58,30 +55,12 @@ const VELDEDIGHET_LD = [
   ]),
 ];
 
-const DEFAULTS = {
-  mainText:
-    "United Aid er en veldedig organisasjon drevet av studentforeningene Feminin & Fornem og Broderskapet Unity ved NMBU. Hvert år samler vi inn over 130 000 kroner gjennom tiltak som julelotteri, aksjonsløp, Kultur-X-plosjonen og panteinnsamlinger.\n\nMed United Aid vil vi engasjere studenter for global rettferdighet og solidaritet. Vi vil vise at mange små bidrag utgjør en stor forskjell – og at studentmiljøet i Ås faktisk kan redde liv.\n\nGjennom året arrangerer vi en rekke innsamlingsaktiviteter der alle inntekter går uavkortet til veldedige formål. Arrangementene er åpne for alle – både studenter og folk i Ås – og er like mye sosiale samlinger som innsamlinger.",
-  partnerText:
-    "Siden våren 2025 har United Aid samarbeidet med den uavhengige stiftelsen Gi Effektivt, etter vedtak på generalforsamlingen i april 2025. Gi Effektivt jobber for at veldedighet skal virke best mulig, og støtter prosjekter med dokumentert høy effekt.\n\nDet betyr at hver krone vi samler inn går til tiltak som er grundig evaluert og regnes blant de mest kostnadseffektive i verden.\n\nDerfor kan vi trygt si at pengene faktisk redder og forbedrer liv.",
-};
-
-async function getVeldedighetContent() {
-  try {
-    const data = await getCachedSiteContent("veldedighet");
-    if (data) return data;
-  } catch (error) {
-    failUnlessBuilding(error, "Feil ved henting av veldedighetsinnhold:");
-  }
-  return {};
-}
-
 function Paragraphs({ text }) {
   return text.split("\n\n").map((para, i) => <p key={i}>{para}</p>);
 }
 
 const Page = async () => {
-  const saved = await getVeldedighetContent();
-  const content = mergeContent(DEFAULTS, saved);
+  const content = await getPageContent("veldedighet");
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;
@@ -108,7 +87,6 @@ const Page = async () => {
           />
         </div>
       </header>
-
 
       <article className="aid-content">
         <span className="aid-eyebrow">Hvem vi er</span>

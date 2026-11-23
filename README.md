@@ -51,20 +51,27 @@ app/
     members/[id]/photo/      profilbilder med lang cache
     admin/                   kun admin
   fonts/                     Inter og Playfair Display (lokale filer)
-  icon.png, apple-icon.png, favicon.ico, opengraph-image.jpg, manifest.js
+  icon.png, apple-icon.png, favicon.ico, opengraph-image.jpg
+  manifest.js, robots.js, sitemap.js
 components/
-  site/                      MainNav, SiteFooter, InstagramEmbed, AlumniList
+  site/                      MainNav, SiteFooter, MemberTile, AlumniList, InstagramEmbed
   connect/                   Nav, Footer, Feed, MemberCard, Profile, AdminContentEditor
 lib/
-  supabase.js                nettleser-klient
-  supabaseAdmin.js           service-role-klient (server-only)
-  serverAuth.js              requireMember / requireAdmin for API-ruter
+  server/                    kun på serveren («server-only»)
+    auth.js                  requireMember / requireAdmin for API-ruter
+    supabaseAdmin.js         Supabase med service-role-nøkkel
+    cache.js                 cache rundt Supabase-spørringer
+    pageContent.js           getPageContent(side) for redigerbare sider
+    members.js, isr.js
+  client/                    kun i nettleseren
+    supabase.js              Supabase-klient for innlogging
+    useAuth.js               AuthProvider, useAuth(), authFetch()
+    useRefetchOnFocus.js, image.js
+  defaultContent.js          standardtekst for redigerbare sider (sider + editor)
   memberView.js              hvilke medlemsfelt som vises til hvem
-  cache.js                   cache rundt Supabase-spørringer
-  useAuth.js                 AuthProvider, useAuth(), authFetch()
-  seo.jsx, content.js, members.js, isr.js, image.js
+  content.js, seo.jsx
 styles/                      globals.css + ett stilark per område
-supabase/                    schema.sql og storage.sql
+supabase/                    schema.sql, storage.sql og templates/ (e-postmaler)
 ```
 
 ## Tilgang og personvern
@@ -76,7 +83,7 @@ direkte. All tilgang går gjennom API-rutene med service-role-nøkkelen, og
 - `requireMember` – innlogget og registrert som medlem (ikke ekskludert)
 - `requireAdmin` – `members.isAdmin` eller e-post i `SUPER_ADMIN_EMAILS`
 
-Klienten bruker `authFetch()` fra `lib/useAuth.js`, som legger ved tokenet.
+Klienten bruker `authFetch()` fra `lib/client/useAuth.js`, som legger ved tokenet.
 
 `lib/memberView.js` bestemmer hva som sendes ut:
 
@@ -86,7 +93,7 @@ Klienten bruker `authFetch()` fra `lib/useAuth.js`, som legger ved tokenet.
 | Andre medlemmer | profilen, men uten felt medlemmet har skjult, og aldri kontonummer |
 | Medlemmet selv / admin | alt |
 
-Nye API-ruter må starte med `requireMember` eller `requireAdmin`.
+Nye API-ruter må starte med `requireMember` eller `requireAdmin` fra `lib/server/auth.js`.
 
 Registrering (`/api/auth/sign-up`) sjekker godkjente e-poster på serveren;
 listen sendes aldri til nettleseren. **Anbefalt:** slå av «Allow new users to
@@ -100,7 +107,7 @@ mot Supabase.
   adminpanelet eller en profil endres, kalles `revalidatePath`/`revalidateTag`,
   og siden oppdateres med en gang.
 - Feiler databasen mens en side fornyes, beholdes forrige versjon
-  (`lib/isr.js`).
+  (`lib/server/isr.js`).
 - Profilbilder ligger som base64 i `members.profilePicture`, men serveres via
   `/api/members/[id]/photo?v=…` med «immutable»-cache, ikke inne i HTML.
 - Fonter lastes fra `app/fonts` med `next/font/local` – ingen eksterne kall.

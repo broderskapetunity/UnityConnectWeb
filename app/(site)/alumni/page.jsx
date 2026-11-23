@@ -1,9 +1,9 @@
 import "@styles/members.css";
 import AlumniList from "@components/site/AlumniList";
-import { getAlumniMembers } from "@lib/members";
+import { getAlumniMembers } from "@lib/server/members";
 import { JsonLd, SITE_URL, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
 
-import { failUnlessBuilding } from "@lib/isr";
+import { failUnlessBuilding } from "@lib/server/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.

@@ -1,10 +1,8 @@
 import Link from "next/link";
+import { getPageContent } from "@lib/server/pageContent";
 import "@styles/infovors.css";
-import { getCachedSiteContent } from "@lib/cache";
-import { mergeContent, osloIso } from "@lib/content";
+import { osloIso } from "@lib/content";
 import { JsonLd, SITE_URL, eventLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
-
-import { failUnlessBuilding } from "@lib/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.
@@ -38,23 +36,6 @@ export const metadata = {
   },
 };
 
-const DEFAULTS = {
-  title: "Broderskapet Unity inviterer til infovors",
-  description:
-    "Lurer du på hva Unity er? Kom på infovors, møt medlemmene og se om det er noe for deg. Det er helt uforpliktende.",
-  details:
-    "Dato for neste infovors legges ut på Instagram. Ta gjerne med en venn.",
-};
-
-async function getInfovorsContent() {
-  try {
-    return mergeContent(DEFAULTS, await getCachedSiteContent("infovors"));
-  } catch (error) {
-    failUnlessBuilding(error, "Feil ved henting av infovors-innhold:");
-    return DEFAULTS;
-  }
-}
-
 const INFOVORS_LD_BASE = breadcrumbLd([
   { name: "Forsiden", url: SITE_URL },
   { name: "Infovors", url: `${SITE_URL}/infovors` },
@@ -85,7 +66,7 @@ function isUpcoming(iso) {
 }
 
 const InfovorsPage = async () => {
-  const content = await getInfovorsContent();
+  const content = await getPageContent("infovors");
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;

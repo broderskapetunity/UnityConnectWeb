@@ -1,7 +1,7 @@
-import { requireAdmin } from "@lib/serverAuth";
+import { requireAdmin } from "@lib/server/auth";
 import { revalidatePath } from "next/cache";
-import { getSupabaseAdmin } from "@lib/supabaseAdmin";
-import { revalidateMembers } from "@lib/cache";
+import { getSupabaseAdmin } from "@lib/server/supabaseAdmin";
+import { revalidateMembers } from "@lib/server/cache";
 
 export async function POST(req) {
   const { error: authError } = await requireAdmin(req);

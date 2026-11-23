@@ -1,9 +1,6 @@
 import "@styles/soknad.css";
-import { getCachedSiteContent } from "@lib/cache";
-import { mergeContent } from "@lib/content";
+import { getPageContent } from "@lib/server/pageContent";
 import { JsonLd, SITE_URL, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
-
-import { failUnlessBuilding } from "@lib/isr";
 
 // Statisk side som fornyes ved endringer fra adminpanelet (revalidatePath),
 // og ellers senest hver time.
@@ -43,30 +40,8 @@ const SOKNAD_LD = breadcrumbLd([
   { name: "Søknad", url: `${SITE_URL}/soknad` },
 ]);
 
-async function getSoknadContent() {
-  try {
-    const data = await getCachedSiteContent("soknad");
-    if (data) return data;
-  } catch (error) {
-    failUnlessBuilding(error, "Feil ved henting av søknadsinnhold:");
-  }
-  return {};
-}
-
-const DEFAULTS = {
-  deadline: "",
-  semester: "Høstopptak",
-  introText:
-    "I Broderskapet Unity får du muligheter du ellers ikke ville fått – kurs, foredrag, utenlandsturer og erfaringer du tar med deg videre. Gjennom årene i foreningen vokser du både personlig og faglig. Vi utfordrer hverandre – og presterer bedre sammen enn hver for oss. Hver høst arrangerer vi uforpliktende kvelder der vi kan bli kjent med deg – og du med oss.",
-  aboutText:
-    "Broderskapet Unity er foreningen for deg som vil få mest mulig ut av studietiden. Med samhold, akademia og veldedighet i bunn sørger vi for at årene dine ved NMBU ikke bare blir minner for livet, men også at du står bedre rustet for tiden etterpå. Som medlem knytter du kontakter i arbeidslivet og blir en del av et fellesskap som gjør mye gøy sammen.",
-  opptakInfo:
-    "Vi har opptak én gang i året, ved starten av høstsemesteret. Følg oss på Instagram for oppdatert informasjon.",
-};
-
 const Page = async () => {
-  const saved = await getSoknadContent();
-  const content = mergeContent(DEFAULTS, saved);
+  const content = await getPageContent("soknad");
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;

@@ -1,6 +1,6 @@
-import { getCachedAllMembers } from "@lib/cache";
-import { byNewestAdmission } from "@lib/members";
-import { requireMember, isExcluded, json } from "@lib/serverAuth";
+import { getCachedAllMembers } from "@lib/server/cache";
+import { byNewestAdmission } from "@lib/server/members";
+import { requireMember, isExcluded, json } from "@lib/server/auth";
 import { toCardMember, toDirectoryMember, matchesSearch, photoUrl } from "@lib/memberView";
 
 export async function GET(req) {

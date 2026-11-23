@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAuth, authFetch } from "@lib/useAuth";
+import { useAuth, authFetch } from "@lib/client/useAuth";
 import { safeUrl } from "@lib/memberView";
 
 const InfoRow = ({ label, value, hide }) => {

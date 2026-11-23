@@ -4,8 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { supabase } from "@lib/supabase";
-import { useAuth } from "@lib/useAuth";
+import { supabase } from "@lib/client/supabase";
+import { useAuth } from "@lib/client/useAuth";
 
 const Nav = () => {
   const { user, member, isAdmin } = useAuth();
