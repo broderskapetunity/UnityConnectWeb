@@ -109,10 +109,6 @@ const Page = async () => {
         </div>
       </header>
 
-      <div className="aid-eyebrow-wrap">
-        <span className="eyebrow">Studentdrevet veldedighet · NMBU</span>
-        <span className="divider-gold" />
-      </div>
 
       <article className="aid-content">
         <span className="aid-eyebrow">Hvem vi er</span>

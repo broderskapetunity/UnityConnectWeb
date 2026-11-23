@@ -118,7 +118,6 @@ const InfovorsPage = async () => {
     <div className="infovors-page" style={bgStyle}>
       <JsonLd data={ld} />
       <article className="infovors-content">
-        <span className="infovors-eyebrow">Uforpliktende</span>
         <span className="infovors-divider" />
         <h1>
           {titleRest ? (

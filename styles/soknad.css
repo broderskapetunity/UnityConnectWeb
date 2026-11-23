@@ -58,7 +58,7 @@
 
 .soknad-hero h1 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2.2rem, 5vw, 3.6rem);
   line-height: 1.1;
@@ -66,10 +66,7 @@
 }
 
 .soknad-hero h1 .gold {
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .soknad-content {
@@ -94,21 +91,18 @@
 
 .soknad-content h2 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   font-size: 1.8rem;
   margin-top: 2.2rem;
   margin-bottom: 0.5rem;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .soknad-content h3 {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.75rem;
   color: #a9c4f2;
   margin-top: 1.5rem;
@@ -161,7 +155,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   font-size: 0.9rem;
   color: #8fb0e0;
@@ -190,7 +184,7 @@
   left: 0.8rem;
   top: 0.9rem;
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   color: #8fb0e0;
 }

@@ -27,16 +27,3 @@
 .om-prose p:last-child {
   margin-bottom: 0;
 }
-.om-prose .first-paragraph::first-letter {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  font-weight: 500;
-  float: left;
-  font-size: 3.8rem;
-  line-height: 0.9;
-  padding: 0.25rem 0.6rem 0 0;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}

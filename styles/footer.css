@@ -46,7 +46,7 @@
 }
 .site-footer__tagline {
   font-size: 1.15rem;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.02em;
 }
 .site-footer__desc {
@@ -57,8 +57,8 @@
 }
 .site-footer__col h2 {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.72rem;
   font-weight: 500;
   color: #a9c4f2;
@@ -123,14 +123,14 @@
   font-family: var(--body-font);
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
 }
 .site-footer__est {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   color: #8fb0e0;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.01em;
 }
 @media (max-width: 900px) {
   .site-footer__inner {

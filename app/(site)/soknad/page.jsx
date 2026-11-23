@@ -76,10 +76,9 @@ const Page = async () => {
       <JsonLd data={SOKNAD_LD} />
       <div className="soknad-wrapper">
         <header className="soknad-hero">
-          <span className="eyebrow">NMBU · {content.semester}</span>
-          <span className="divider-gold" />
+          <span className="eyebrow">{content.semester}</span>
           <h1>
-            Vil du bli med <span className="gold">i Unity?</span>
+            Vil du bli med i Unity?
           </h1>
         </header>
 

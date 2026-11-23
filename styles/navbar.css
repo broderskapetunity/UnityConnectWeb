@@ -66,8 +66,8 @@
   text-decoration: none;
   font-weight: 400;
   font-size: 0.82rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   padding: 6px 2px;
   transition: color 0.3s ease;
 }
@@ -107,7 +107,7 @@
   }
   .nav-links a {
     font-size: 0.78rem;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.01em;
   }
   .navbar {
     padding: 16px 28px;
@@ -149,7 +149,7 @@
     width: 100%;
     padding: 14px 4px;
     font-size: 0.9rem;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.01em;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
 

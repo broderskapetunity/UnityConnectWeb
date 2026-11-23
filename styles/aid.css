@@ -54,17 +54,14 @@
 .aid-header h1,
 .aid-title {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2.6rem, 6.5vw, 4.8rem);
   line-height: 1.05;
   text-align: center;
-  background: linear-gradient(135deg, #e4eeff 0%, #8fb0e0 45%, #3d6cb0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   text-shadow: 0 4px 30px rgba(74, 125, 198, 0.3);
   margin: 0;
+  color: inherit;
 }
 
 .aid-header-logos {
@@ -152,8 +149,8 @@
 
 .aid-eyebrow {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.25em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.75rem;
   font-weight: 500;
   color: #a9c4f2;
@@ -163,14 +160,11 @@
 
 .aid-subtitle {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   font-size: 1.6rem;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   margin: 1.8rem 0 0.8rem;
+  color: inherit;
 }
 
 .aid-text p {
@@ -223,7 +217,7 @@
 
 .aid-cta h2 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(1.6rem, 4vw, 2.4rem);
   margin-bottom: 0.5rem;

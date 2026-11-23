@@ -1,13 +1,19 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import "@styles/globals.css";
 import { JsonLd, ROOT_JSON_LD, SITE_URL, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
 
-// Selvhostet via next/font: ingen ekstra forespørsel til Google og ingen
-// tekst som hopper når fonten lastes.
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-const serif = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Fontfilene ligger i app/fonts (variable fonter, latin inkl. æøå, OFL-lisens).
+// Lokale filer gjør bygget uavhengig av Google Fonts og nettverk, og
+// next/font sørger for preload og at teksten ikke hopper når fonten lastes.
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-inter",
+});
+const serif = localFont({
+  src: "./fonts/playfair-display-latin.woff2",
+  weight: "400 900",
   display: "swap",
   variable: "--font-serif",
 });

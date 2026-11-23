@@ -47,124 +47,97 @@ const Home = async () => {
 
   return (
     <>
-      {/* === Hero === */}
-      <section className="relative mt-0 flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-white">
+      {/* === Toppbilde === */}
+      <section className="relative flex min-h-[88svh] w-full items-end overflow-hidden bg-black text-white">
         {heroImage && (
           <Image
             src={heroImage}
             alt="Medlemmer av Broderskapet Unity samlet på et arrangement"
             fill
-            className="object-cover animate-zoom-in"
+            sizes="100vw"
+            className="object-cover"
             priority
           />
         )}
-        {/* Cinematic gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black" />
-        <div className="absolute inset-0 bg-[radial-gradient(900px_550px_at_50%_35%,rgba(74,125,198,0.28),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(0,0,0,0.55),transparent_45%,rgba(0,0,0,0.55))]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#04060e] via-black/40 to-black/30" />
 
-        <div className="relative z-10 flex flex-col items-center justify-center gap-6 px-6 text-center">
-          <span className="eyebrow animate-fade-up">Studentforening · NMBU · Siden 2005</span>
-
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-16 sm:pb-24">
           <Image
-            src="/assets/images/SAV.avif"
-            alt="Broderskapet Unitys emblem – Samhold, Akademia, Veldedighet"
-            width={320}
-            height={320}
-            className="object-contain drop-shadow-[0_20px_40px_rgba(74,125,198,0.35)] animate-fade-up delay-1 w-[220px] sm:w-[280px] md:w-[320px] h-auto"
+            src="/assets/images/logo_white.png"
+            alt=""
+            aria-hidden="true"
+            width={72}
+            height={72}
+            className="mb-6 h-16 w-16 sm:h-[72px] sm:w-[72px]"
             priority
           />
-
-          <h1 className="sr-only">Broderskapet Unity – studentforening ved NMBU</h1>
-
-          <p className="italic-serif text-3xl sm:text-4xl md:text-5xl leading-tight max-w-3xl animate-fade-up delay-2">
-            Et <span className="gold-text not-italic font-medium">broderskap</span> som varer livet ut.
+          <h1 className="font-serif-display text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl">
+            Broderskapet Unity
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-white/80 sm:text-xl">
+            Studentforening ved NMBU i Ås, stiftet i 2005.
+            {content.heroSubtitle && (
+              <span className="mt-1 block text-white/60">{content.heroSubtitle}</span>
+            )}
           </p>
-
-          {content.heroSubtitle && (
-            <p className="text-white/80 text-sm sm:text-base md:text-lg tracking-[0.4em] uppercase mt-2 animate-fade-up delay-3">
-              {content.heroSubtitle}
-            </p>
-          )}
-
-          <div className="mt-6 flex flex-col sm:flex-row items-center gap-4 animate-fade-up delay-4">
-            <Link href="/om-oss" className="gold-btn">
-              Vår historie
-            </Link>
-            <Link href="/soknad" className="ghost-btn">
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/soknad" className="gold-btn">
               Søk opptak
+            </Link>
+            <Link href="/om-oss" className="ghost-btn">
+              Les historien vår
             </Link>
           </div>
         </div>
       </section>
 
-      {/* === Pillars === */}
-      <section
-        className="relative w-full py-28 px-6 text-white overflow-hidden"
-        aria-label="Våre grunnpilarer"
-      >
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <span className="eyebrow">Våre grunnpilarer</span>
-            <span className="divider-gold" />
-            <h2 className="italic-serif text-4xl sm:text-5xl md:text-6xl leading-tight">
-              Samhold, akademia <span className="gold-text">og veldedighet</span>
+      {/* === Det vi står for === */}
+      <section className="w-full px-6 py-20 sm:py-28 text-white" aria-labelledby="pilarer">
+        <div className="mx-auto max-w-6xl">
+          <div className="max-w-2xl">
+            <h2 id="pilarer" className="font-serif-display text-3xl sm:text-4xl">
+              Samhold, akademia og veldedighet
             </h2>
-            <p className="mt-5 text-white/65 max-w-2xl mx-auto leading-relaxed">
-              Det er de tre tingene foreningen har vært bygget rundt
-              siden 2005.
+            <p className="mt-4 text-white/70 leading-relaxed">
+              Det er de tre tingene foreningen har vært bygget rundt siden 2005.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {pillars.map((p, i) => (
-              <article
-                key={p.title}
-                className="glass-card p-8 sm:p-10 text-center flex flex-col items-center group"
-              >
-                <span
-                  className="italic-serif gold-text text-5xl md:text-6xl font-medium leading-none mb-4 transition-transform duration-500 group-hover:scale-110"
-                  aria-hidden="true"
-                >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="italic-serif text-2xl md:text-3xl mb-3">{p.title}</h3>
-                <span className="block h-px w-10 bg-gradient-to-r from-transparent via-[#6a95d6] to-transparent mb-5" />
-                <p className="text-white/70 leading-relaxed">{p.body}</p>
+          <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            {pillars.map((p) => (
+              <article key={p.title} className="border-t border-white/15 pt-6">
+                <h3 className="font-serif-display text-2xl">{p.title}</h3>
+                <p className="mt-3 text-white/70 leading-relaxed">{p.body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* === Feature strip === */}
-      <section className="relative w-full py-20 px-6 overflow-hidden">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-          <div className="relative">
-            <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-[#4a7dc6]/25 via-transparent to-transparent blur-2xl" />
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.6)]">
-              <Image
-                src="/assets/images/backgroundimg_infovars.avif"
-                alt="Medlemmer av Broderskapet Unity på et arrangement"
-                width={800}
-                height={600}
-                className="w-full h-auto object-cover"
-              />
-            </div>
-          </div>
+      {/* === Bli med === */}
+      <section className="w-full px-6 pb-20 sm:pb-28 text-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-16">
+          <Image
+            src="/assets/images/backgroundimg_infovars.avif"
+            alt="Medlemmer av Broderskapet Unity på et arrangement"
+            width={800}
+            height={600}
+            sizes="(min-width: 768px) 50vw, 100vw"
+            className="h-auto w-full rounded-lg object-cover"
+          />
           <div>
-            <span className="eyebrow">Bli en del av Unity</span>
-            <span className="divider-gold left" />
-            <h2 className="italic-serif text-4xl md:text-5xl leading-tight mb-5">
-              Venner og nettverk <span className="gold-text">for livet</span>
-            </h2>
-            <p className="text-white/70 leading-relaxed mb-6">
-              Vi tar opp nye medlemmer hver høst. Før fristen har vi
-              infovors, der du kan møte oss og spørre om det du lurer på.
+            <h2 className="font-serif-display text-3xl sm:text-4xl">Venner og nettverk for livet</h2>
+            <p className="mt-4 text-white/70 leading-relaxed">
+              Vi tar opp nye medlemmer hver høst. Før fristen har vi infovors,
+              der du kan møte oss og spørre om det du lurer på.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <Link href="/infovors" className="gold-btn">Om infovors</Link>
-              <Link href="/medlemmer" className="ghost-btn">Møt medlemmene</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/infovors" className="gold-btn">
+                Om infovors
+              </Link>
+              <Link href="/medlemmer" className="ghost-btn">
+                Møt medlemmene
+              </Link>
             </div>
           </div>
         </div>

@@ -26,8 +26,8 @@ const SiteFooter = () => (
           height={96}
           className="site-footer__logo"
         />
-        <p className="site-footer__tagline italic-serif">
-          <span className="gold-text">Samhold · Akademia · Veldedighet</span>
+        <p className="site-footer__tagline font-serif-display">
+          <span>Samhold · Akademia · Veldedighet</span>
         </p>
         <p className="site-footer__desc">
           Broderskapet Unity er en studentforening ved NMBU – bygget på

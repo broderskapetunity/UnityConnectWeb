@@ -52,12 +52,10 @@ const Page = async () => {
     <section className="members-page">
       <JsonLd data={ALUMNI_LD} />
       <header className="members-header">
-        <span className="eyebrow">Et nettverk for livet</span>
-        <span className="divider-gold" />
         <h1>Alumni</h1>
-        <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
-          Tidligere medlemmer som fortsatt er en del av broderskapet – som
-          mentorer, døråpnere og gode venner.
+        <p className="text-white/70 max-w-xl mx-auto leading-relaxed mt-2">
+          Tidligere medlemmer. Mange holder kontakten og hjelper nyere
+          medlemmer på vei.
         </p>
       </header>
       <AlumniList members={members} />

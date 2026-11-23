@@ -27,14 +27,11 @@ const InstagramEmbed = () => {
 
   return (
     <section className="relative w-full py-24 px-6 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(800px_450px_at_50%_20%,rgba(74,125,198,0.14),transparent_70%)] pointer-events-none" />
 
       <div className="relative max-w-3xl mx-auto flex flex-col items-center gap-10">
         <div className="text-center">
-          <span className="eyebrow">@broderskapetunity</span>
-          <span className="divider-gold" />
-          <h2 className="italic-serif text-3xl sm:text-4xl md:text-5xl leading-tight">
-            Siste fra <span className="gold-text">Instagram</span>
+          <h2 className="font-serif-display text-3xl sm:text-4xl leading-tight">
+            Siste fra Instagram
           </h2>
         </div>
 

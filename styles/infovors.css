@@ -66,8 +66,8 @@
 
 .infovors-eyebrow {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.28em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.75rem;
   font-weight: 500;
   color: #a9c4f2;
@@ -85,7 +85,7 @@
 
 .infovors-content h1 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2.2rem, 5vw, 3.4rem);
   line-height: 1.1;
@@ -93,10 +93,7 @@
 }
 
 .infovors-content h1 .gold {
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .infovors-content p {
@@ -134,7 +131,7 @@
   font-weight: 500;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;
   color: #ffffff;
   background: linear-gradient(135deg, #3d6cb0 0%, #1f4785 50%, #0d1f42 100%);
   border: 1px solid rgba(169, 196, 242, 0.35);

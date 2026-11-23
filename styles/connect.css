@@ -4,7 +4,7 @@
   position: relative;
   min-height: 100vh;
   width: 100%;
-  padding: 110px 20px 120px;
+  padding: 110px 20px 56px;
   color: var(--ink-100);
 }
 
@@ -12,25 +12,11 @@
   content: "";
   position: fixed;
   inset: 0;
-  background:
-    radial-gradient(900px 500px at 80% -10%, rgba(74, 125, 198, 0.16), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(42, 77, 140, 0.18), transparent 60%),
-    linear-gradient(180deg, #04060e 0%, #070a14 50%, #04060e 100%);
+  background: #04060e;
   z-index: -2;
   pointer-events: none;
 }
 
-.connect-shell::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  background-image: url("/assets/images/grid.svg");
-  background-repeat: repeat;
-  background-size: 28px;
-  opacity: 0.04;
-  z-index: -1;
-  pointer-events: none;
-}
 
 .connect-container {
   width: 100%;
@@ -62,7 +48,7 @@
   align-items: center;
   gap: 12px;
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 0.02em;
   color: #fff;
   text-decoration: none;
@@ -84,8 +70,8 @@
   font-family: var(--body-font);
   font-style: normal;
   font-size: 0.65rem;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #8fb0e0;
   margin-top: 2px;
 }
@@ -100,8 +86,8 @@
   position: relative;
   font-family: var(--body-font);
   font-size: 0.78rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
   padding: 9px 16px;
@@ -243,7 +229,7 @@
     display: inline-flex;
     padding: 7px 12px;
     font-size: 0.7rem;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.01em;
   }
   .connect-nav__menu-btn {
     display: inline-flex;
@@ -253,15 +239,9 @@
 /* === Connect footer === */
 
 .connect-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  padding: 14px 28px;
-  background: rgba(8, 8, 12, 0.85);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  position: relative;
+  padding: 18px 28px;
+  background: #04060e;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   align-items: center;
@@ -300,11 +280,11 @@
 
 .auth-shell {
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100vh - 220px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 110px 20px 120px;
+  padding: 20px 0;
 }
 
 .auth-card {
@@ -337,8 +317,8 @@
 
 .auth-card__eyebrow {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.72rem;
   font-weight: 500;
   color: #a9c4f2;
@@ -346,15 +326,12 @@
 
 .auth-card h1 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   text-align: center;
   margin: 6px 0 4px;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .auth-card__sub {
@@ -378,8 +355,8 @@
 .auth-field label {
   display: block;
   font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #8fb0e0;
   margin-bottom: 8px;
   font-weight: 500;
@@ -418,8 +395,8 @@
   border: none;
   color: rgba(255, 255, 255, 0.5);
   font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   cursor: pointer;
   padding: 4px 8px;
   transition: color 0.2s ease;
@@ -459,24 +436,18 @@
   font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.95rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #fff;
-  background: linear-gradient(135deg, #3d6cb0 0%, #1f4785 50%, #0d1f42 100%);
-  border: 1px solid rgba(169, 196, 242, 0.35);
-  border-radius: 999px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #0b0f1a;
+  background: #f2f1ee;
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
-  box-shadow:
-    0 10px 30px -10px rgba(74, 125, 198, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.15s ease;
 }
 
 .auth-submit:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
-  box-shadow: 0 18px 45px -12px rgba(74, 125, 198, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: #ffffff;
 }
 
 .auth-submit:disabled {
@@ -534,23 +505,20 @@
 
 .connect-hero__eyebrow {
   font-family: var(--body-font);
-  text-transform: uppercase;
-  letter-spacing: 0.32em;
+  text-transform: none;
+  letter-spacing: 0.01em;
   font-size: 0.72rem;
   color: #a9c4f2;
 }
 
 .connect-hero h1 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1.1;
   margin: 8px 0 12px;
-  background: linear-gradient(135deg, #e4eeff 0%, #8fb0e0 45%, #3d6cb0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .connect-hero p {
@@ -619,8 +587,8 @@
   border-radius: 999px;
   padding: 6px 14px;
   font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #d6e4ff;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
@@ -634,8 +602,8 @@
 .connect-meta {
   text-align: center;
   font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: rgba(255, 255, 255, 0.4);
 }
 
@@ -720,7 +688,7 @@
 
 .connect-card__role {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-size: 0.85rem;
   color: #a9c4f2;
 }
@@ -837,23 +805,20 @@
 
 .profile-name {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: 1.85rem;
   margin-top: 18px;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   position: relative;
   z-index: 1;
+  color: inherit;
 }
 
 .profile-role {
   font-family: var(--body-font);
   font-size: 0.78rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #a9c4f2;
   margin-top: 4px;
   position: relative;
@@ -909,8 +874,8 @@
 .profile-meta-note {
   margin-top: 18px;
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: rgba(255, 255, 255, 0.35);
   position: relative;
   z-index: 1;
@@ -931,8 +896,8 @@
 .profile-section h3 {
   font-family: var(--body-font);
   font-size: 0.7rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #8fb0e0;
   font-weight: 500;
   margin-bottom: 12px;
@@ -1014,14 +979,11 @@
 
 .edit-card h2 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: 1.35rem;
   margin-bottom: 18px;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .edit-section + .edit-section {
@@ -1030,8 +992,8 @@
 
 .edit-section__title {
   font-size: 0.7rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #8fb0e0;
   font-weight: 500;
   margin-bottom: 14px;
@@ -1046,8 +1008,8 @@
 
 .edit-field label {
   font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: rgba(255, 255, 255, 0.6);
   font-weight: 500;
 }
@@ -1101,8 +1063,8 @@
 .edit-toggle {
   padding: 10px 14px;
   font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
@@ -1147,8 +1109,8 @@
 
 .edit-collapsible-header span {
   font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #a9c4f2;
 }
 
@@ -1214,8 +1176,8 @@
   border-radius: 999px;
   color: #d6e4ff;
   font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -1259,21 +1221,18 @@
   font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.85rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #fff;
-  background: linear-gradient(135deg, #3d6cb0 0%, #1f4785 50%, #0d1f42 100%);
-  border: 1px solid rgba(169, 196, 242, 0.35);
-  border-radius: 999px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #0b0f1a;
+  background: #f2f1ee;
+  border: 1px solid transparent;
+  border-radius: 8px;
   cursor: pointer;
-  box-shadow: 0 10px 30px -10px rgba(74, 125, 198, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.3s ease, filter 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.15s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
+  background: #ffffff;
 }
 
 .btn-primary:disabled {
@@ -1290,8 +1249,8 @@
   font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.82rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #e7e6e3;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1315,8 +1274,8 @@
   font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.82rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #fca5a5;
   background: rgba(220, 38, 38, 0.08);
   border: 1px solid rgba(252, 165, 165, 0.3);
@@ -1348,13 +1307,10 @@
 
 .admin-header h1 {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   font-size: clamp(2rem, 4.5vw, 2.8rem);
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .admin-tabs {
@@ -1372,8 +1328,8 @@
 .admin-tab {
   padding: 10px 20px;
   font-size: 0.78rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.65);
   background: transparent;
@@ -1410,8 +1366,8 @@
 .admin-chip {
   padding: 7px 16px;
   font-size: 0.74rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.7);
   background: rgba(255, 255, 255, 0.04);
@@ -1449,7 +1405,7 @@
 .admin-count {
   margin-left: auto;
   font-size: 0.78rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.01em;
   color: rgba(255, 255, 255, 0.45);
 }
 
@@ -1485,8 +1441,8 @@
   padding: 14px 18px;
   text-align: left;
   font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #a9c4f2;
   font-weight: 500;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -1589,7 +1545,7 @@
   padding: 7px 14px;
   font-size: 0.74rem;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
   border-radius: 999px;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1679,20 +1635,17 @@
 
 .admin-stat__value {
   font-family: var(--serif-font);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   font-size: 2.2rem;
-  background: linear-gradient(135deg, #e4eeff, #6a95d6);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
 }
 
 .admin-stat__label {
   margin-top: 4px;
   font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: rgba(255, 255, 255, 0.5);
 }
 
@@ -1707,8 +1660,8 @@
 .admin-panel h3 {
   font-family: var(--body-font);
   font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #a9c4f2;
   margin-bottom: 16px;
   font-weight: 500;

@@ -82,10 +82,8 @@ const Page = async () => {
     <section className="members-page">
       <JsonLd data={ld} />
       <header className="members-header">
-        <span className="eyebrow">Ansiktene bak Unity</span>
-        <span className="divider-gold" />
         <h1>Styret</h1>
-        <p className="text-white/60 max-w-xl mx-auto leading-relaxed mt-2">
+        <p className="text-white/70 max-w-xl mx-auto leading-relaxed mt-2">
           De som driver foreningen dette semesteret.
         </p>
       </header>
@@ -124,8 +122,6 @@ const Page = async () => {
       </div>
 
       <header className="members-header members-section-title">
-        <span className="eyebrow">Resten av gjengen</span>
-        <span className="divider-gold" />
         <h2>Medlemmer</h2>
       </header>
 
