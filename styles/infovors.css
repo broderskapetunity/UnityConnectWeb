@@ -65,7 +65,7 @@
 }
 
 .infovors-eyebrow {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   text-transform: uppercase;
   letter-spacing: 0.28em;
   font-size: 0.75rem;
@@ -84,7 +84,7 @@
 }
 
 .infovors-content h1 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(2.2rem, 5vw, 3.4rem);
@@ -100,7 +100,7 @@
 }
 
 .infovors-content p {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 300;
   line-height: 1.8;
   margin-bottom: 1rem;
@@ -115,7 +115,7 @@
   border: 1px solid rgba(74, 125, 198, 0.3);
   border-radius: 14px;
   color: #d6e4ff;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 400;
   font-size: 1.05rem;
   letter-spacing: 0.02em;
@@ -130,7 +130,7 @@
   gap: 0.6rem;
   padding: 0.95rem 1.9rem;
   margin-top: 1rem;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.95rem;
   letter-spacing: 0.08em;

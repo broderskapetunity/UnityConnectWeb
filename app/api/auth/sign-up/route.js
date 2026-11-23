@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
-import { revalidateMembers } from "@utils/cache";
-import { json } from "@utils/serverAuth";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { revalidateMembers } from "@lib/cache";
+import { json } from "@lib/serverAuth";
 
 const GENERIC_DENY =
   "Vi fant ikke e-postadressen blant godkjente medlemmer. Ta kontakt med styret hvis du mener dette er feil.";

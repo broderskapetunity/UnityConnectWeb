@@ -1,9 +1,9 @@
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
-import { revalidateMembers } from "@utils/cache";
-import { requireMember, json } from "@utils/serverAuth";
-import { safeUrl, toList } from "@utils/memberView";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { revalidateMembers } from "@lib/cache";
+import { requireMember, json } from "@lib/serverAuth";
+import { safeUrl, toList } from "@lib/memberView";
 
 // Felt medlemmet selv kan endre.
 const SELF_TEXT_FIELDS = [

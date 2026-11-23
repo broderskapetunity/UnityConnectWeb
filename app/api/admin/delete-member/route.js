@@ -1,7 +1,7 @@
-import { requireAdmin } from "@utils/serverAuth";
+import { requireAdmin } from "@lib/serverAuth";
 import { revalidatePath } from "next/cache";
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
-import { revalidateMembers } from "@utils/cache";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { revalidateMembers } from "@lib/cache";
 
 export async function DELETE(request) {
   const { ctx, error: authError } = await requireAdmin(request);

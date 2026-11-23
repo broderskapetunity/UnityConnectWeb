@@ -24,7 +24,7 @@
 
 .members-header h1,
 .members-header h2 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(2.8rem, 6vw, 4.5rem);
@@ -99,7 +99,7 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.9rem 1.8rem;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 500;
   font-size: 0.9rem;
   letter-spacing: 0.1em;
@@ -176,7 +176,7 @@
 }
 
 .member-card .name {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-size: 1.05rem;
   font-weight: 600;
   color: #fff;
@@ -185,7 +185,7 @@
 }
 
 .member-card .role {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: 1rem;
@@ -195,7 +195,7 @@
 }
 
 .member-card .info {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.65);
   margin-bottom: 3px;

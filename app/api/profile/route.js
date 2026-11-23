@@ -1,6 +1,6 @@
-import { getCachedMemberById } from "@utils/cache";
-import { requireMember, isExcluded, json } from "@utils/serverAuth";
-import { toDirectoryMember } from "@utils/memberView";
+import { getCachedMemberById } from "@lib/cache";
+import { requireMember, isExcluded, json } from "@lib/serverAuth";
+import { toDirectoryMember } from "@lib/memberView";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

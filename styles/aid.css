@@ -53,7 +53,7 @@
 
 .aid-header h1,
 .aid-title {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(2.6rem, 6.5vw, 4.8rem);
@@ -114,7 +114,7 @@
 
 .aid-content {
   max-width: 860px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   text-align: left;
   margin-bottom: 50px;
   padding: 36px 36px 32px;
@@ -151,7 +151,7 @@
 }
 
 .aid-eyebrow {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   text-transform: uppercase;
   letter-spacing: 0.25em;
   font-size: 0.75rem;
@@ -162,7 +162,7 @@
 }
 
 .aid-subtitle {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 500;
   font-size: 1.6rem;
@@ -222,7 +222,7 @@
 }
 
 .aid-cta h2 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.6rem, 4vw, 2.4rem);

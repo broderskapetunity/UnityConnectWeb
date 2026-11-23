@@ -1,4 +1,6 @@
-import { getAuthContext, json } from "@utils/serverAuth";
+import { getAuthContext, json } from "@lib/serverAuth";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { photoUrl } from "@lib/memberView";
 
 /**
  * Returnerer { authUser, member, isAdmin } for innlogget bruker.
@@ -9,9 +11,21 @@ export async function GET(request) {
     const ctx = await getAuthContext(request);
     if (!ctx) return json({ error: "Ugyldig eller manglende tilgangstoken." }, 401);
 
+    let member = ctx.member;
+    if (member) {
+      const { data } = await getSupabaseAdmin()
+        .from("members")
+        .select("id")
+        .eq("id", member.id)
+        .not("profilePicture", "is", null)
+        .neq("profilePicture", "")
+        .maybeSingle();
+      member = { ...member, photoUrl: photoUrl({ ...member, hasPhoto: !!data }) };
+    }
+
     return json({
       authUser: { id: ctx.user.id, email: ctx.user.email },
-      member: ctx.member,
+      member,
       isAdmin: ctx.isAdmin,
     });
   } catch (error) {

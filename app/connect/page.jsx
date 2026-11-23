@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@utils/useAuth";
-import Feed from "@components/Feed";
+import { useAuth } from "@lib/useAuth";
+import Feed from "@components/connect/Feed";
 
 const ConnectPage = () => {
   const router = useRouter();

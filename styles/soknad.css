@@ -57,7 +57,7 @@
 }
 
 .soknad-hero h1 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 400;
   font-size: clamp(2.2rem, 5vw, 3.6rem);
@@ -85,7 +85,7 @@
 }
 
 .soknad-content p {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 300;
   line-height: 1.85;
   margin-bottom: 1.1rem;
@@ -93,7 +93,7 @@
 }
 
 .soknad-content h2 {
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 500;
   font-size: 1.8rem;
@@ -106,7 +106,7 @@
 }
 
 .soknad-content h3 {
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   text-transform: uppercase;
   letter-spacing: 0.22em;
   font-size: 0.75rem;
@@ -142,7 +142,7 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 400;
   font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.9);
@@ -160,7 +160,7 @@
   left: 0.9rem;
   top: 50%;
   transform: translateY(-50%);
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 500;
   font-size: 0.9rem;
@@ -178,7 +178,7 @@
   background: rgba(255, 255, 255, 0.03);
   border-left: 2px solid rgba(74, 125, 198, 0.55);
   border-radius: 6px;
-  font-family: "Inter", sans-serif;
+  font-family: var(--body-font);
   font-weight: 300;
   color: rgba(255, 255, 255, 0.88);
   line-height: 1.6;
@@ -189,7 +189,7 @@
   position: absolute;
   left: 0.8rem;
   top: 0.9rem;
-  font-family: "Playfair Display", serif;
+  font-family: var(--serif-font);
   font-style: italic;
   font-weight: 500;
   color: #8fb0e0;

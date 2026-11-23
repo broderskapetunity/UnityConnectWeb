@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { useAuth, authFetch } from "@utils/useAuth";
-import { imageFileToDataUrl } from "@utils/image";
+import { useAuth, authFetch } from "@lib/useAuth";
+import { imageFileToDataUrl } from "@lib/image";
 
 const SOCIAL_FIELDS = [
   { icon: "/assets/icons/linkedIn.svg", field: "linkedIn", placeholder: "Lenke til LinkedIn" },

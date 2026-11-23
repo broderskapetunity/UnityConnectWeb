@@ -1,7 +1,7 @@
-import { getCachedAllMembers } from "@utils/cache";
-import { byNewestAdmission } from "@utils/members";
-import { requireMember, isExcluded, json } from "@utils/serverAuth";
-import { toCardMember, toDirectoryMember, matchesSearch } from "@utils/memberView";
+import { getCachedAllMembers } from "@lib/cache";
+import { byNewestAdmission } from "@lib/members";
+import { requireMember, isExcluded, json } from "@lib/serverAuth";
+import { toCardMember, toDirectoryMember, matchesSearch, photoUrl } from "@lib/memberView";
 
 export async function GET(req) {
   const { ctx, error } = await requireMember(req);
@@ -15,7 +15,10 @@ export async function GET(req) {
 
     // Admin får hele radene (adminpanelet trenger e-post, admin-status osv.).
     if (ctx.isAdmin) {
-      const members = all.filter((m) => matchesSearch(m, search)).sort(byNewestAdmission);
+      const members = all
+        .filter((m) => matchesSearch(m, search))
+        .sort(byNewestAdmission)
+        .map((m) => ({ ...m, photoUrl: photoUrl(m) }));
       return json({ members });
     }
 

@@ -1,4 +1,4 @@
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
 
 /**
  * Firebase → Supabase passord-fallback.

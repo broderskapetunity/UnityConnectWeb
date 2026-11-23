@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import AdminContentEditor from "@components/AdminContentEditor";
-import { useAuth, authFetch } from "@utils/useAuth";
-import { useRefetchOnFocus } from "@utils/useRefetchOnFocus";
+import AdminContentEditor from "@components/connect/AdminContentEditor";
+import { useAuth, authFetch } from "@lib/useAuth";
+import { useRefetchOnFocus } from "@lib/useRefetchOnFocus";
 
 function parseAdmissionDate(admissionDate) {
   if (!admissionDate || admissionDate.length < 5) return Infinity;
@@ -464,7 +464,8 @@ const AdminPage = () => {
                       <td>
                         <div className="name">
                           <Image
-                            src={member.profilePicture || "/assets/images/logo_white.png"}
+                            src={member.photoUrl || "/assets/images/logo_white.png"}
+                            unoptimized
                             alt=""
                             width={38}
                             height={38}
@@ -529,7 +530,8 @@ const AdminPage = () => {
                 <div className="admin-mobile-card" key={member.id}>
                   <div className="head">
                     <Image
-                      src={member.profilePicture || "/assets/images/logo_white.png"}
+                      src={member.photoUrl || "/assets/images/logo_white.png"}
+                            unoptimized
                       alt=""
                       width={44}
                       height={44}
@@ -664,7 +666,7 @@ const AdminPage = () => {
               });
 
               const fieldStats = [
-                { label: "Profilbilde", check: (m) => !!m.profilePicture },
+                { label: "Profilbilde", check: (m) => !!m.photoUrl },
                 { label: "Telefon", check: (m) => !!m.number },
                 { label: "LinkedIn", check: (m) => !!m.linkedIn },
                 { label: "Studie", check: (m) => !!m.study },

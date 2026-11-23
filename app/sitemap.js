@@ -1,4 +1,4 @@
-import { SITE_URL } from "@utils/seo";
+import { SITE_URL } from "@lib/seo";
 
 export default function sitemap() {
   const lastModified = new Date();

@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@utils/useAuth";
-import Profile from "@components/Profile";
+import { useAuth } from "@lib/useAuth";
+import Profile from "@components/connect/Profile";
 
 const ProfilePage = () => {
   const router = useRouter();

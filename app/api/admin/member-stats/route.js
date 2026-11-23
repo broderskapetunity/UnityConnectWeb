@@ -1,5 +1,5 @@
-import { requireAdmin } from "@utils/serverAuth";
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
+import { requireAdmin } from "@lib/serverAuth";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
 
 export async function GET(request) {
   const { error: authError } = await requireAdmin(request);

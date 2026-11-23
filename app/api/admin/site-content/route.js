@@ -1,7 +1,7 @@
-import { requireAdmin } from "@utils/serverAuth";
+import { requireAdmin } from "@lib/serverAuth";
 import { revalidatePath } from "next/cache";
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
-import { getCachedSiteContent, revalidateSiteContent } from "@utils/cache";
+import { getSupabaseAdmin } from "@lib/supabaseAdmin";
+import { getCachedSiteContent, revalidateSiteContent } from "@lib/cache";
 
 const PAGE_TO_PATH = {
   frontpage: "/",

@@ -1,6 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap");
+/* Fontene lastes med next/font i app/layout.jsx (selvhostet, ingen blokkerende @import). */
 
 @tailwind base;
 @tailwind components;
@@ -30,8 +28,8 @@
   --accent-300: #5a7fb8;
   --accent-400: #2a4d8c;
   --accent-500: #14294f;
-  --body-font: "Inter", "Poppins", sans-serif;
-  --serif-font: "Playfair Display", Georgia, serif;
+  --body-font: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif-font: var(--font-serif), Georgia, serif;
   --normal-font-size: 1rem;
   --small-font-size: 0.813rem;
   --font-medium: 500;

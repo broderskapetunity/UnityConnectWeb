@@ -1,6 +1,16 @@
+import { Inter, Playfair_Display } from "next/font/google";
 import "@styles/globals.css";
-import RootLayoutClient from "@components/RootLayoutClient";
-import { JsonLd, ROOT_JSON_LD, SITE_URL, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
+import { JsonLd, ROOT_JSON_LD, SITE_URL, BASE_OPEN_GRAPH, BASE_TWITTER } from "@lib/seo";
+
+// Selvhostet via next/font: ingen ekstra forespørsel til Google og ingen
+// tekst som hopper når fonten lastes.
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const serif = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-serif",
+});
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -44,13 +54,14 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#04060e",
 };
 
 const RootLayout = ({ children }) => (
-  <html lang="nb-NO">
+  <html lang="nb-NO" className={`${inter.variable} ${serif.variable}`}>
     <body>
       <JsonLd data={ROOT_JSON_LD} />
-      <RootLayoutClient>{children}</RootLayoutClient>
+      {children}
     </body>
   </html>
 );
