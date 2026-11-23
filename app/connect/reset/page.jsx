@@ -13,10 +13,32 @@ const ResetPassword = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [ready, setReady] = useState(false);
+  const [linkError, setLinkError] = useState("");
   const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
+
+    // Nye e-poster lenker hit med ?token_hash=…&type=recovery. Tokenet
+    // verifiseres her i nettleseren, så lenken virker uansett hvilken enhet
+    // e-posten åpnes på, og e-postskannere som «klikker» lenker uten å kjøre
+    // JavaScript bruker den ikke opp.
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    if (tokenHash && params.get("type") === "recovery") {
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ error }) => {
+        if (cancelled) return;
+        if (error) {
+          setLinkError(
+            "Lenken er utløpt eller allerede brukt. Be om en ny med «Glemt passord?» på innloggingssiden."
+          );
+        } else {
+          setReady(true);
+        }
+        // Ikke la tokenet bli liggende i adresselinjen/historikken.
+        window.history.replaceState(null, "", window.location.pathname);
+      });
+    }
 
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
@@ -123,10 +145,11 @@ const ResetPassword = () => {
             />
           </div>
 
-          {!ready && (
+          {linkError && <p className="auth-message error">{linkError}</p>}
+          {!ready && !linkError && (
             <p className="auth-message">
-              Venter på gyldig tilbakestillingslenke. Hvis ingenting skjer,
-              kan du prøve å åpne lenken fra e-posten på nytt.
+              Sjekker lenken … Hvis ingenting skjer, åpne lenken fra e-posten
+              på nytt eller be om en ny.
             </p>
           )}
 
