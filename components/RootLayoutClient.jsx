@@ -7,11 +7,14 @@ const RootLayoutClient = ({ children }) => {
   const pathname = usePathname();
   const isConnect = pathname.startsWith('/connect');
 
+  // /connect har sin egen layout med nav, <main> og footer.
+  if (isConnect) return children;
+
   return (
     <>
-      {!isConnect && <MainNav />}
-      <main className={isConnect ? '' : 'home-app'}>{children}</main>
-      {!isConnect && <SiteFooter />}
+      <MainNav />
+      <main className="home-app">{children}</main>
+      <SiteFooter />
     </>
   );
 };

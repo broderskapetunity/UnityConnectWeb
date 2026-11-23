@@ -1,6 +1,10 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 
-export async function GET() {
+export async function GET(request) {
+  const { error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     const supabase = getSupabaseAdmin();
 

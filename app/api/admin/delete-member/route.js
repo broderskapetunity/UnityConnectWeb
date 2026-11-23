@@ -1,8 +1,12 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
 export async function DELETE(request) {
+  const { ctx, error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     let payload = {};
     try {
@@ -16,6 +20,13 @@ export async function DELETE(request) {
     if (!memberId) {
       return new Response(
         JSON.stringify({ error: "Mangler medlems-ID." }),
+        { status: 400 }
+      );
+    }
+
+    if (ctx.member?.id === memberId) {
+      return new Response(
+        JSON.stringify({ error: "Du kan ikke slette din egen bruker herfra." }),
         { status: 400 }
       );
     }

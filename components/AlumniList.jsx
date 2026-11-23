@@ -9,7 +9,7 @@ const AlumniList = ({ members = [] }) => {
     <>
       <div className="members-container" role="list" aria-label="Alumni i Broderskapet Unity">
         {displayedMembers.map((m) => {
-          const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          const birthYear = m.birthYear;
           const socialLink = m.instagram || m.facebook;
           const socialLabel = m.instagram ? "Instagram" : "Facebook";
           const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";

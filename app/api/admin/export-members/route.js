@@ -1,3 +1,4 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 
 const BASE_COLUMNS = [
@@ -81,7 +82,10 @@ const buildCsv = (members) => {
   return [header, ...rows].join("\n");
 };
 
-export async function GET() {
+export async function GET(request) {
+  const { error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase.from("members").select("*");

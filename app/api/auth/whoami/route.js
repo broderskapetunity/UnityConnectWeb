@@ -1,60 +1,21 @@
-import { getSupabaseAdmin } from "@utils/supabaseAdmin";
-
-const SUPER_ADMIN_EMAIL = "vetle0202@hotmail.no";
+import { getAuthContext, json } from "@utils/serverAuth";
 
 /**
- * Returnerer informasjon om innlogget bruker:
- *   { authUser: { id, email }, member: {...}, isAdmin: bool }
- *
- * Klienten sender Supabase access-token i Authorization-header.
+ * Returnerer { authUser, member, isAdmin } for innlogget bruker.
+ * Klienten sender Supabase access-token i Authorization-headeren.
  */
 export async function GET(request) {
   try {
-    const authHeader = request.headers.get("authorization") || "";
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const ctx = await getAuthContext(request);
+    if (!ctx) return json({ error: "Ugyldig eller manglende tilgangstoken." }, 401);
 
-    if (!token) {
-      return new Response(
-        JSON.stringify({ error: "Mangler tilgangstoken." }),
-        { status: 401 }
-      );
-    }
-
-    const supabase = getSupabaseAdmin();
-    const { data: userData, error } = await supabase.auth.getUser(token);
-    if (error || !userData?.user) {
-      return new Response(
-        JSON.stringify({ error: "Ugyldig tilgangstoken." }),
-        { status: 401 }
-      );
-    }
-
-    const email = (userData.user.email || "").toLowerCase();
-
-    const { data: member } = await supabase
-      .from("members")
-      .select(
-        'id, "firstName", "lastName", mail, "boardRole", status, "isAdmin", "profilePicture"'
-      )
-      .eq("mail", email)
-      .maybeSingle();
-
-    const isAdmin =
-      email === SUPER_ADMIN_EMAIL || member?.isAdmin === true;
-
-    return new Response(
-      JSON.stringify({
-        authUser: { id: userData.user.id, email: userData.user.email },
-        member: member || null,
-        isAdmin,
-      }),
-      { status: 200 }
-    );
+    return json({
+      authUser: { id: ctx.user.id, email: ctx.user.email },
+      member: ctx.member,
+      isAdmin: ctx.isAdmin,
+    });
   } catch (error) {
     console.error("Feil i whoami:", error.message);
-    return new Response(
-      JSON.stringify({ error: "Uventet feil." }),
-      { status: 500 }
-    );
+    return json({ error: "Uventet feil." }, 500);
   }
 }

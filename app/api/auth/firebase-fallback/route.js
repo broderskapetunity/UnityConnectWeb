@@ -94,6 +94,15 @@ export async function POST(request) {
       );
     }
 
+    // Bare brukere som fortsatt venter på migrering. Ellers kunne et gammelt
+    // Firebase-passord overskrevet et passord brukeren har byttet til senere.
+    if (supabaseUser.user_metadata?.needs_firebase_fallback !== true) {
+      return new Response(
+        JSON.stringify({ error: "Feil e-post eller passord." }),
+        { status: 401 }
+      );
+    }
+
     // 3. Sett passord i Supabase + fjern fallback-flagget
     const { error: updateError } = await supabase.auth.admin.updateUserById(
       supabaseUser.id,

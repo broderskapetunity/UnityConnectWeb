@@ -1,3 +1,4 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { getCachedSiteContent, revalidateSiteContent } from "@utils/cache";
@@ -12,6 +13,9 @@ const PAGE_TO_PATH = {
 
 // GET - Hent innhold for en bestemt side
 export async function GET(request) {
+  const { error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     const { searchParams } = new URL(request.url);
     const page = searchParams.get("page");
@@ -35,13 +39,16 @@ export async function GET(request) {
 
 // POST - Oppdater innhold for en bestemt side
 export async function POST(request) {
+  const { error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     const body = await request.json();
     const { page, ...content } = body;
 
-    if (!page) {
+    if (!page || !Object.hasOwn(PAGE_TO_PATH, page)) {
       return new Response(
-        JSON.stringify({ error: "Mangler 'page' felt" }),
+        JSON.stringify({ error: "Ukjent side." }),
         { status: 400 }
       );
     }

@@ -1,8 +1,12 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
 
 export async function POST(req) {
+  const { error: authError } = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const { firstName, lastName, email, admissionDate } = await req.json();
 

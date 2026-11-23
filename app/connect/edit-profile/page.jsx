@@ -3,9 +3,8 @@
 import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { useAuth } from "@utils/useAuth";
-
-export const dynamic = "force-dynamic";
+import { useAuth, authFetch } from "@utils/useAuth";
+import { imageFileToDataUrl } from "@utils/image";
 
 const SOCIAL_FIELDS = [
   { icon: "/assets/icons/linkedIn.svg", field: "linkedIn", placeholder: "Lenke til LinkedIn" },
@@ -82,7 +81,9 @@ const EditProfilePage = () => {
   const searchParams = useSearchParams();
   const paramId = searchParams.get("id");
 
-  const { user, member, isAdmin, loading: authLoading } = useAuth();
+  const { user, member, isAdmin, loading: authLoading, refresh } = useAuth();
+  const authUserId = user?.id;
+  const ownMemberId = member?.id;
 
   const [userId, setUserId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -106,15 +107,15 @@ const EditProfilePage = () => {
 
   useEffect(() => {
     const loadMember = async () => {
-      if (authLoading || !user) return;
+      if (authLoading || !authUserId) return;
 
       try {
         let editingId = null;
 
         if (paramId && isAdmin) {
           editingId = paramId;
-        } else if (member?.id) {
-          editingId = member.id;
+        } else if (ownMemberId) {
+          editingId = ownMemberId;
         } else {
           setErrorMessage(
             "Vi fant ingen medlemsprofil knyttet til e-posten din. Ta kontakt med en admin."
@@ -123,7 +124,7 @@ const EditProfilePage = () => {
           return;
         }
 
-        const resp = await fetch(`/api/profile?id=${editingId}`);
+        const resp = await authFetch(`/api/profile?id=${editingId}`);
         const json = await resp.json();
         if (!resp.ok) {
           setErrorMessage(json.error || "Kunne ikke hente medlemmet.");
@@ -165,7 +166,9 @@ const EditProfilePage = () => {
       }
     };
     loadMember();
-  }, [authLoading, user, member, paramId, isAdmin]);
+    // Avhenger bare av ID-er, ikke objekter – ellers ble skjemaet lastet på
+    // nytt (og ulagrede endringer borte) hver gang innloggingen ble fornyet.
+  }, [authLoading, authUserId, ownMemberId, paramId, isAdmin]);
 
   useEffect(() => {
     if (profileData.mail && profileData.mail.trim() !== "") {
@@ -181,17 +184,23 @@ const EditProfilePage = () => {
     setProfileData((prev) => ({ ...prev, [field]: !prev[field] }));
   }, []);
 
-  const handleAddToList = useCallback((key, e) => {
-    if (e.key === "Enter" && e.target.value.trim() !== "") {
-      e.preventDefault();
-      const newValue = e.target.value.trim();
-      setProfileData((prev) => ({
-        ...prev,
-        [key]: [...(prev[key] || []), newValue],
-      }));
-      e.target.value = "";
-    }
+  const addToList = useCallback((key, input) => {
+    const newValue = input.value.trim();
+    input.value = "";
+    if (!newValue) return;
+    setProfileData((prev) => {
+      const list = prev[key] || [];
+      if (list.some((v) => v.toLowerCase() === newValue.toLowerCase())) return prev;
+      return { ...prev, [key]: [...list, newValue] };
+    });
   }, []);
+
+  const handleAddToList = useCallback((key, e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addToList(key, e.target);
+    }
+  }, [addToList]);
 
   const handleRemoveFromList = useCallback((key, index) => {
     setProfileData((prev) => ({
@@ -200,12 +209,20 @@ const EditProfilePage = () => {
     }));
   }, []);
 
-  const handleImageSelection = useCallback((e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => setSelectedImage(reader.result);
-      reader.readAsDataURL(file);
+  const handleImageSelection = useCallback(async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setSaveMessage({ type: "error", text: "Velg en bildefil (JPG eller PNG)." });
+      return;
+    }
+    try {
+      // Skaleres ned i nettleseren, så store mobilbilder ikke stopper på
+      // størrelsesgrensen for opplasting.
+      setSelectedImage(await imageFileToDataUrl(file, 800));
+    } catch {
+      setSaveMessage({ type: "error", text: "Kunne ikke lese bildet. Prøv et annet." });
     }
   }, []);
 
@@ -233,7 +250,7 @@ const EditProfilePage = () => {
       newMail.trim().toLowerCase() !== originalMail.toLowerCase();
 
     try {
-      const profileResponse = await fetch("/api/edit-profile", {
+      const profileResponse = await authFetch("/api/edit-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -255,7 +272,8 @@ const EditProfilePage = () => {
         throw new Error(errorMsg);
       }
 
-      setSaveMessage({ type: "success", text: "Profilen er lagret!" });
+      setSaveMessage({ type: "success", text: "Profilen er lagret." });
+      if (!paramId) refresh();
 
       if (emailChanged) {
         setOriginalMail(newMail.trim().toLowerCase());
@@ -292,7 +310,7 @@ const EditProfilePage = () => {
     setDeletingMember(true);
     setDeleteError("");
     try {
-      const response = await fetch("/api/admin/delete-member", {
+      const response = await authFetch("/api/admin/delete-member", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ memberId: userId, email: memberEmail }),
@@ -425,13 +443,28 @@ const EditProfilePage = () => {
             ) : (
               <div className="edit-field">
                 <label htmlFor="mail-readonly">E-post</label>
-                <input
-                  id="mail-readonly"
-                  type="email"
-                  value={profileData.mail || ""}
-                  className="edit-input"
-                  readOnly
-                />
+                <div className="edit-row">
+                  <input
+                    id="mail-readonly"
+                    type="email"
+                    value={profileData.mail || ""}
+                    className="edit-input"
+                    readOnly
+                  />
+                  <button
+                    type="button"
+                    className={`edit-toggle ${profileData.mail_hide ? "" : "active"}`}
+                    aria-pressed={!profileData.mail_hide}
+                    title={
+                      profileData.mail_hide
+                        ? "Bare du og styret ser e-posten"
+                        : "Synlig for andre medlemmer"
+                    }
+                    onClick={() => toggleHideField("mail_hide")}
+                  >
+                    {profileData.mail_hide ? "Skjult" : "Synlig"}
+                  </button>
+                </div>
                 <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 4 }}>
                   Ta kontakt med en admin for å endre e-postadressen.
                 </p>
@@ -451,13 +484,18 @@ const EditProfilePage = () => {
                     value={profileData[field.key] || ""}
                     onChange={(e) => setField(field.key, e.target.value)}
                     className="edit-input"
-                    disabled={profileData[field.hideKey]}
                   />
                   <button
                     type="button"
                     className={`edit-toggle ${
                       profileData[field.hideKey] ? "" : "active"
                     }`}
+                    aria-pressed={!profileData[field.hideKey]}
+                    title={
+                      profileData[field.hideKey]
+                        ? "Bare du og styret ser dette"
+                        : "Synlig for andre medlemmer"
+                    }
                     onClick={() => toggleHideField(field.hideKey)}
                   >
                     {profileData[field.hideKey] ? "Skjult" : "Synlig"}
@@ -571,6 +609,9 @@ const EditProfilePage = () => {
                           type="text"
                           placeholder={`Legg til ${field.label.toLowerCase()} og trykk Enter`}
                           onKeyDown={(e) => handleAddToList(field.key, e)}
+                          // Tekst som er skrevet inn uten Enter skal ikke forsvinne
+                          onBlur={(e) => addToList(field.key, e.target)}
+                          enterKeyHint="done"
                           className="edit-input"
                         />
                       </div>

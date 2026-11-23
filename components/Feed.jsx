@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useAuth } from "@utils/useAuth";
+import { useAuth, authFetch } from "@utils/useAuth";
 import { useRefetchOnFocus } from "@utils/useRefetchOnFocus";
 import MemberCardList from "@components/MemberCardList";
 
@@ -20,7 +20,7 @@ const Feed = () => {
     const seq = ++fetchSeqRef.current;
     if (!silent) setLoading(true);
     try {
-      const response = await fetch(`/api/membercards?search=${encodeURIComponent(queryStr)}`);
+      const response = await authFetch(`/api/membercards?search=${encodeURIComponent(queryStr)}`);
       if (!response.ok) throw new Error("Kunne ikke hente medlemmer.");
       const result = await response.json();
       if (seq === fetchSeqRef.current) setFilteredMembers(result.members || []);

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import AdminContentEditor from "@components/AdminContentEditor";
-import { useAuth } from "@utils/useAuth";
+import { useAuth, authFetch } from "@utils/useAuth";
 import { useRefetchOnFocus } from "@utils/useRefetchOnFocus";
 
 function parseAdmissionDate(admissionDate) {
@@ -87,7 +87,7 @@ const AdminPage = () => {
     const seq = ++fetchSeqRef.current;
     if (!silent) setLoading(true);
     try {
-      const res = await fetch("/api/membercards?search=");
+      const res = await authFetch("/api/membercards?search=");
       if (!res.ok) throw new Error("Kunne ikke hente medlemmer");
       const json = await res.json();
       const data = json.members || [];
@@ -104,7 +104,7 @@ const AdminPage = () => {
 
   const toggleAdmin = async (memberId, value) => {
     try {
-      const res = await fetch("/api/edit-profile", {
+      const res = await authFetch("/api/edit-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: memberId, isAdmin: value, editedBySelf: false }),
@@ -130,7 +130,7 @@ const AdminPage = () => {
     setAddingMember(true);
     setAddError("");
     try {
-      const res = await fetch("/api/admin/add-member", {
+      const res = await authFetch("/api/admin/add-member", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -181,7 +181,7 @@ const AdminPage = () => {
   const fetchStats = async () => {
     setStatsLoading(true);
     try {
-      const res = await fetch("/api/admin/member-stats");
+      const res = await authFetch("/api/admin/member-stats");
       if (res.ok) {
         const data = await res.json();
         setStatsData(data.members);
@@ -261,7 +261,7 @@ const AdminPage = () => {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const res = await fetch("/api/admin/export-members");
+      const res = await authFetch("/api/admin/export-members");
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Kunne ikke hente eksportfil.");

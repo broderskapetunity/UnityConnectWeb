@@ -1,7 +1,7 @@
-import "@styles/globals.css";
 import "@styles/connect.css";
 import Nav from "@components/Nav";
 import Footer from "@components/Footer";
+import { AuthProvider } from "@utils/useAuth";
 import { Suspense } from "react";
 
 export const metadata = {
@@ -11,7 +11,7 @@ export const metadata = {
 };
 
 const ConnectLayout = ({ children }) => (
-  <>
+  <AuthProvider>
     <Nav />
     <main className="connect-shell">
       <div className="connect-container">
@@ -19,7 +19,7 @@ const ConnectLayout = ({ children }) => (
       </div>
     </main>
     <Footer />
-  </>
+  </AuthProvider>
 );
 
 export default ConnectLayout;

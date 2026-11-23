@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useAuth } from "@utils/useAuth";
+import { useAuth, authFetch } from "@utils/useAuth";
+import { safeUrl } from "@utils/memberView";
 
 const InfoRow = ({ label, value, hide }) => {
   if (hide || !value) return null;
@@ -36,10 +37,11 @@ const Profile = ({ id }) => {
   const isUserLoggedIn = !!user;
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [isOwnProfile, setIsOwnProfile] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await fetch(`/api/profile?id=${id}`);
+      const response = await authFetch(`/api/profile?id=${id}`);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Kunne ikke hente profilen. Prøv å laste siden på nytt.");
       if (result.error) throw new Error(result.error);
@@ -51,6 +53,7 @@ const Profile = ({ id }) => {
           ? value.split(",").map((item) => item.trim()).filter(Boolean)
           : [];
 
+      setIsOwnProfile(!!result.isOwner);
       setData({
         ...result.member,
         workplace: processData(result.member.workplace),
@@ -116,7 +119,9 @@ const Profile = ({ id }) => {
     { url: instagram, icon: "/assets/icons/instagram.svg", label: "Instagram" },
     { url: facebook, icon: "/assets/icons/facebook.svg", label: "Facebook" },
     { url: x, icon: "/assets/icons/x.svg", label: "X" },
-  ].filter((s) => s.url);
+  ]
+    .map((s) => ({ ...s, url: safeUrl(s.url) }))
+    .filter((s) => s.url);
 
   const locationParts = [];
   if (!address_hide && address) locationParts.push(address);
@@ -125,8 +130,6 @@ const Profile = ({ id }) => {
   if (!city_hide && city) cityLine.push(city);
   if (cityLine.length) locationParts.push(cityLine.join(" "));
   const locationText = locationParts.join(", ");
-
-  const isOwnProfile = user?.email === mail;
 
   return (
     <div className="profile-shell">

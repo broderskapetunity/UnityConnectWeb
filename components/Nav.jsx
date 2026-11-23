@@ -8,7 +8,7 @@ import { supabase } from "@utils/supabase";
 import { useAuth } from "@utils/useAuth";
 
 const Nav = () => {
-  const { user, isAdmin } = useAuth();
+  const { user, member, isAdmin } = useAuth();
   const isUserLoggedIn = !!user;
   const [menuOpen, setMenuOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -82,11 +82,12 @@ const Nav = () => {
             onClick={() => setMenuOpen((o) => !o)}
           >
             <Image
-              src="/assets/icons/account.png"
+              src={member?.profilePicture || "/assets/icons/account.png"}
               alt=""
               aria-hidden="true"
               width={38}
               height={38}
+              style={{ borderRadius: "50%", objectFit: "cover" }}
             />
           </button>
 

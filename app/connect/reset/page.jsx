@@ -50,8 +50,8 @@ const ResetPassword = () => {
       return;
     }
 
-    if (password.length < 6) {
-      setErrorMessage("Passordet må ha minst 6 tegn.");
+    if (password.length < 8) {
+      setErrorMessage("Passordet må ha minst 8 tegn.");
       return;
     }
 
@@ -99,7 +99,7 @@ const ResetPassword = () => {
               id="password"
               type="password"
               className="auth-input"
-              placeholder="Minst 6 tegn"
+              placeholder="Minst 8 tegn"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"

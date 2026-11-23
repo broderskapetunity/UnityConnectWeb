@@ -1,3 +1,4 @@
+import { requireAdmin } from "@utils/serverAuth";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import sharp from "sharp";
 
@@ -24,6 +25,9 @@ const PRESETS = {
  *             sletting når bildet byttes)
  */
 export async function POST(request) {
+  const { error: authError } = await requireAdmin(request);
+  if (authError) return authError;
+
   try {
     const { dataUrl, filename, preset, previousPath } = await request.json();
 
@@ -90,7 +94,12 @@ export async function POST(request) {
     } = supabase.storage.from(BUCKET).getPublicUrl(path);
 
     // Slett forrige bilde for å unngå at bucketet vokser i det uendelige
-    if (previousPath && previousPath !== path) {
+    // Bare filnavn vi selv har laget (ingen mapper eller «..»).
+    if (
+      typeof previousPath === "string" &&
+      /^\d+-[A-Za-z0-9_-]+\.jpg$/.test(previousPath) &&
+      previousPath !== path
+    ) {
       try {
         await supabase.storage.from(BUCKET).remove([previousPath]);
       } catch (err) {

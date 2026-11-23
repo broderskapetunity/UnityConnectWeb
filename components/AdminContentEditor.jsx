@@ -1,4 +1,5 @@
 "use client";
+import { authFetch } from "@utils/useAuth";
 import { useState, useEffect, useRef } from "react";
 
 const DEFAULTS = {
@@ -133,7 +134,7 @@ const ImageField = ({ field, value, previousPath, onChange }) => {
       // serverless-grensen på Vercel (~4.5 MB).
       const dataUrl = await readAndMaybeResize(file);
 
-      const resp = await fetch("/api/admin/upload-image", {
+      const resp = await authFetch("/api/admin/upload-image", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -414,7 +415,7 @@ const AdminContentEditor = () => {
       setLoading(true);
       setMessage("");
       try {
-        const res = await fetch(`/api/admin/site-content?page=${activePage}`);
+        const res = await authFetch(`/api/admin/site-content?page=${activePage}`);
         const json = await res.json();
         const defaults = DEFAULTS[activePage] || {};
         const saved = json.data || {};
@@ -445,7 +446,7 @@ const AdminContentEditor = () => {
     setSaving(true);
     setMessage("");
     try {
-      const res = await fetch("/api/admin/site-content", {
+      const res = await authFetch("/api/admin/site-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: activePage, ...formData }),

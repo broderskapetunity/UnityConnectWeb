@@ -1,7 +1,48 @@
 import { revalidatePath } from "next/cache";
+import sharp from "sharp";
 import { getSupabaseAdmin } from "@utils/supabaseAdmin";
 import { revalidateMembers } from "@utils/cache";
-import sharp from "sharp";
+import { requireMember, json } from "@utils/serverAuth";
+import { safeUrl, toList } from "@utils/memberView";
+
+// Felt medlemmet selv kan endre.
+const SELF_TEXT_FIELDS = [
+  "firstName",
+  "lastName",
+  "hometown",
+  "birthDate",
+  "address",
+  "postalCode",
+  "city",
+  "number",
+  "alternativeMail",
+  "study",
+  "exchange",
+  "graduation",
+  "samfunnet",
+];
+const SELF_BOOL_FIELDS = [
+  "address_hide",
+  "postalCode_hide",
+  "city_hide",
+  "number_hide",
+  "mail_hide",
+  "alternativeMail_hide",
+];
+const URL_FIELDS = ["x", "instagram", "facebook", "linkedIn"];
+const LIST_FIELDS = ["workplace", "earlierWorkplace", "position", "earlierPositions", "properties"];
+
+// Felt bare admin kan endre.
+const BOARD_ROLES = ["", "President", "HR", "Økonomiansvarlig", "Arrangementansvarlig", "Markedsføringsansvarlig"];
+const STATUSES = ["Medlem", "Alumni", "Ekskludert"];
+
+const MAX_TEXT = 300;
+const MAX_LIST_ITEMS = 40;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+const cleanText = (v) => String(v ?? "").trim().slice(0, MAX_TEXT);
+const cleanList = (v) =>
+  [...new Set(toList(v).map((item) => item.slice(0, 120)))].slice(0, MAX_LIST_ITEMS);
 
 function revalidateMemberRelatedPaths(memberId) {
   revalidateMembers();
@@ -11,188 +52,120 @@ function revalidateMemberRelatedPaths(memberId) {
   if (memberId) revalidatePath(`/connect/profile/${memberId}`);
 }
 
-const PROFILE_FIELDS = [
-  "firstName",
-  "lastName",
-  "hometown",
-  "birthDate",
-  "admissionDate",
-  "status",
-  "address",
-  "address_hide",
-  "postalCode",
-  "postalCode_hide",
-  "city",
-  "city_hide",
-  "number",
-  "number_hide",
-  "mail",
-  "mail_hide",
-  "alternativeMail",
-  "alternativeMail_hide",
-  "accountNumber",
-  "study",
-  "exchange",
-  "graduation",
-  "samfunnet",
-  "x",
-  "instagram",
-  "facebook",
-  "linkedIn",
-  "boardRole",
-];
-
-const ARRAY_FIELDS = [
-  "workplace",
-  "earlierWorkplace",
-  "position",
-  "earlierPositions",
-  "properties",
-];
-
-const parseList = (value) => {
-  if (Array.isArray(value)) return value;
-  if (typeof value === "string" && value.trim() !== "") {
-    return value.split(",").map((item) => item.trim()).filter(Boolean);
-  }
-  return [];
-};
+async function processImage(dataUrl) {
+  const base64 = dataUrl.replace(/^data:image\/[^;]+;base64,/, "");
+  const buffer = Buffer.from(base64, "base64");
+  if (buffer.length > MAX_IMAGE_BYTES) throw new Error("Bildet er for stort.");
+  const out = await sharp(buffer)
+    .rotate()
+    .resize(400, 400, { fit: "cover" })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  return `data:image/jpeg;base64,${out.toString("base64")}`;
+}
 
 export async function POST(request) {
+  const { ctx, error } = await requireMember(request);
+  if (error) return error;
+
   try {
     const body = await request.json();
-    const { userId, newMail, profilePicture, editedBySelf, isAdmin } = body;
+    const userId = body.userId || ctx.member?.id;
+    if (!userId) return json({ error: "Fant ingen medlemsprofil å oppdatere." }, 400);
 
-    if (!userId) {
-      return new Response(
-        JSON.stringify({ error: "Bruker-ID mangler." }),
-        { status: 400 }
-      );
-    }
-
-    if (
-      body.admissionDate &&
-      !/^[0-9]{4}[HV]$/.test(String(body.admissionDate).trim())
-    ) {
-      return new Response(
-        JSON.stringify({ error: "Opptak må være på formatet ÅÅÅÅH eller ÅÅÅÅV" }),
-        { status: 400 }
-      );
+    const isSelf = ctx.member?.id === userId;
+    if (!isSelf && !ctx.isAdmin) {
+      return json({ error: "Du kan bare endre din egen profil." }, 403);
     }
 
     const supabase = getSupabaseAdmin();
-
     const { data: existing, error: fetchError } = await supabase
       .from("members")
-      .select("*")
+      .select('id, mail, user_id, "admissionDate", "isAdmin"')
       .eq("id", userId)
       .maybeSingle();
 
     if (fetchError) {
       console.error("Feil ved oppslag av medlem:", fetchError);
-      return new Response(
-        JSON.stringify({ error: "Kunne ikke hente medlem." }),
-        { status: 500 }
-      );
+      return json({ error: "Kunne ikke hente medlem." }, 500);
     }
-    if (!existing) {
-      return new Response(
-        JSON.stringify({ error: "Medlem finnes ikke." }),
-        { status: 404 }
-      );
-    }
+    if (!existing) return json({ error: "Medlem finnes ikke." }, 404);
 
-    const currentMail = (existing.mail || "").trim().toLowerCase();
-    const normalizedNewMail = newMail ? newMail.trim().toLowerCase() : "";
-    const emailChanged =
-      normalizedNewMail && normalizedNewMail !== currentMail;
+    const update = {};
+    for (const f of SELF_TEXT_FIELDS) if (body[f] !== undefined) update[f] = cleanText(body[f]);
+    for (const f of SELF_BOOL_FIELDS) if (body[f] !== undefined) update[f] = body[f] === true;
+    for (const f of URL_FIELDS) if (body[f] !== undefined) update[f] = safeUrl(body[f]);
+    for (const f of LIST_FIELDS) if (body[f] !== undefined) update[f] = cleanList(body[f]);
 
-    // Håndter e-post-endring (admin-flyt)
-    if (emailChanged) {
-      // Sjekk at ny e-post ikke allerede er brukt
-      const { data: clash } = await supabase
-        .from("members")
-        .select("id")
-        .eq("mail", normalizedNewMail)
-        .maybeSingle();
-      if (clash && clash.id !== userId) {
-        return new Response(
-          JSON.stringify({
-            error: "E-postadressen er allerede i bruk av et annet medlem.",
-          }),
-          { status: 400 }
-        );
-      }
-
-      // Oppdater e-post i Supabase Auth (hvis brukeren har en konto)
-      if (existing.user_id) {
-        const { error: authError } = await supabase.auth.admin.updateUserById(
-          existing.user_id,
-          { email: normalizedNewMail }
-        );
-        if (authError) {
-          console.error("Feil ved oppdatering av Auth-e-post:", authError);
-          return new Response(
-            JSON.stringify({
-              error: "Kunne ikke oppdatere e-post i autentiseringssystemet.",
-            }),
-            { status: 500 }
-          );
-        }
-      }
-
-      // Oppdater whitelist
-      await supabase
-        .from("whitelist")
-        .delete()
-        .eq("email", currentMail);
-      await supabase
-        .from("whitelist")
-        .upsert({ email: normalizedNewMail }, { onConflict: "email" });
-    }
-
-    // Bildebehandling
-    let processedImageBase64 = null;
-    if (profilePicture && profilePicture.startsWith("data:image")) {
+    if (typeof body.profilePicture === "string" && body.profilePicture.startsWith("data:image")) {
       try {
-        const imageBuffer = Buffer.from(
-          profilePicture.replace(/^data:image\/[^;]+;base64,/, ""),
-          "base64"
-        );
-        const processedImage = await sharp(imageBuffer)
-          .resize(300, 300, { fit: "cover" })
-          .jpeg()
-          .toBuffer();
-        processedImageBase64 = `data:image/jpeg;base64,${processedImage.toString("base64")}`;
+        update.profilePicture = await processImage(body.profilePicture);
       } catch (imageError) {
         console.error("Feil ved bildebehandling:", imageError.message);
-        return new Response(
-          JSON.stringify({ error: "Feil ved bildebehandling." }),
-          { status: 400 }
-        );
+        return json({ error: "Kunne ikke lese bildet. Prøv et annet bilde (JPG eller PNG)." }, 400);
       }
     }
 
-    // Bygg update-objekt
-    const update = {};
-    for (const field of PROFILE_FIELDS) {
-      if (body[field] !== undefined) {
-        update[field] = body[field];
+    // ---- Admin-felt ----
+    let newMail = "";
+    if (ctx.isAdmin) {
+      if (body.status !== undefined) {
+        if (!STATUSES.includes(body.status)) return json({ error: "Ugyldig status." }, 400);
+        update.status = body.status;
+      }
+      if (body.boardRole !== undefined) {
+        if (!BOARD_ROLES.includes(body.boardRole)) return json({ error: "Ugyldig styrerolle." }, 400);
+        update.boardRole = body.boardRole;
+      }
+      if (body.admissionDate !== undefined) {
+        const admission = String(body.admissionDate).trim().toUpperCase();
+        if (admission && admission !== existing.admissionDate && !/^\d{4}[HV]$/.test(admission)) {
+          return json({ error: "Opptak må skrives som ÅÅÅÅH eller ÅÅÅÅV, f.eks. 2025H." }, 400);
+        }
+        update.admissionDate = admission;
+      }
+      if (typeof body.isAdmin === "boolean" && body.isAdmin !== !!existing.isAdmin) {
+        if (isSelf && body.isAdmin === false) {
+          return json({ error: "Du kan ikke fjerne din egen admin-tilgang." }, 400);
+        }
+        update.isAdmin = body.isAdmin;
+      }
+      if (typeof body.newMail === "string") {
+        const candidate = body.newMail.trim().toLowerCase();
+        if (candidate && candidate !== (existing.mail || "").toLowerCase()) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate)) {
+            return json({ error: "Ugyldig e-postadresse." }, 400);
+          }
+          newMail = candidate;
+        }
       }
     }
-    for (const field of ARRAY_FIELDS) {
-      if (body[field] !== undefined) {
-        update[field] = parseList(body[field]);
+
+    // ---- E-postbytte (kun admin) ----
+    if (newMail) {
+      const currentMail = (existing.mail || "").toLowerCase();
+      const { data: clash } = await supabase.from("members").select("id").eq("mail", newMail).maybeSingle();
+      if (clash && clash.id !== userId) {
+        return json({ error: "E-postadressen er allerede i bruk av et annet medlem." }, 400);
       }
+      if (existing.user_id) {
+        const { error: authError } = await supabase.auth.admin.updateUserById(existing.user_id, {
+          email: newMail,
+          email_confirm: true,
+        });
+        if (authError) {
+          console.error("Feil ved oppdatering av Auth-e-post:", authError);
+          return json({ error: "Kunne ikke oppdatere e-post i innloggingssystemet." }, 500);
+        }
+      }
+      await supabase.from("whitelist").delete().eq("email", currentMail);
+      await supabase.from("whitelist").upsert({ email: newMail }, { onConflict: "email" });
+      update.mail = newMail;
     }
 
-    if (emailChanged) update.mail = normalizedNewMail;
-    if (processedImageBase64) update.profilePicture = processedImageBase64;
-    if (typeof isAdmin === "boolean") update.isAdmin = isAdmin;
+    update.updatedBy = isSelf ? "self" : "admin";
 
-    update.updatedBy = editedBySelf ? "self" : "admin";
-
-    // Hvis ny boardRole settes, fjern den fra alle andre medlemmer
+    // Hver styrerolle kan bare ha én innehaver.
     if (update.boardRole) {
       await supabase
         .from("members")
@@ -201,30 +174,16 @@ export async function POST(request) {
         .neq("id", userId);
     }
 
-    const { error: updateError } = await supabase
-      .from("members")
-      .update(update)
-      .eq("id", userId);
-
+    const { error: updateError } = await supabase.from("members").update(update).eq("id", userId);
     if (updateError) {
       console.error("Feil ved oppdatering av medlem:", updateError);
-      return new Response(
-        JSON.stringify({ error: updateError.message }),
-        { status: 500 }
-      );
+      return json({ error: "Kunne ikke lagre profilen. Prøv igjen." }, 500);
     }
 
     revalidateMemberRelatedPaths(userId);
-
-    return new Response(
-      JSON.stringify({ message: "Profil oppdatert." }),
-      { status: 200 }
-    );
-  } catch (error) {
-    console.error("Feil ved oppdatering:", error.message);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500 }
-    );
+    return json({ message: "Profil oppdatert." });
+  } catch (err) {
+    console.error("Feil ved oppdatering:", err);
+    return json({ error: "Kunne ikke lagre profilen. Prøv igjen." }, 500);
   }
 }

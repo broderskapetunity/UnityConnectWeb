@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@utils/supabase";
+
+const MIN_PASSWORD = 8;
 
 const SignUp = () => {
   const [email, setEmail] = useState("");
@@ -13,89 +15,49 @@ const SignUp = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [whitelistedEmails, setWhitelistedEmails] = useState([]);
   const router = useRouter();
-
-  useEffect(() => {
-    fetch("/api/whitelist")
-      .then((res) => res.json())
-      .then((data) => setWhitelistedEmails(data.emails || []))
-      .catch((err) => console.error("Failed to fetch whitelist:", err));
-  }, []);
 
   const handleSignUp = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setErrorMessage("");
     setSuccessMessage("");
 
     if (password !== confirmPassword) {
       setErrorMessage("Passordene er ikke like.");
-      setLoading(false);
+      return;
+    }
+    if (password.length < MIN_PASSWORD) {
+      setErrorMessage(`Passordet må ha minst ${MIN_PASSWORD} tegn.`);
       return;
     }
 
-    if (password.length < 6) {
-      setErrorMessage("Passordet må ha minst 6 tegn.");
-      setLoading(false);
-      return;
-    }
-
+    setLoading(true);
     const normalizedEmail = email.trim().toLowerCase();
 
-    if (!whitelistedEmails.includes(normalizedEmail)) {
-      setErrorMessage(
-        "E-postadressen din er ikke godkjent for registrering. Ta kontakt med styret hvis du mener dette er feil."
-      );
-      setLoading(false);
-      return;
-    }
-
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: normalizedEmail,
-        password,
+      const resp = await fetch("/api/auth/sign-up", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: normalizedEmail, password }),
       });
-
-      if (error) {
-        const lower = error.message.toLowerCase();
-        let msg = error.message;
-        if (lower.includes("registered")) {
-          msg = "Denne e-posten er allerede registrert. Prøv å logge inn.";
-        } else if (lower.includes("password")) {
-          msg = "Passordet er for svakt. Bruk minst 6 tegn.";
-        } else if (lower.includes("invalid")) {
-          msg = "Ugyldig e-postadresse.";
-        }
-        setErrorMessage(msg);
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        setErrorMessage(data.error || "Noe gikk galt ved registreringen. Prøv igjen.");
         setLoading(false);
         return;
       }
 
-      // Knytt Supabase-bruker til medlemsdokument hvis tokenet er tilgjengelig
-      const accessToken = data?.session?.access_token;
-      if (accessToken) {
-        try {
-          await fetch("/api/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ accessToken }),
-          });
-        } catch {
-          // Ikke-blokkerende
-        }
-      }
-
-      // Sign out så brukeren bevisst logger inn etterpå (samme oppførsel som før)
-      await supabase.auth.signOut();
-      setSuccessMessage("Kontoen din er opprettet! Du blir sendt til innlogging.");
-      setTimeout(() => router.push("/connect/sign-in"), 1200);
+      setSuccessMessage("Kontoen er opprettet. Logger deg inn …");
+      const { error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+      router.push(error ? "/connect/sign-in" : "/connect/edit-profile");
     } catch (error) {
       console.error("Registrering feilet:", error);
       setErrorMessage("Noe gikk galt ved registreringen. Prøv igjen.");
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
@@ -138,7 +100,8 @@ const SignUp = () => {
               id="password"
               type="password"
               className="auth-input"
-              placeholder="Minst 6 tegn"
+              placeholder="Minst 8 tegn"
+              minLength={MIN_PASSWORD}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"

@@ -1,44 +1,35 @@
 import { getCachedAllMembers } from "@utils/cache";
-
-function parseAdmissionDate(str) {
-  if (typeof str !== "string") return new Date(0);
-  const match = str.trim().match(/^(\d{4})([HV])$/i);
-  if (!match) return new Date(0);
-  const year = parseInt(match[1], 10);
-  const semester = match[2].toUpperCase() === "V" ? 6 : 0;
-  return new Date(year, semester, 1);
-}
+import { byNewestAdmission } from "@utils/members";
+import { requireMember, isExcluded, json } from "@utils/serverAuth";
+import { toCardMember, toDirectoryMember, matchesSearch } from "@utils/memberView";
 
 export async function GET(req) {
+  const { ctx, error } = await requireMember(req);
+  if (error) return error;
+
   try {
-    const url = new URL(req.url, `http://${req.headers.get("host")}`);
-    const search = url.searchParams.get("search")?.toLowerCase() || "";
+    const url = new URL(req.url);
+    const search = (url.searchParams.get("search") || "").trim().toLowerCase();
 
-    const members = await getCachedAllMembers();
+    const all = await getCachedAllMembers();
 
-    const filteredMembers = search
-      ? members.filter((member) =>
-          Object.entries(member).some(([key, value]) => {
-            if (key === "profilePicture") return false;
-            if (typeof value === "string") return value.toLowerCase().includes(search);
-            if (Array.isArray(value)) {
-              return value.some((item) => typeof item === "string" && item.toLowerCase().includes(search));
-            }
-            return false;
-          })
-        )
-      : members;
+    // Admin får hele radene (adminpanelet trenger e-post, admin-status osv.).
+    if (ctx.isAdmin) {
+      const members = all.filter((m) => matchesSearch(m, search)).sort(byNewestAdmission);
+      return json({ members });
+    }
 
-    const sortedMembers = filteredMembers.sort(
-      (a, b) => parseAdmissionDate(b.admissionDate) - parseAdmissionDate(a.admissionDate)
-    );
+    // Vanlige medlemmer søker bare i det de faktisk har lov til å se.
+    const members = all
+      .filter((m) => !isExcluded(m.status))
+      .map(toDirectoryMember)
+      .filter((m) => matchesSearch(m, search))
+      .sort(byNewestAdmission)
+      .map(toCardMember);
 
-    return new Response(JSON.stringify({ members: sortedMembers }), { status: 200 });
-  } catch (error) {
-    console.error("Feil ved henting av medlemmer:", error);
-    return new Response(
-      JSON.stringify({ error: "Kunne ikke hente medlemmene. Prøv igjen." }),
-      { status: 500 }
-    );
+    return json({ members });
+  } catch (err) {
+    console.error("Feil ved henting av medlemmer:", err);
+    return json({ error: "Kunne ikke hente medlemmene. Prøv igjen." }, 500);
   }
 }

@@ -88,7 +88,7 @@ const Page = async () => {
         {boardRoles.map(({ role, className }) => {
           const m = getMemberByRole(role);
           if (!m) return null;
-          const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          const birthYear = m.birthYear;
           const socialLink = m.instagram || m.facebook;
           const socialLabel = m.instagram ? "Instagram" : "Facebook";
           const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
@@ -125,7 +125,7 @@ const Page = async () => {
 
       <div className="members-container" role="list" aria-label="Medlemmer i Broderskapet Unity">
         {otherMembers.map((m) => {
-          const birthYear = m.birthDate?.match(/\d{4}/)?.[0] || m.birthDate;
+          const birthYear = m.birthYear;
           const socialLink = m.instagram || m.facebook;
           const socialLabel = m.instagram ? "Instagram" : "Facebook";
           const socialIcon = m.instagram ? "/assets/icons/instagram-white.svg" : "/assets/icons/facebook-white.svg";
