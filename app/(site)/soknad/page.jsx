@@ -95,7 +95,7 @@ const Page = async () => {
                 <strong>{content.deadline}</strong>.
               </>
             ) : (
-              <>Søknadsfristen for neste opptak legges ut på Instagram.</>
+              <>Søknadsfristen for neste opptak kommer.</>
             )}
           </p>
         </div>

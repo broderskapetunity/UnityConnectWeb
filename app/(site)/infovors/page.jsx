@@ -99,7 +99,6 @@ const InfovorsPage = async () => {
     <div className="infovors-page" style={bgStyle}>
       <JsonLd data={ld} />
       <article className="infovors-content">
-        <span className="infovors-divider" />
         <h1>
           {titleRest ? (
             <>
@@ -118,7 +117,7 @@ const InfovorsPage = async () => {
         <p style={{ marginTop: "1.5rem", marginBottom: "0.5rem", opacity: 0.85 }}>
           Interessert i å søke?
         </p>
-        <Link className="info-button" href="/soknad">
+        <Link className="gold-btn" href="/soknad">
           Slik søker du
         </Link>
       </article>
