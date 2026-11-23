@@ -40,40 +40,6 @@
   animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.board-container {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, auto);
-  gap: 28px;
-  justify-items: center;
-  margin-bottom: 60px;
-  width: 100%;
-  max-width: 1100px;
-}
-
-.board-container .president {
-  grid-column: 2;
-  grid-row: 1;
-}
-.board-container .hr {
-  grid-column: 1;
-  grid-row: 2;
-}
-.board-container .okonomi {
-  grid-column: 3;
-  grid-row: 2;
-}
-.board-container .arrangement {
-  grid-column: 1;
-  grid-row: 3;
-  margin-top: -10px;
-}
-.board-container .markedsforing {
-  grid-column: 3;
-  grid-row: 3;
-  margin-top: -10px;
-}
-
 .members-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -233,54 +199,10 @@
 }
 
 /* Mobile */
-@media (max-width: 768px) {
-  .board-container {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 18px;
-  }
-  .board-container .president {
-    grid-column: 1 / span 2;
-    justify-self: center;
-    width: calc((100% - 18px) / 2);
-  }
-  .board-container .arrangement,
-  .board-container .markedsforing {
-    margin-top: 0;
-  }
-  .board-container .hr,
-  .board-container .arrangement {
-    grid-column: 1;
-  }
-  .board-container .okonomi,
-  .board-container .markedsforing {
-    grid-column: 2;
-  }
-}
 
 @media (max-width: 600px) {
   .members-page {
     padding-top: 120px;
-  }
-  .board-container {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .board-container .president {
-    grid-column: 1 / span 2;
-    justify-self: center;
-    width: calc((100% - 14px) / 2);
-  }
-  .board-container .arrangement,
-  .board-container .markedsforing {
-    margin-top: 0;
-  }
-  .board-container .hr,
-  .board-container .arrangement {
-    grid-column: 1;
-  }
-  .board-container .okonomi,
-  .board-container .markedsforing {
-    grid-column: 2;
   }
 
   .members-container {
@@ -313,21 +235,41 @@
   }
 }
 
-/* Styret som en enkel sentrert rad som brytes ved behov */
+/* === Styret ===
+   Presidenten alene på første rad, de fire andre på raden under.
+   Nettbrett og mobil: presidenten øverst, resten to og to. */
 .board-container {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 220px);
   justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+  margin-bottom: 60px;
 }
+
 .board-container .member-card {
-  grid-column: auto;
-  grid-row: auto;
-  margin-top: 0;
-  width: 220px;
-  justify-self: auto;
+  width: 100%;
 }
+
+.board-container .president {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 220px;
+}
+
+@media (max-width: 1000px) {
+  .board-container {
+    grid-template-columns: repeat(2, 220px);
+  }
+}
+
 @media (max-width: 600px) {
-  .board-container .member-card {
+  .board-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .board-container .president {
     width: calc(50% - 7px);
   }
 }
