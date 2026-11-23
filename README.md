@@ -112,6 +112,11 @@ mot Supabase.
   `/api/members/[id]/photo?v=…` med «immutable»-cache, ikke inne i HTML.
 - Fonter lastes fra `app/fonts` med `next/font/local` – ingen eksterne kall.
 
+## Overlevering
+
+Se [docs/overlevering.md](docs/overlevering.md) for hvilke kontoer og tjenester
+nettsiden består av, og hvordan den flyttes til en ny webansvarlig.
+
 ## Firebase-fallback
 
 Brukere som ble flyttet fra Firebase har et tilfeldig passord i Supabase til
