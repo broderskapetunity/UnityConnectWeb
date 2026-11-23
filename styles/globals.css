@@ -81,7 +81,28 @@ body::before {
 input,
 button {
   border: none;
-  outline: none;
+}
+
+/* Synlig fokus for tastaturbrukere (ikke ved museklikk). */
+:focus-visible {
+  outline: 2px solid #a9c4f2;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #04060e;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 12px;
 }
 
 a {

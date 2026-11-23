@@ -101,7 +101,7 @@
   left: 0;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .nav-links {
     gap: 22px;
   }
@@ -114,7 +114,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .menu-button {
     display: flex;
     align-items: center;
@@ -136,6 +136,9 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
     animation: nav-drop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .nav-links.open {

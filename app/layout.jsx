@@ -1,6 +1,6 @@
 import "@styles/globals.css";
 import RootLayoutClient from "@components/RootLayoutClient";
-import { JsonLd, ROOT_JSON_LD, SITE_URL, ORG_DESCRIPTION } from "@utils/seo";
+import { JsonLd, ROOT_JSON_LD, SITE_URL, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -9,7 +9,7 @@ export const metadata = {
     template: "%s | Broderskapet Unity",
   },
   description:
-    "Broderskapet Unity er en studentforening ved NMBU i Ås, stiftet i 2005. Vi bygger på samhold, akademia og veldedighet. Bli med i et nettverk som varer livet ut.",
+    "Broderskapet Unity er en studentforening ved NMBU i Ås, stiftet i 2005. Vi bygger på samhold, akademia og veldedighet.",
   keywords: [
     "Broderskapet Unity",
     "Unity NMBU",
@@ -26,44 +26,18 @@ export const metadata = {
   creator: "Broderskapet Unity",
   publisher: "Broderskapet Unity",
   category: "Studentforening",
-  icons: { icon: "/favicon.png" },
-  alternates: {
-    canonical: "/",
-    languages: { "nb-NO": "/" },
-  },
   openGraph: {
-    type: "website",
-    locale: "nb_NO",
+    ...BASE_OPEN_GRAPH,
     url: SITE_URL,
-    siteName: "Broderskapet Unity",
     title: "Broderskapet Unity – studentforening ved NMBU",
-    description: ORG_DESCRIPTION,
-    images: [
-      {
-        url: "/assets/images/SAV.avif",
-        width: 600,
-        height: 600,
-        alt: "Broderskapet Unity – Samhold, Akademia, Veldedighet",
-      },
-    ],
+    description:
+      "Studentforening ved NMBU i Ås, stiftet i 2005. Samhold, akademia og veldedighet.",
   },
   twitter: {
-    card: "summary_large_image",
+    ...BASE_TWITTER,
     title: "Broderskapet Unity – studentforening ved NMBU",
     description:
       "Studentforening ved NMBU, bygget på samhold, akademia og veldedighet.",
-    images: ["/assets/images/SAV.avif"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
   },
 };
 

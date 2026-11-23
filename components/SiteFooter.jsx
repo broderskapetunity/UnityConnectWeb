@@ -35,7 +35,7 @@ const SiteFooter = () => (
       </div>
 
       <div className="site-footer__col">
-        <h3>Utforsk</h3>
+        <h2>Utforsk</h2>
         <ul>
           {navLinks.map((l) => (
             <li key={l.href}>
@@ -46,7 +46,7 @@ const SiteFooter = () => (
       </div>
 
       <div className="site-footer__col">
-        <h3>Bli medlem</h3>
+        <h2>Bli medlem</h2>
         <ul>
           {joinLinks.map((l) => (
             <li key={l.href}>
@@ -57,7 +57,7 @@ const SiteFooter = () => (
       </div>
 
       <div className="site-footer__col">
-        <h3>Kontakt</h3>
+        <h2>Kontakt</h2>
         <ul>
           <li>
             <a href="mailto:styret@broderskapetunity.no">
@@ -96,7 +96,7 @@ const SiteFooter = () => (
     </div>
 
     <div className="site-footer__bottom">
-      <span>© {new Date().getFullYear()} Broderskapet Unity · NMBU</span>
+      <span suppressHydrationWarning>© {new Date().getFullYear()} Broderskapet Unity · NMBU</span>
       <span className="site-footer__est">Anno MMV</span>
     </div>
 
@@ -158,7 +158,7 @@ const SiteFooter = () => (
         color: rgba(255, 255, 255, 0.55);
         max-width: 320px;
       }
-      .site-footer__col h3 {
+      .site-footer__col h2 {
         font-family: "Inter", sans-serif;
         text-transform: uppercase;
         letter-spacing: 0.22em;
@@ -225,7 +225,7 @@ const SiteFooter = () => (
         padding-top: 20px;
         font-family: "Inter", sans-serif;
         font-size: 0.78rem;
-        color: rgba(255, 255, 255, 0.4);
+        color: rgba(255, 255, 255, 0.6);
         letter-spacing: 0.12em;
         text-transform: uppercase;
       }

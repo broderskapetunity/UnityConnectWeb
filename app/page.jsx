@@ -5,6 +5,10 @@ import InstagramEmbed from "@components/InstagramEmbed";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 async function getFrontpageContent() {
   try {
     const data = await getCachedSiteContent("frontpage");
@@ -100,11 +104,11 @@ const Home = async () => {
             <span className="eyebrow">Våre grunnpilarer</span>
             <span className="divider-gold" />
             <h2 className="italic-serif text-4xl sm:text-5xl md:text-6xl leading-tight">
-              Tre verdier. <span className="gold-text">Ett broderskap.</span>
+              Samhold, akademia <span className="gold-text">og veldedighet</span>
             </h2>
             <p className="mt-5 text-white/65 max-w-2xl mx-auto leading-relaxed">
-              Siden 2005 har vi bygget foreningen på tre grunnpilarer
-              som preger alt vi gjør – både i studietiden og etterpå.
+              Det er de tre tingene foreningen har vært bygget rundt
+              siden 2005.
             </p>
           </div>
 
@@ -148,14 +152,14 @@ const Home = async () => {
             <span className="eyebrow">Bli en del av Unity</span>
             <span className="divider-gold left" />
             <h2 className="italic-serif text-4xl md:text-5xl leading-tight mb-5">
-              Et nettverk bygget for <span className="gold-text">livet etter studiet.</span>
+              Venner og nettverk <span className="gold-text">for livet</span>
             </h2>
             <p className="text-white/70 leading-relaxed mb-6">
-              Opptak skjer hver høst. Kom innom et uforpliktende infovors,
-              møt medlemmene og opplev fellesskapet før du søker.
+              Vi tar opp nye medlemmer hver høst. Før fristen har vi
+              infovors, der du kan møte oss og spørre om det du lurer på.
             </p>
             <div className="flex flex-wrap gap-4">
-              <Link href="/infovors" className="gold-btn">Kommende infovors</Link>
+              <Link href="/infovors" className="gold-btn">Om infovors</Link>
               <Link href="/medlemmer" className="ghost-btn">Møt medlemmene</Link>
             </div>
           </div>

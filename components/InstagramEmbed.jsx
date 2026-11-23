@@ -38,16 +38,12 @@ const InstagramEmbed = () => {
           </h2>
         </div>
 
-        <Link
+        <div
           ref={containerRef}
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           className="relative block w-full rounded-2xl border border-white/10 hover:border-[#6a95d6]/50 transition-all duration-500 bg-neutral-950 shadow-[0_25px_60px_-20px_rgba(0,0,0,0.7)] hover:shadow-[0_30px_70px_-15px_rgba(74,125,198,0.35)]"
-          style={{
-            height: `${(520 * scale)}px`,
-            overflow: "hidden",
-          }}
+          // Fast sideforhold fra første render, så siden ikke hopper når
+          // skaleringen regnes ut i nettleseren.
+          style={{ aspectRatio: `${IFRAME_WIDTH} / 520`, overflow: "hidden" }}
         >
           {!loaded && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950">
@@ -73,7 +69,16 @@ const InstagramEmbed = () => {
             onLoad={() => setLoaded(true)}
           />
           <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-neutral-950 to-transparent z-10" />
-        </Link>
+          {/* Hele forhåndsvisningen er klikkbar; knappen under er lenken for tastatur/skjermleser. */}
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute inset-0 z-20"
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </div>
 
         <Link
           href={INSTAGRAM_URL}

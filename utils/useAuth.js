@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { supabase } from "@utils/supabase";
 
 /**
@@ -15,47 +15,44 @@ const AuthContext = createContext(null);
 
 const SIGNED_OUT = { user: null, member: null, isAdmin: false, loading: false };
 
+async function fetchWhoami(session) {
+  if (!session?.user) return SIGNED_OUT;
+  try {
+    const resp = await fetch("/api/auth/whoami", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    const data = resp.ok ? await resp.json() : {};
+    return {
+      user: data.authUser || session.user,
+      member: data.member || null,
+      isAdmin: !!data.isAdmin,
+      loading: false,
+    };
+  } catch (err) {
+    console.error("Kunne ikke hente brukerinfo:", err);
+    return { user: session.user, member: null, isAdmin: false, loading: false };
+  }
+}
+
 export function AuthProvider({ children }) {
   const [state, setState] = useState({ ...SIGNED_OUT, loading: true });
-  const currentUserId = useRef(undefined);
-
-  const load = useCallback(async (session) => {
-    if (!session?.user) {
-      currentUserId.current = null;
-      setState(SIGNED_OUT);
-      return;
-    }
-    currentUserId.current = session.user.id;
-    try {
-      const resp = await fetch("/api/auth/whoami", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      const data = resp.ok ? await resp.json() : {};
-      setState({
-        user: data.authUser || session.user,
-        member: data.member || null,
-        isAdmin: !!data.isAdmin,
-        loading: false,
-      });
-    } catch (err) {
-      console.error("Kunne ikke hente brukerinfo:", err);
-      setState({ user: session.user, member: null, isAdmin: false, loading: false });
-    }
-  }, []);
-
-  const refresh = useCallback(async () => {
-    const { data } = await supabase.auth.getSession();
-    await load(data?.session);
-  }, [load]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    let currentUserId;
+
+    const load = async (session) => {
+      currentUserId = session?.user?.id ?? null;
+      const next = await fetchWhoami(session);
+      if (active) setState(next);
+    };
 
     supabase.auth
       .getSession()
       .then(({ data, error }) => {
         if (error) throw error;
-        if (active) load(data.session);
+        return load(data.session);
       })
       .catch(async (error) => {
         // Typisk en utdatert sesjon i nettleseren. Rydd lokalt og behandle
@@ -66,16 +63,15 @@ export function AuthProvider({ children }) {
         } catch {
           // sesjonen er uansett ubrukelig
         }
-        if (active) load(null);
+        load(null);
       });
 
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active || event === "INITIAL_SESSION") return;
       // Token-fornyelse for samme bruker endrer ikke hvem som er logget inn –
       // ikke hent alt på nytt (det nullstilte bl.a. skjemaet på rediger profil).
-      if (session?.user?.id && session.user.id === currentUserId.current && event !== "USER_UPDATED") {
-        return;
-      }
+      const sameUser = session?.user?.id && session.user.id === currentUserId;
+      if (sameUser && event !== "USER_UPDATED") return;
       // Ikke kall Supabase direkte inne i callbacken.
       setTimeout(() => active && load(session), 0);
     });
@@ -84,9 +80,13 @@ export function AuthProvider({ children }) {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [load]);
+  }, [reloadKey]);
 
-  return createElement(AuthContext.Provider, { value: { ...state, refresh } }, children);
+  /** Henter medlemsdata på nytt, f.eks. etter at profilen er lagret. */
+  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+  const value = useMemo(() => ({ ...state, refresh }), [state, refresh]);
+
+  return createElement(AuthContext.Provider, { value }, children);
 }
 
 export function useAuth() {

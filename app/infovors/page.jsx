@@ -1,12 +1,13 @@
 import Link from "next/link";
 import "@styles/infovors.css";
 import { getCachedSiteContent } from "@utils/cache";
-import { JsonLd, SITE_URL, eventLd, breadcrumbLd } from "@utils/seo";
+import { mergeContent, osloIso } from "@utils/content";
+import { JsonLd, SITE_URL, eventLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Infovors – Bli kjent med Broderskapet Unity",
+  title: "Infovors",
   description:
     "Kom på infovors og bli kjent med Broderskapet Unity ved NMBU. Uforpliktende kveld der du kan lære om foreningen, møte medlemmene og se om Unity er noe for deg.",
   keywords: [
@@ -18,6 +19,7 @@ export const metadata = {
   ],
   alternates: { canonical: "/infovors" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "Infovors – Broderskapet Unity",
     description:
       "Lær mer om Broderskapet Unity på en uforpliktende infovors-kveld.",
@@ -25,26 +27,28 @@ export const metadata = {
     type: "website",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "Infovors – Broderskapet Unity",
     description:
       "Uforpliktende kveld der du kan lære om foreningen og møte medlemmene.",
   },
 };
 
+const DEFAULTS = {
+  title: "Broderskapet Unity inviterer til infovors",
+  description:
+    "Lurer du på hva Unity er? Kom på infovors, møt medlemmene og se om det er noe for deg. Det er helt uforpliktende.",
+  details:
+    "Dato for neste infovors legges ut på Instagram. Ta gjerne med en venn.",
+};
+
 async function getInfovorsContent() {
   try {
-    const data = await getCachedSiteContent("infovors");
-    if (data) return data;
+    return mergeContent(DEFAULTS, await getCachedSiteContent("infovors"));
   } catch (error) {
     console.error("Feil ved henting av infovors-innhold:", error);
+    return DEFAULTS;
   }
-  return {
-    title: "Broderskapet Unity inviterer til infovors",
-    description:
-      "Har du lyst til å lære mer om foreningslivet, eller ønsker du en helt uforpliktende kveld med en av Ås' mest ettertraktede foreninger?",
-    details:
-      "Høsten 2025 inviterer vi til infovors 5. september kl. 18.00 i Herumveien 25B. Ta med en venn eller flere, så møter vi deg ved døren.",
-  };
 }
 
 const INFOVORS_LD_BASE = breadcrumbLd([
@@ -67,8 +71,13 @@ function tryParseDate(details) {
   const time = details.match(/kl[.\s]*(\d{1,2})[:.]?(\d{2})?/i);
   const hour = time ? parseInt(time[1], 10) : 18;
   const minute = time && time[2] ? parseInt(time[2], 10) : 0;
-  const d = new Date(year, month, day, hour, minute);
-  return isNaN(d.getTime()) ? null : d.toISOString();
+  if (Number.isNaN(day) || month === undefined || hour > 23 || minute > 59) return null;
+  return osloIso(year, month, day, hour, minute);
+}
+
+// Litt slingringsmonn, så arrangementet vises ut kvelden det skjer.
+function isUpcoming(iso) {
+  return !!iso && new Date(iso).getTime() > Date.now() - 24 * 3600 * 1000;
 }
 
 const InfovorsPage = async () => {
@@ -80,7 +89,9 @@ const InfovorsPage = async () => {
   const startDate = tryParseDate(content.details);
   const eventLocation = (content.details || "").match(/\bi\s+([A-ZÆØÅ][^,.]*?\s*\d+[A-ZÆØÅ]?)\b/);
   const ld = [INFOVORS_LD_BASE];
-  if (startDate) {
+  // Bare kommende arrangementer skal ut som Event – ellers viser Google en
+  // gammel dato som om den fortsatt gjelder.
+  if (isUpcoming(startDate)) {
     ld.unshift(
       eventLd({
         name: content.title || "Broderskapet Unity inviterer til infovors",
@@ -103,7 +114,7 @@ const InfovorsPage = async () => {
     <div className="infovors-page" style={bgStyle}>
       <JsonLd data={ld} />
       <article className="infovors-content">
-        <span className="infovors-eyebrow">Uforpliktende · Åpent for alle</span>
+        <span className="infovors-eyebrow">Uforpliktende</span>
         <span className="infovors-divider" />
         <h1>
           {titleRest ? (

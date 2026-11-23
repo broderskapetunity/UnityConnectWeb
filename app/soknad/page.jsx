@@ -1,11 +1,12 @@
 import "@styles/soknad.css";
 import { getCachedSiteContent } from "@utils/cache";
-import { JsonLd, SITE_URL, breadcrumbLd } from "@utils/seo";
+import { mergeContent } from "@utils/content";
+import { JsonLd, SITE_URL, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Søknad – Bli medlem av Broderskapet Unity",
+  title: "Søknad",
   description:
     "Søk opptak til Broderskapet Unity ved NMBU. Vi har opptak én gang i året, ved oppstart av høstsemesteret. Les om søknadsprosessen og hva vi ser etter.",
   keywords: [
@@ -18,6 +19,7 @@ export const metadata = {
   ],
   alternates: { canonical: "/soknad" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "Søk opptak til Broderskapet Unity",
     description:
       "Bli en del av Broderskapet Unity – studentforening ved NMBU. Opptak hver høst.",
@@ -25,6 +27,7 @@ export const metadata = {
     type: "website",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "Søk opptak til Broderskapet Unity",
     description:
       "Studentforening ved NMBU, bygget på samhold, akademia og veldedighet.",
@@ -47,8 +50,8 @@ async function getSoknadContent() {
 }
 
 const DEFAULTS = {
-  deadline: "søndag 7. september 2025 kl. 23.59",
-  semester: "Høstopptak 2025",
+  deadline: "",
+  semester: "Høstopptak",
   introText:
     "I Broderskapet Unity får du muligheter du ellers ikke ville fått – kurs, foredrag, utenlandsturer og erfaringer du tar med deg videre. Gjennom årene i foreningen vokser du både personlig og faglig. Vi utfordrer hverandre – og presterer bedre sammen enn hver for oss. Hver høst arrangerer vi uforpliktende kvelder der vi kan bli kjent med deg – og du med oss.",
   aboutText:
@@ -59,7 +62,7 @@ const DEFAULTS = {
 
 const Page = async () => {
   const saved = await getSoknadContent();
-  const content = { ...DEFAULTS, ...saved };
+  const content = mergeContent(DEFAULTS, saved);
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;
@@ -72,7 +75,7 @@ const Page = async () => {
           <span className="eyebrow">NMBU · {content.semester}</span>
           <span className="divider-gold" />
           <h1>
-            Ønsker du den <span className="gold">ultimate studietiden?</span>
+            Vil du bli med <span className="gold">i Unity?</span>
           </h1>
         </header>
 
@@ -86,7 +89,7 @@ const Page = async () => {
           <ol className="soknad-list">
             <li>Navn</li>
             <li>Bilde</li>
-            <li>Alder og fødselsår</li>
+            <li>Alder</li>
             <li>Studieretning</li>
             <li>Telefonnummer</li>
             <li>Hjemsted</li>
@@ -108,8 +111,14 @@ const Page = async () => {
           </p>
 
           <p className="soknad-deadline">
-            Søknadsfristen for <strong>{content.semester}</strong> er{" "}
-            <strong>{content.deadline}</strong>.
+            {content.deadline ? (
+              <>
+                Søknadsfristen for <strong>{content.semester}</strong> er{" "}
+                <strong>{content.deadline}</strong>.
+              </>
+            ) : (
+              <>Søknadsfristen for neste opptak legges ut på Instagram.</>
+            )}
           </p>
         </div>
       </div>

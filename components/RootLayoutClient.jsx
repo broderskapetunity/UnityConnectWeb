@@ -12,8 +12,9 @@ const RootLayoutClient = ({ children }) => {
 
   return (
     <>
+      <a href="#innhold" className="skip-link">Hopp til innhold</a>
       <MainNav />
-      <main className="home-app">{children}</main>
+      <main id="innhold" className="home-app">{children}</main>
       <SiteFooter />
     </>
   );

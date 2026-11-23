@@ -1,12 +1,29 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '@styles/navbar.css';
 
 const MainNav = () => {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [openOnPath, setOpenOnPath] = useState(null);
+  const menuOpen = openOnPath === pathname;
+  const setMenuOpen = (next) =>
+    setOpenOnPath((current) => {
+      const isOpen = current === pathname;
+      const value = typeof next === 'function' ? next(isOpen) : next;
+      return value ? pathname : null;
+    });
+
+  // Lukk menyen med Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === 'Escape' && setOpenOnPath(null);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const links = [
     { href: '/', label: 'Hjem' },
@@ -35,6 +52,7 @@ const MainNav = () => {
         className="menu-button"
         aria-label={menuOpen ? 'Lukk navigasjonsmeny' : 'Åpne navigasjonsmeny'}
         aria-expanded={menuOpen}
+        aria-controls="main-nav-links"
         onClick={() => setMenuOpen((o) => !o)}
       >
         <Image
@@ -46,12 +64,13 @@ const MainNav = () => {
         />
       </button>
 
-      <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
+      <div id="main-nav-links" className={`nav-links ${menuOpen ? 'open' : ''}`}>
         {links.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             className={pathname === href ? 'active' : ''}
+            aria-current={pathname === href ? 'page' : undefined}
             onClick={() => setMenuOpen(false)}
           >
             {label}

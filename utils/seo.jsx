@@ -8,11 +8,27 @@ export const SITE_URL = "https://broderskapetunity.no";
 export const SITE_NAME = "Broderskapet Unity";
 export const FOUNDED_YEAR = 2005;
 
-export const SOCIAL_LINKS = [
-  "https://www.instagram.com/broderskapetunity/",
-  "https://www.facebook.com/UnitedAid.NMBU",
-  "https://www.instagram.com/unitedaid_nmbu/",
-];
+export const SOCIAL_LINKS = ["https://www.instagram.com/broderskapetunity/"];
+
+// Spres inn i hver sides openGraph/twitter – Next slår ikke disse sammen med
+// layouten, så uten dette mister undersidene nettstedsnavn og korttype.
+export const BASE_OPEN_GRAPH = {
+  type: "website",
+  locale: "nb_NO",
+  siteName: "Broderskapet Unity",
+  images: [
+    {
+      url: "/opengraph-image.jpg",
+      width: 1200,
+      height: 630,
+      alt: "Broderskapet Unity – Samhold, Akademia, Veldedighet",
+    },
+  ],
+};
+
+export const BASE_TWITTER = {
+  card: "summary_large_image",
+};
 
 export const ORG_DESCRIPTION =
   "Broderskapet Unity er en studentforening ved Norges miljø- og biovitenskapelige universitet (NMBU) i Ås, stiftet i 2005. Foreningen er bygget på tre grunnpilarer: samhold, akademia og veldedighet.";
@@ -26,11 +42,11 @@ const ORGANIZATION_LD = {
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/assets/images/SAV.avif`,
-    width: 600,
-    height: 600,
+    url: `${SITE_URL}/assets/images/logo_white.png`,
+    width: 530,
+    height: 530,
   },
-  image: `${SITE_URL}/assets/images/SAV.avif`,
+  image: `${SITE_URL}/assets/images/logo_white.png`,
   description: ORG_DESCRIPTION,
   foundingDate: String(FOUNDED_YEAR),
   email: "styret@broderskapetunity.no",
@@ -168,7 +184,6 @@ export function JsonLd({ data }) {
     <script
       key={i}
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: JSON.stringify(d) }}
     />
   ));

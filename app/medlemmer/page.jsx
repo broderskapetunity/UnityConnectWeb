@@ -1,11 +1,11 @@
 import "@styles/members.css";
 import { getActiveMembers } from "@utils/members";
-import { JsonLd, SITE_URL, personLd, breadcrumbLd } from "@utils/seo";
+import { JsonLd, SITE_URL, personLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Medlemmer og styret – Broderskapet Unity",
+  title: "Medlemmer og styret",
   description:
     "Møt styret og medlemmene i Broderskapet Unity – studentforeningen ved NMBU bygget på samhold, akademia og veldedighet.",
   keywords: [
@@ -16,12 +16,14 @@ export const metadata = {
   ],
   alternates: { canonical: "/medlemmer" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "Styret og medlemmene i Broderskapet Unity",
     description: "Bli kjent med styret og medlemmene i Broderskapet Unity ved NMBU.",
     url: `${SITE_URL}/medlemmer`,
     type: "website",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "Styret og medlemmene i Broderskapet Unity",
     description: "Bli kjent med styret og medlemmene i Broderskapet Unity ved NMBU.",
   },

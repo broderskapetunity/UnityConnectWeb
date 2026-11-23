@@ -1,12 +1,12 @@
 import "@styles/members.css";
 import AlumniList from "@components/AlumniList";
 import { getAlumniMembers } from "@utils/members";
-import { JsonLd, SITE_URL, breadcrumbLd } from "@utils/seo";
+import { JsonLd, SITE_URL, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Alumni – Broderskapet Unity",
+  title: "Alumni",
   description:
     "Tidligere medlemmer av Broderskapet Unity ved NMBU – et nettverk som holder kontakten og stiller opp for hverandre etter studietiden i Ås.",
   keywords: [
@@ -18,12 +18,14 @@ export const metadata = {
   ],
   alternates: { canonical: "/alumni" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "Alumni – Broderskapet Unity",
     description: "Bli kjent med tidligere medlemmer og alumninettverket vårt.",
     url: `${SITE_URL}/alumni`,
     type: "website",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "Alumni – Broderskapet Unity",
     description: "Tidligere Unity-medlemmer som fortsatt stiller opp for hverandre.",
   },

@@ -11,10 +11,13 @@ import { useEffect, useRef } from "react";
  */
 export function useRefetchOnFocus(refetch, minIntervalMs = 30_000) {
   const refetchRef = useRef(refetch);
-  refetchRef.current = refetch;
-  const lastRunRef = useRef(Date.now());
+  useEffect(() => {
+    refetchRef.current = refetch;
+  });
+  const lastRunRef = useRef(0);
 
   useEffect(() => {
+    if (!lastRunRef.current) lastRunRef.current = Date.now();
     const maybeRefetch = () => {
       if (document.visibilityState !== "visible") return;
       if (Date.now() - lastRunRef.current < minIntervalMs) return;

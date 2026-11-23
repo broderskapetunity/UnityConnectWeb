@@ -6,13 +6,13 @@ const DEFAULTS = {
   infovors: {
     title: "Broderskapet Unity inviterer til infovors",
     description:
-      "Har du lyst til å lære mer om foreningslivet, eller ønsker du en helt uforpliktende kveld med en av Ås' mest ettertraktede foreninger?",
+      "Lurer du på hva Unity er? Kom på infovors, møt medlemmene og se om det er noe for deg. Det er helt uforpliktende.",
     details:
-      "Høsten 2025 inviterer vi til infovors 5. september kl. 18.00 i Herumveien 25B. Ta med en venn eller flere, så møter vi deg ved døren.",
+      "Dato for neste infovors legges ut på Instagram. Ta gjerne med en venn.",
   },
   soknad: {
-    semester: "Høstopptak 2025",
-    deadline: "søndag 7. september 2025 kl. 23.59",
+    semester: "Høstopptak",
+    deadline: "",
     introText:
       "I Broderskapet Unity får du muligheter du ellers ikke ville fått – kurs, foredrag, utenlandsturer og erfaringer du tar med deg videre. Gjennom årene i foreningen vokser du både personlig og faglig. Vi utfordrer hverandre – og presterer bedre sammen enn hver for oss. Hver høst arrangerer vi uforpliktende kvelder der vi kan bli kjent med deg – og du med oss.",
     aboutText:

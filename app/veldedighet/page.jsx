@@ -1,12 +1,13 @@
 import Image from "next/image";
 import "@styles/aid.css";
 import { getCachedSiteContent } from "@utils/cache";
-import { JsonLd, SITE_URL, ngoLd, breadcrumbLd } from "@utils/seo";
+import { mergeContent } from "@utils/content";
+import { JsonLd, SITE_URL, ngoLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "United Aid – Veldedighet ved NMBU",
+  title: "United Aid – veldedighet ved NMBU",
   description:
     "United Aid er veldedighetsorganisasjonen til Broderskapet Unity og Feminin & Fornem ved NMBU. Hvert år samler vi inn over 130 000 kr til effektive veldedige formål gjennom Gi Effektivt.",
   keywords: [
@@ -21,6 +22,7 @@ export const metadata = {
   ],
   alternates: { canonical: "/veldedighet" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "United Aid – Studentdrevet veldedighet ved NMBU",
     description:
       "Hvert år samler studentene i United Aid inn over 130 000 kr til effektive veldedige formål – i samarbeid med Gi Effektivt.",
@@ -28,6 +30,7 @@ export const metadata = {
     type: "website",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "United Aid – Studentdrevet veldedighet ved NMBU",
     description: "Over 130 000 kr årlig til effektive veldedige formål.",
   },
@@ -74,7 +77,7 @@ function Paragraphs({ text }) {
 
 const Page = async () => {
   const saved = await getVeldedighetContent();
-  const content = { ...DEFAULTS, ...saved };
+  const content = mergeContent(DEFAULTS, saved);
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;

@@ -1,5 +1,6 @@
 import { getCachedSiteContent } from "@utils/cache";
-import { JsonLd, SITE_URL, aboutPageLd, breadcrumbLd } from "@utils/seo";
+import { mergeContent } from "@utils/content";
+import { JsonLd, SITE_URL, aboutPageLd, breadcrumbLd, BASE_OPEN_GRAPH, BASE_TWITTER } from "@utils/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +8,7 @@ const ABOUT_DESCRIPTION =
   "Les historien om Broderskapet Unity – studentforeningen ved Norges miljø- og biovitenskapelige universitet (NMBU) i Ås, stiftet i 2005. Siden den gang har vi bygget et fellesskap på samhold, akademia og veldedighet.";
 
 export const metadata = {
-  title: "Om oss – Broderskapet Unity siden 2005",
+  title: "Om oss",
   description: ABOUT_DESCRIPTION,
   keywords: [
     "Om Broderskapet Unity",
@@ -19,12 +20,14 @@ export const metadata = {
   ],
   alternates: { canonical: "/om-oss" },
   openGraph: {
+    ...BASE_OPEN_GRAPH,
     title: "Om Broderskapet Unity – studentforening ved NMBU siden 2005",
     description: ABOUT_DESCRIPTION,
     url: `${SITE_URL}/om-oss`,
     type: "article",
   },
   twitter: {
+    ...BASE_TWITTER,
     title: "Om Broderskapet Unity",
     description: ABOUT_DESCRIPTION,
   },
@@ -75,7 +78,7 @@ async function getOmOssContent() {
 
 const Page = async () => {
   const saved = await getOmOssContent();
-  const content = { ...DEFAULTS, ...saved };
+  const content = mergeContent(DEFAULTS, saved);
   const bgStyle = content.bgImage
     ? { "--page-bg": `url("${content.bgImage}")` }
     : undefined;
