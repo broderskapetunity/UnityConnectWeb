@@ -9,7 +9,7 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 |---|---|---|---|---|
 | **GitHub** – `vetle0202/UnityConnectWeb` (privat) | Kildekoden. Push til `main` publiserer siden. | Vetles personlige konto | Gratis | **Ja** |
 | **Vercel** – prosjekt `unity-connect-web` | Hosting. Domenet er koblet her. | Vetles personlige konto («Vetle Svendsen's projects») | Hobby (gratis) | **Ja** |
-| **Supabase** – prosjekt `Unity` | Database (133 medlemmer), innlogging, bilder til sidene | Vetles organisasjon «vetle \| SVVY», delt med to andre prosjekter | Free | **Ja** |
+| **Supabase** – prosjekt `Unity` (`lvoushvzlqathpwcmcet`, Frankfurt) | Database (133 medlemmer), innlogging, bilder til sidene | Foreningens organisasjon «Broderskapet Unity» (web@) | Free | **Ferdig 09.12.2026** |
 | **Domeneshop** – `broderskapetunity.no` | Domene og DNS | Konto: `broderskapet.unity@gmail.com`. Innehaver er ikke offentlig, så den kan stå på en privatperson. | Årlig fornyelse | **Sjekk** |
 | **Google Workspace** | E-post (styret@broderskapetunity.no) | Ukjent hvem som er administrator | Ukjent | **Sjekk** |
 | **Resend** | Sender e-post for nytt passord fra noreply@broderskapetunity.no | Ukjent konto, trolig Vetle | Gratis | **Ja** |
@@ -18,10 +18,13 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 **I koden:** `lib/server/auth.js` har Vetles private e-post som standard
 superadmin. Den skal erstattes med miljøvariabelen `SUPER_ADMIN_EMAILS` (se steg 8).
 
-**Haster:** Supabase-organisasjonen er over gratiskvoten og blir begrenset fra
-**12.12.2026**. Da kan innlogging og medlemssidene slutte å virke. Steg 3 (flytte
-Supabase-prosjektet til foreningens egen organisasjon) løser trolig dette, siden
-kvoten deles med Vetles andre prosjekter. Gjør steg 3 før denne datoen.
+**Supabase er flyttet (09.12.2026).** Vetles organisasjon var over gratiskvoten,
+og Supabase tillot ikke å overføre prosjektet til en gratis organisasjon så
+lenge det sto på vent. Derfor ble det laget et nytt prosjekt i «Broderskapet
+Unity», og alt ble kopiert dit: tabeller, brukerkontoer med passord,
+sidetekster og bilder. Nøklene i Vercel er byttet, og nettsiden bruker det nye
+prosjektet. Det gamle prosjektet (`smbekvnqvmfhrthmihxj`) slettes etter en
+ukes tid.
 
 ## 2. Forberedelser
 
@@ -66,13 +69,16 @@ enkleste er å importere prosjektet på nytt, som tar ca. 15 minutter:
 > foreninger bruker den likevel, men vil dere være helt innenfor vilkårene, er
 > riktig plan Pro (se kapittel 4).
 
-### Steg 3 – Supabase (før 12.12.2026)
-1. Foreningskontoen lager en ny **organisasjon** i Supabase, for eksempel «Broderskapet Unity».
-2. Vetle inviteres inn som eier midlertidig, fordi den som flytter må være eier i begge.
-3. Prosjektet `Unity` → *Project Settings → General → Transfer project* → ny organisasjon.
-   Adresse, nøkler og data følger med, og siden virker som før.
-4. Sjekk under *Usage* at den nye organisasjonen er innenfor gratiskvoten.
-5. Fjern Vetle fra organisasjonen når alt er overlevert (steg 9).
+### Steg 3 – Supabase ✅ (gjort 09.12.2026)
+Nytt prosjekt `lvoushvzlqathpwcmcet` i organisasjonen «Broderskapet Unity»,
+eid av web@. Satt opp med:
+- selvregistrering av, e-postbekreftelse på
+- Site URL `https://broderskapetunity.no`, redirect `https://broderskapetunity.no/**`
+- SMTP via Resend (`smtp.resend.com`, port 465, avsender noreply@broderskapetunity.no)
+- e-postmalen fra `supabase/templates/reset-password.html`
+
+Gjenstår: slette det gamle prosjektet, og etter steg 4 bytte SMTP-passordet
+til en nøkkel fra foreningens Resend-konto.
 
 ### Steg 4 – Resend (e-post for nytt passord)
 1. Foreningskontoen lager en Resend-konto og legger til domenet `broderskapetunity.no`.
