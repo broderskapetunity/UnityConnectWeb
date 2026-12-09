@@ -8,7 +8,7 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 | Tjeneste | Brukes til | Eier i dag | Plan | Må flyttes |
 |---|---|---|---|---|
 | **GitHub** – `broderskapetunity/UnityConnectWeb` (offentlig) | Kildekoden. Push til `main` publiserer siden. | Foreningskontoen `broderskapetunity` (web@) | Gratis | **Flyttes 09.12.2026** |
-| **Vercel** – prosjekt `unity-connect-web` | Hosting. Domenet er koblet her. | Vetles personlige konto («Vetle Svendsen's projects») | Hobby (gratis) | **Ja** |
+| **Vercel** – prosjekt `unity-connect-web` | Hosting. Domenet er koblet her. | Foreningskontoen `web-2739` (web@) | Hobby (gratis) | **Flyttet 09.12.2026** |
 | **Supabase** – prosjekt `Unity` (`lvoushvzlqathpwcmcet`, Frankfurt) | Database (133 medlemmer), innlogging, bilder til sidene | Foreningens organisasjon «Broderskapet Unity» (web@) | Free | **Ferdig 09.12.2026** |
 | **Domeneshop** – `broderskapetunity.no` | Domene og DNS | Konto: `broderskapet.unity@gmail.com`. Innehaver er ikke offentlig, så den kan stå på en privatperson. | Årlig fornyelse | **Sjekk** |
 | **Google Workspace** | E-post (styret@broderskapetunity.no) | Ukjent hvem som er administrator | Ukjent | **Sjekk** |
@@ -55,7 +55,10 @@ ligger i koden.
 4. GitHub videresender den gamle adressen, men oppdater lokalt med
    `git remote set-url origin https://github.com/broderskapetunity/UnityConnectWeb.git`.
 
-### Steg 2 – Vercel
+### Steg 2 – Vercel ✅ (gjort 09.12.2026)
+Importert på web@-kontoen (`web-2739`), domenet flyttet med TXT-verifisering
+(`_vercel` i Domeneshop). Det gamle prosjektet hos Vetle kan slettes.
+
 Et Hobby-prosjekt kan ikke overføres til en annen persons Hobby-konto. Det
 enkleste er å importere prosjektet på nytt, som tar ca. 15 minutter:
 1. Foreningskontoen lager en Vercel-konto og kobler den til GitHub-organisasjonen.
