@@ -28,7 +28,6 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...     # kun server, aldri i klienten
 
 # Valgfritt
 SUPER_ADMIN_EMAILS=navn@eksempel.no          # kommaseparert, alltid admin
-FIREBASE_API_KEY=AIza...                     # se «Firebase-fallback» under
 ```
 
 ## Struktur
@@ -45,7 +44,7 @@ app/
     profile/, edit-profile/  profil
     admin/                   adminpanel
   api/
-    auth/                    whoami, sign-up, firebase-fallback
+    auth/                    whoami, sign-up
     membercards/ profile/    medlemskatalog (krever innlogging)
     edit-profile/            lagre profil (egen, eller admin)
     members/[id]/photo/      profilbilder med lang cache
@@ -117,12 +116,8 @@ mot Supabase.
 Se [docs/overlevering.md](docs/overlevering.md) for hvilke kontoer og tjenester
 nettsiden består av, og hvordan den flyttes til en ny webansvarlig.
 
-## Firebase-fallback
+## Brukere fra Firebase
 
-Brukere som ble flyttet fra Firebase har et tilfeldig passord i Supabase til
-de logger inn første gang. Da sjekker `/api/auth/firebase-fallback` passordet
-mot Firebase og setter det i Supabase (bare for brukere med
-`needs_firebase_fallback: true`).
-
-Når alle har logget inn (eller fått nytt passord via «Glemt passord?»), kan
-ruten og `FIREBASE_API_KEY` fjernes.
+Brukerne ble flyttet fra Firebase til Supabase i april 2026, men passordene
+kunne ikke flyttes. De som ikke har logget inn siden da, må lage nytt passord
+med «Glemt passord?». Firebase er ikke lenger i bruk.

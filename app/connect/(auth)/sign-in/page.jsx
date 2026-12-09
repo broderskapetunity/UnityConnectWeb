@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@lib/client/supabase";
 
 const ERROR_MESSAGES = {
-  invalid_credentials: "Feil e-post eller passord.",
+  invalid_credentials:
+    "Feil e-post eller passord. Har du ikke logget inn siden våren 2026, må du lage et nytt passord med «Glemt passord?» først.",
   email_not_confirmed: "Du må bekrefte e-posten din først – sjekk innboksen din.",
   too_many_requests: "For mange forsøk. Vent litt før du prøver igjen.",
 };
@@ -28,42 +29,10 @@ const SignIn = () => {
     setErrorMessage("");
     setResetMessage("");
 
-    const trimmedEmail = email.trim();
-
-    // 1. Prøv vanlig Supabase-innlogging
-    let { error } = await supabase.auth.signInWithPassword({
-      email: trimmedEmail,
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
       password,
     });
-
-    // 2. Hvis det feiler med "invalid credentials", er det sannsynligvis en
-    //    migrert bruker som fortsatt har placeholder-passordet i Supabase.
-    //    Spør Firebase, og hvis det stemmer, oppdater Supabase-passordet.
-    if (error && /invalid|credentials/i.test(error.message)) {
-      try {
-        const fbResp = await fetch("/api/auth/firebase-fallback", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: trimmedEmail, password }),
-        });
-
-        if (fbResp.ok) {
-          // Passordet er nå satt i Supabase. Logg inn på vanlig måte.
-          ({ error } = await supabase.auth.signInWithPassword({
-            email: trimmedEmail,
-            password,
-          }));
-        } else {
-          const data = await fbResp.json().catch(() => ({}));
-          setErrorMessage(data.error || "Feil e-post eller passord.");
-          setLoading(false);
-          return;
-        }
-      } catch (err) {
-        console.error("Firebase-fallback feilet:", err);
-        // Fall through – original feil vises under
-      }
-    }
 
     if (error) {
       setErrorMessage(

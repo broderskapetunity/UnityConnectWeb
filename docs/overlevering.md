@@ -13,7 +13,7 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 | **Domeneshop** – `broderskapetunity.no` | Domene og DNS | Konto: `broderskapet.unity@gmail.com`. Innehaver er ikke offentlig, så den kan stå på en privatperson. | Årlig fornyelse | **Sjekk** |
 | **Google Workspace** | E-post (styret@broderskapetunity.no) | Ukjent hvem som er administrator | Ukjent | **Sjekk** |
 | **Resend** | Sender e-post for nytt passord fra noreply@broderskapetunity.no | Ukjent konto, trolig Vetle | Gratis | **Ja** |
-| **Firebase** (gammelt) | Bare for at 40 brukere som ikke har logget inn siden flyttingen til Supabase, kan bruke det gamle passordet | Vetles Google-konto | Gratis | **Avvikles** |
+| **Firebase** (gammelt) | Ikke i bruk lenger | Vetles Google-konto (ingen tilgang) | Gratis | **Avviklet 09.12.2026** |
 
 **I koden:** superadmin styres bare av miljøvariabelen `SUPER_ADMIN_EMAILS` i
 Vercel (se steg 8). Ingen e-poster står i koden.
@@ -62,10 +62,8 @@ enkleste er å importere prosjektet på nytt, som tar ca. 15 minutter:
 2. *Add New → Project* → velg `UnityConnectWeb` (Next.js oppdages automatisk).
 3. Legg inn de samme miljøvariablene som i dag (verdiene hentes fra Vercel/Supabase):
    `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `SUPER_ADMIN_EMAILS`, og `FIREBASE_API_KEY`
-   så lenge Firebase brukes. (`FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`,
-   `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID`
-   og `FIREBASE_MEASUREMENT_ID` brukes ikke lenger og kan droppes.)
+   `SUPABASE_SERVICE_ROLE_KEY` og `SUPER_ADMIN_EMAILS`. Ingen `FIREBASE_*`-variabler
+   trengs lenger.
 4. Deploy, og sjekk at den nye `*.vercel.app`-adressen fungerer.
 5. **Bytt domenet:** fjern `broderskapetunity.no` og `www` fra Vetles prosjekt,
    og legg dem til i det nye. DNS i Domeneshop peker allerede til Vercel, så
@@ -110,13 +108,20 @@ foreningskontoen pluss minst én person i styret, ikke en tidligere student
 alene. Sjekk også om dere kan få Workspace gratis gjennom Google for Nonprofits
 (se kapittel 4).
 
-### Steg 7 – Avvikle Firebase
-40 brukere har ikke logget inn siden flyttingen til Supabase. De har allerede
-konto og kan bruke «Glemt passord?».
-1. Gi beskjed til medlemmene: «Første gang du logger inn på Connect, bruk *Glemt passord?*».
-2. Slett ruten `app/api/auth/firebase-fallback/` og fjern Firebase-steget i
-   `app/connect/(auth)/sign-in/page.jsx`.
-3. Fjern `FIREBASE_*`-variablene i Vercel og slett Firebase-prosjektet.
+### Steg 7 – Avvikle Firebase ✅ (gjort 09.12.2026)
+Brukerne ble flyttet fra Firebase i april 2026, men passordene kunne ikke
+flyttes. Til nå sjekket siden det gamle passordet mot Firebase første gang
+noen logget inn. Den løsningen er fjernet, siden ingen har tilgang til
+Firebase-prosjektet lenger.
+- 40 brukere har ikke logget inn siden april. De har fortsatt konto, men må
+  lage nytt passord med «Glemt passord?». Innloggingssiden sier dette når
+  passordet er feil.
+- Send en melding til medlemmene, for eksempel:
+
+  > Har du ikke logget inn på Unity Connect siden våren? Det gamle passordet
+  > virker ikke lenger. Gå til broderskapetunity.no/connect, skriv inn
+  > e-posten din og trykk «Glemt passord?». Du får en e-post med lenke for å
+  > lage nytt passord. Sjekk søppelpost hvis den ikke kommer.
 
 ### Steg 8 – Admin-tilgang i koden
 1. Sett `SUPER_ADMIN_EMAILS` i Vercel til `web@broderskapetunity.no` (kommaseparert ved flere).
