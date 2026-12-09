@@ -12,7 +12,7 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 | **Supabase** – prosjekt `Unity` (`lvoushvzlqathpwcmcet`, Frankfurt) | Database (133 medlemmer), innlogging, bilder til sidene | Foreningens organisasjon «Broderskapet Unity» (web@) | Free | **Ferdig 09.12.2026** |
 | **Domeneshop** – `broderskapetunity.no` | Domene og DNS | Konto: `broderskapet.unity@gmail.com`. Innehaver er ikke offentlig, så den kan stå på en privatperson. | Årlig fornyelse | **Sjekk** |
 | **Google Workspace** | E-post (styret@broderskapetunity.no) | Ukjent hvem som er administrator | Ukjent | **Sjekk** |
-| **Resend** | Sender e-post for nytt passord fra noreply@broderskapetunity.no | Ukjent konto, trolig Vetle | Gratis | **Ja** |
+| **Resend** | Sender e-post for nytt passord fra noreply@broderskapetunity.no | Foreningskontoen (web@) | Gratis | **Flyttet 09.12.2026** |
 | **Firebase** (gammelt) | Ikke i bruk lenger | Vetles Google-konto (ingen tilgang) | Gratis | **Avviklet 09.12.2026** |
 
 **I koden:** superadmin styres bare av miljøvariabelen `SUPER_ADMIN_EMAILS` i
@@ -85,10 +85,14 @@ eid av web@. Satt opp med:
 - SMTP via Resend (`smtp.resend.com`, port 465, avsender noreply@broderskapetunity.no)
 - e-postmalen fra `supabase/templates/reset-password.html`
 
-Gjenstår: slette det gamle prosjektet, og etter steg 4 bytte SMTP-passordet
-til en nøkkel fra foreningens Resend-konto.
+Gjenstår: slette det gamle prosjektet. SMTP bruker nøkkel fra foreningens Resend-konto.
 
-### Steg 4 – Resend (e-post for nytt passord)
+### Steg 4 – Resend (e-post for nytt passord) ✅ (gjort 09.12.2026)
+Domenet ble overtatt fra Vetles Resend-konto (region Ireland). DNS i Domeneshop:
+`resend._domainkey` (TXT), `send` og `rsend` (CNAME). Ny nøkkel «Supabase SMTP»
+er lagt inn i Supabase, og «Glemt passord?» er testet.
+
+Slik ble det gjort:
 1. Foreningskontoen lager en Resend-konto og legger til domenet `broderskapetunity.no`.
 2. Resend gir nye DNS-oppføringer. Erstatt `resend._domainkey` og
    `send.broderskapetunity.no` i Domeneshop med de nye verdiene.
