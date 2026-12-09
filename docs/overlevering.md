@@ -7,7 +7,7 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 
 | Tjeneste | Brukes til | Eier i dag | Plan | Må flyttes |
 |---|---|---|---|---|
-| **GitHub** – `vetle0202/UnityConnectWeb` (privat) | Kildekoden. Push til `main` publiserer siden. | Vetles personlige konto | Gratis | **Ja** |
+| **GitHub** – `broderskapetunity/UnityConnectWeb` (offentlig) | Kildekoden. Push til `main` publiserer siden. | Foreningskontoen `broderskapetunity` (web@) | Gratis | **Flyttes 09.12.2026** |
 | **Vercel** – prosjekt `unity-connect-web` | Hosting. Domenet er koblet her. | Vetles personlige konto («Vetle Svendsen's projects») | Hobby (gratis) | **Ja** |
 | **Supabase** – prosjekt `Unity` (`lvoushvzlqathpwcmcet`, Frankfurt) | Database (133 medlemmer), innlogging, bilder til sidene | Foreningens organisasjon «Broderskapet Unity» (web@) | Free | **Ferdig 09.12.2026** |
 | **Domeneshop** – `broderskapetunity.no` | Domene og DNS | Konto: `broderskapet.unity@gmail.com`. Innehaver er ikke offentlig, så den kan stå på en privatperson. | Årlig fornyelse | **Sjekk** |
@@ -15,8 +15,8 @@ persons private kontoer, og at en ny webansvarlig kan ta over uten hjelp.
 | **Resend** | Sender e-post for nytt passord fra noreply@broderskapetunity.no | Ukjent konto, trolig Vetle | Gratis | **Ja** |
 | **Firebase** (gammelt) | Bare for at 40 brukere som ikke har logget inn siden flyttingen til Supabase, kan bruke det gamle passordet | Vetles Google-konto | Gratis | **Avvikles** |
 
-**I koden:** `lib/server/auth.js` har Vetles private e-post som standard
-superadmin. Den skal erstattes med miljøvariabelen `SUPER_ADMIN_EMAILS` (se steg 8).
+**I koden:** superadmin styres bare av miljøvariabelen `SUPER_ADMIN_EMAILS` i
+Vercel (se steg 8). Ingen e-poster står i koden.
 
 **Supabase er flyttet (09.12.2026).** Vetles organisasjon var over gratiskvoten,
 og Supabase tillot ikke å overføre prosjektet til en gratis organisasjon så
@@ -42,11 +42,18 @@ ukes tid.
 Rekkefølgen er valgt slik at siden er oppe hele tiden.
 
 ### Steg 1 – GitHub
-1. Foreningskontoen lager en gratis **GitHub-organisasjon**, for eksempel `broderskapet-unity`.
-2. Vetle legges til som eier av organisasjonen midlertidig.
-3. Vetle: repoet → *Settings → General → Danger Zone → Transfer ownership* →
-   til organisasjonen. GitHub videresender den gamle adressen automatisk.
-4. Ny webansvarlig legges til som medlem med skrivetilgang.
+Repoet flyttes til GitHub-brukeren `broderskapetunity`, som eies av web@.
+Det gjøres **offentlig**: Vercel sin gratisplan publiserer bare endringer fra
+kontoeieren når repoet er privat, men fra alle med skrivetilgang når det er
+offentlig. Historikken er sjekket – ingen nøkler, passord eller medlemsdata
+ligger i koden.
+1. Vetle: repoet → *Settings → General → Danger Zone → Transfer ownership* →
+   `broderskapetunity`. web@ godtar overføringen fra e-posten GitHub sender.
+2. broderskapetunity: *Settings → Collaborators* → legg til ny webansvarlig
+   (og Vetle midlertidig).
+3. *Settings → General → Danger Zone → Change visibility* → Public.
+4. GitHub videresender den gamle adressen, men oppdater lokalt med
+   `git remote set-url origin https://github.com/broderskapetunity/UnityConnectWeb.git`.
 
 ### Steg 2 – Vercel
 Et Hobby-prosjekt kan ikke overføres til en annen persons Hobby-konto. Det
@@ -112,12 +119,14 @@ konto og kan bruke «Glemt passord?».
 3. Fjern `FIREBASE_*`-variablene i Vercel og slett Firebase-prosjektet.
 
 ### Steg 8 – Admin-tilgang i koden
-1. Sett `SUPER_ADMIN_EMAILS` i Vercel til foreningskontoen (kommaseparert ved flere).
-2. Fjern Vetles e-post som standardverdi i `lib/server/auth.js`.
+1. Sett `SUPER_ADMIN_EMAILS` i Vercel til `web@broderskapetunity.no` (kommaseparert ved flere).
+   web@ har innloggingskonto i Supabase; passord settes med «Glemt passord?».
+2. ✅ Vetles e-post er fjernet fra `lib/server/auth.js` (09.12.2026).
 3. Gi ny webansvarlig admin i adminpanelet (Connect → Admin → «Gjør admin»).
 
 ### Steg 9 – Avslutning
-1. Fjern Vetle fra GitHub-organisasjonen, Supabase-organisasjonen og Resend.
+1. Fjern Vetle fra GitHub-repoet, Supabase-organisasjonen og Resend, og fjern
+   `vetle0202@hotmail.no` fra `SUPER_ADMIN_EMAILS`.
 2. **Bytt hemmelige nøkler**, siden de har vært hos Vetle:
    - Supabase → *Project Settings → API Keys*: lag ny secret key, oppdater
      `SUPABASE_SERVICE_ROLE_KEY` i Vercel, deploy, og slett den gamle.
