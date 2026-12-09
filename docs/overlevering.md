@@ -116,12 +116,8 @@ Firebase-prosjektet lenger.
 - 40 brukere har ikke logget inn siden april. De har fortsatt konto, men må
   lage nytt passord med «Glemt passord?». Innloggingssiden sier dette når
   passordet er feil.
-- Send en melding til medlemmene, for eksempel:
-
-  > Har du ikke logget inn på Unity Connect siden våren? Det gamle passordet
-  > virker ikke lenger. Gå til broderskapetunity.no/connect, skriv inn
-  > e-posten din og trykk «Glemt passord?». Du får en e-post med lenke for å
-  > lage nytt passord. Sjekk søppelpost hvis den ikke kommer.
+- Det sendes ingen egen melding. Beskjeden kommer på innloggingssiden når
+  noen skriver et passord som ikke virker.
 
 ### Steg 8 – Admin-tilgang i koden
 1. Sett `SUPER_ADMIN_EMAILS` i Vercel til `web@broderskapetunity.no` (kommaseparert ved flere).
